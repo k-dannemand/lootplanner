@@ -23,3 +23,11 @@ wrong set-bonus flags, or feature ideas.
   missing
 - For wrong numbers: which character, which item, and the number you believe
   is wrong
+
+## Automated feasibility triage
+
+New open issues get an automated feasibility analysis comment (label
+`analyzed`) from the maintainer's agent — grounded in the actual code, with
+verdict, design outline and caveats. It is advisory: the maintainer makes all
+decisions, and work only starts when the maintainer labels the issue
+`hermes-go`.
