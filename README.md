@@ -1,6 +1,7 @@
 # LootPlanner — WoW Forever group dungeon planner
 
 [![CI](https://github.com/k-dannemand/lootplanner/actions/workflows/ci.yml/badge.svg)](https://github.com/k-dannemand/lootplanner/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Shows which level-60 dungeons give the biggest total DPS upgrade for the group
 (Baron-kd, Dr Muerta, Nk Exotic) — with per-character details. Gear is pulled
