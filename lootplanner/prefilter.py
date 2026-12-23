@@ -100,6 +100,7 @@ class GameDataItems:
                 'slot': parts[-1].lower() if len(parts) >= 3 else '',
                 'classes': [value.strip().lower() for value in classes.split(',')
                             if value.strip()],
+                'set': field(lines, 'set') or '',
             }
         self._stats = parsed
         self._metadata = metadata

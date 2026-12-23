@@ -35,6 +35,11 @@ def inputs():
             {'id': 124, 'name': 'Estimate', 'slot': 'waist', 'boss': 'Boss 2',
              'delta': -1.75, 'simmed': False, 'pawn_delta': -1.75,
              'suffix': 12733},
+            {'id': 16719, 'name': 'Wildheart Kilt', 'slot': 'legs',
+             'boss': 'Boss 3', 'delta': 6.8, 'simmed': True,
+             'pawn_delta': 5.5, 'suffix': 0,
+             'set': 'Wildheart Raiment', 'set_equipped': 1,
+             'set_bonus_pending': True},
         ]}],
     }]}
     stats = {'cached': 2, 'remaining': 1, 'runtime_cap_hit': True}
@@ -81,10 +86,17 @@ def test_planner_schema_is_frozen_and_wowhead_links_are_complete():
     assert set(dungeon) == {'dungeon', 'map_id', 'group_gain', 'badges', 'players'}
     assert set(dungeon['players'][0]) == {'slug', 'gain', 'items'}
     for item in dungeon['players'][0]['items']:
-        assert set(item) == {
+        expected_fields = {
             'id', 'name', 'slot', 'boss', 'delta', 'simmed', 'pawn_delta',
             'suffix', 'wowhead_url',
         }
+        if item['id'] == 16719:
+            # saet-annoteringerne gaar med hele vejen igennem publish
+            expected_fields |= {'set', 'set_equipped', 'set_bonus_pending'}
+            assert item['set'] == 'Wildheart Raiment'
+            assert item['set_equipped'] == 1
+            assert item['set_bonus_pending'] is True
+        assert set(item) == expected_fields
         assert item['wowhead_url'] == f'https://www.wowhead.com/forever/item={item["id"]}'
     assert dungeon['players'][0]['items'][1]['simmed'] is False
     assert planner['stats'] == stats

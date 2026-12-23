@@ -41,7 +41,7 @@ def _effective_delta(row: dict[str, Any]) -> float:
 def _public_item(row: dict[str, Any]) -> dict[str, Any]:
     source = row.get('item') or {}
     item_id = int(row.get('id', source.get('id', source.get('baseItemId'))))
-    return {
+    public = {
         'id': item_id,
         'name': row.get('name', source.get('name', f'Item {item_id}')),
         'slot': row.get('slot', source.get('slot')),
@@ -52,6 +52,11 @@ def _public_item(row: dict[str, Any]) -> dict[str, Any]:
                        else float(row['pawn_delta'])),
         'suffix': row.get('suffix', source.get('suffix', 0)) or 0,
     }
+    if row.get('set'):
+        public['set'] = row['set']
+        public['set_equipped'] = int(row.get('set_equipped', 0))
+        public['set_bonus_pending'] = bool(row.get('set_bonus_pending', False))
+    return public
 
 
 def score_results(

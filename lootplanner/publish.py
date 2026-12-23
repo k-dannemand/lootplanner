@@ -91,7 +91,7 @@ def _item(item: dict[str, Any]) -> dict[str, Any]:
         delta = item.get('delta', pawn_delta)
     if delta is None:
         raise ValueError(f'Item {item.get("id")} has neither delta nor pawn_delta')
-    return {
+    public = {
         'id': int(item['id']),
         'name': item['name'],
         'slot': item['slot'],
@@ -102,6 +102,11 @@ def _item(item: dict[str, Any]) -> dict[str, Any]:
         'suffix': item.get('suffix', 0) or 0,
         'wowhead_url': WOWHEAD_ITEM.format(id=int(item['id'])),
     }
+    if item.get('set'):
+        public['set'] = item['set']
+        public['set_equipped'] = int(item.get('set_equipped', 0))
+        public['set_bonus_pending'] = bool(item.get('set_bonus_pending', False))
+    return public
 
 
 def build_planner(

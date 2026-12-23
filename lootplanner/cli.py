@@ -21,6 +21,7 @@ from .loot import OUTPUT_FILE as DEFAULT_LOOT
 from .prefilter import GameDataItems, prefilter_item
 from .publish import DEFAULT_OUTPUT, notify_discord, publish_planner
 from .score import score_results
+from .sets import equipped_set_counts, set_annotation
 from .sim import SimEngine
 from .weights import WeightCache, calculate_weights
 
@@ -319,6 +320,7 @@ def run(args: argparse.Namespace) -> Path:
             for entry in state.get('armory_equipment') or []
             if (entry.get('item') or {}).get('baseItemId')
         }
+        worn_sets = equipped_set_counts(state.get('armory_equipment'), item_data)
         for candidate in candidates:
             if int(candidate.get('id', 0) or 0) in equipped_ids:
                 rejected[state['config']['slug']] += 1
@@ -329,6 +331,9 @@ def run(args: argparse.Namespace) -> Path:
                 continue
             row['player'] = state['config']['slug']
             row['item'] = {'id': row['id'], 'name': row['name']}
+            annotation = set_annotation(int(row['id']), worn_sets, item_data)
+            if annotation:
+                row.update(annotation)
             rows.append(row)
     log('equip-filter: ' + ', '.join(
         f'{slug} afviste {count}' for slug, count in rejected.items()

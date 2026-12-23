@@ -106,6 +106,8 @@
   .ireplaces { font-size: .72rem; color: var(--text-dim); margin-top: .1rem; }
   .ireplaces a { color: #8f97a8; text-decoration: none; }
   .ireplaces a:hover { text-decoration: underline; }
+  .iset { font-size: .72rem; color: #6f7889; margin-top: .1rem; }
+  .iset-pending { color: #d8a03e; }
   ul.items .idelta { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
   .no-items { color: var(--text-dim); font-style: italic; font-size: .8rem; }
 
@@ -340,6 +342,21 @@ function replacesLine(charConfig, item) {
   return line;
 }
 
+function setLine(item) {
+  if (!item.set) return null;
+  if (item.set_bonus_pending) {
+    return el('div', {
+      class: 'iset iset-pending',
+      title: 'wowsims does not simulate bonuses for this set — the +DPS shown is understated',
+      text: '⚠ ' + item.set + ': set bonus activates — number is understated',
+    });
+  }
+  return el('div', {
+    class: 'iset',
+    text: '🧩 ' + item.set + ' · ' + (item.set_equipped ?? 0) + ' pieces worn',
+  });
+}
+
 function itemsList(items, charConfig) {
   const ul = el('ul', { class: 'items' });
   const sorted = items.slice().sort((a, b) => (num(b.delta) ?? -Infinity) - (num(a.delta) ?? -Infinity));
@@ -353,7 +370,8 @@ function itemsList(items, charConfig) {
       deltaSpan(it),
       el('span', { class: 'iname' }, link,
         it.boss ? el('span', { class: 'iboss', text: ' — ' + it.boss }) : null,
-        replacesLine(charConfig, it)),
+        replacesLine(charConfig, it),
+        setLine(it)),
       it.slot ? el('span', { class: 'islot', text: it.slot }) : null,
     ));
   }
