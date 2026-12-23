@@ -5,22 +5,22 @@ gruppen (Baron-kd, Dr Muerta, Nk Exotic) — og detaljer pr. person. Gear hentes
 automatisk fra armory; upgrade-værdi beregnes med **fuld sim pr. kandidat-item**
 (wowsimcli, fast seed 777, 15k iterationer), ikke kun Pawn-estimates.
 
-- Web (lokal): `http://<app-server>:8080` — basic auth (ét delt login),
-  credential i secret manager vault "Hermes", item `<your-domain> - baron-kd`
-- Web (offentlig, når DNS+NPM er sat op): `https://<your-domain>`
-- Data: `www/planner.json` (skema: `lootplanner/publish.py` + `tests/test_publish.py`)
+- Output: `www/planner.json` (skema: `lootplanner/publish.py` +
+  `tests/test_publish.py`) + statisk web-UI i `www/`
+- Servér `www/` med en hvilken som helst statisk webserver — læg det bag
+  auth (fx basic auth i en reverse proxy), da planner.json afslører jeres
+  gear-planer.
 
 ## Arkitektur
 
 ```
-armory (BisBeard worker-API, 3 karakterer)          nightly 02:00 UTC (cron e70938b073a3)
-  → equip-validering pr. klasse (equip.py)          + dagtids-check 08:15 (cron a8f17cd6eb7a)
+armory (BisBeard worker-API, 3 karakterer)
+  → equip-validering pr. klasse (equip.py)
   → stat-vægte pr. karakter (weights.py, gamedata-build-pinned)
   → prefilter (Pawn-delta; kun kandidater ≥ 5 DPS fuld-simmes)
   → sim-engine (sim.py, wowsimcli) + SQLite-cache (cache.db)
   → scoring (score.py: bedste pr. slot-gruppe, gain = max(0, delta))
   → publish (publish.py → www/planner.json) + Discord-alert (alert.py)
-  → Caddy :8080 (auth) ← NPM <proxy> (TLS) ← Cloudflare DNS <your-domain>
 ```
 
 - **Loot-kilde:** WOWTBC.GG page-data + ForeverChanges dungeon-sider, valideret
@@ -35,10 +35,8 @@ armory (BisBeard worker-API, 3 karakterer)          nightly 02:00 UTC (cron e709
 
 ## Drift
 
-- **Natteligt job:** cron `e70938b073a3` kl. 02:00 UTC — `lootplanner_job.py
-  --nightly`. Tavs ved succes; fejl skriver `logs/FAILED.marker`.
-- **Dagtids-check:** cron `a8f17cd6eb7a` kl. 08:15 UTC — melder i chatten KUN
-  ved `FAILED.marker` eller planner.json > 30 t gammel.
+- **Natteligt job:** `lootplanner_job.py --nightly` (incrementel), køres via
+  cron. Tavs ved succes; fejl skriver `logs/FAILED.marker`.
 - **Manuelt:** `python3 lootplanner_job.py --nightly` (incrementel),
   `--full` (ignorér cache), `--mini N --iterations 50` (smoketest),
   `--character eu/<slug>` (én karakter). Log: stdout + `logs/`.
@@ -51,7 +49,7 @@ armory (BisBeard worker-API, 3 karakterer)          nightly 02:00 UTC (cron e709
 |---|---|
 | `sim fejlede: No item with id …` | Nyere build har ændret ID'er — kør `python3 -m lootplanner.loot --refresh` og igen |
 | planner.json ikke opdateret i nat | `logs/FAILED.marker` + `logs/nightly-*.log`; kør `--nightly` manuelt og læs output |
-| Vægte ligner vrøvl (fx Str-EP ≠ ~2.2 for Enh) | Protokol-index-fejl — ranrør IKKE; se `wow-forever`-skillens Stat-enum-pitfall, verifikér mod proto |
+| Vægte ligner vrøvl (fx Str-EP ≠ ~2.2 for Enh) | Protokol-index-fejl — ranrør IKKE; verifikér stat-enum-modellen mod wowsims-protoen, pr. build |
 | Tom boss-gruppe i loot | Kendte huller i `data/cache/loot_audit.json` (15 bossgrupper) — verificér mod Wowhead og udvid |
 | Ny karakter | `characters.json` + preset (PRESETS.md) + talentsString-tabel i `character_templates.py`; sanity-tal findes ved første baseline-sim |
 
@@ -60,11 +58,6 @@ armory (BisBeard worker-API, 3 karakterer)          nightly 02:00 UTC (cron e709
 `data/dungeon_loot.json` bygges af `python3 -m lootplanner.loot`; dungeonlisten
 er kurateret i koden — tilføj entry, kør med `--refresh`, tests validerer
 dubletter og slots. Raids: samme format, tilføjes som nye "dungeons".
-
-## Hosting
-
-`docs/deploy.md` — Caddy :8080 (auth, `/etc/caddy/Caddyfile`) bag NPM <proxy>.
-Tilbageværende: Cloudflare A-record + NPM proxy host (se deploy.md).
 
 ## Discord-alerts
 
@@ -79,8 +72,9 @@ publicering — altså ny viden, ikke gentagelser.
   format `LootPlanner: N nye store upgrades` efterfulgt af
   `<karakter>: +<delta> DPS — <item> (<dungeon>, <boss>)`.
 - **Webhook:** URL'en læses ved runtime fra `secrets/discord_webhook_url`
-  (chmod 600) af `lootplanner/alert.py` — den er aldrig hardcoded og må
-  aldrig printes/logges. Mangler filen, er hooken no-op med en log-linje.
+  (chmod 600, gitignoreret) af `lootplanner/alert.py` — den er aldrig
+  hardcoded og må aldrig printes/logges. Mangler filen, er hooken no-op
+  med en log-linje.
 - **Fejltolerance:** webhook-fejl (4xx/timeout) fælder ALDRIG publicering —
   logges som advarsel, resten af jobbet fortsætter.
 - **Første kørsel:** uden forrige snapshot sendes ingenting (intet at
@@ -88,3 +82,9 @@ publicering — altså ny viden, ikke gentagelser.
   ikke sende alerts.
 - **Tests:** `tests/test_alert.py` — mocket transport, ingen netværk og ingen
   URL i tests.
+
+## Issues
+
+Fundet en bug, et loot-hul (boss uden items) eller en forkert
+sæt-bonus-flagning? Åbn et issue —
+`data/cache/loot_audit.json`-hullerne er kendte, alt andet er velkomst.

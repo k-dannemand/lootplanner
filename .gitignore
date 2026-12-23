@@ -9,5 +9,6 @@ data/cache/
 .citations/
 .pytest_cache/
 secrets/
+docs/deploy.md
 www/items.json
 logs/
