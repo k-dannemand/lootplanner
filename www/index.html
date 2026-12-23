@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LootPlanner — WoW Forever gruppe-dungeon planner</title>
+<style>
+  :root {
+    --bg: #12151c;
+    --bg-alt: #1a1f29;
+    --bg-panel: #20263380;
+    --border: #2e3646;
+    --text: #d7dce5;
+    --text-dim: #8a93a5;
+    --accent: #f0b232;
+    --good: #4caf6e;
+    --good-strong: #7ee2a0;
+    --ok: #8fbc6a;
+    --bad: #d05c5c;
+    --est: #a8b0bf;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 0 3rem;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    padding: 1rem 1.2rem;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; align-items: baseline;
+  }
+  header h1 { font-size: 1.15rem; margin: 0; color: var(--accent); }
+  header .meta { color: var(--text-dim); font-size: .8rem; }
+  header .spacer { flex: 1; }
+  #refresh-btn {
+    background: #2a3345; color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: .35rem .8rem; cursor: pointer; font-size: .8rem;
+  }
+  #refresh-btn:hover { background: #35415a; }
+  .cap-warning {
+    margin: .8rem 1.2rem 0; padding: .6rem .9rem;
+    background: #4a3320; border: 1px solid #7a5a2e; border-radius: 6px;
+    color: #ffd58a; font-size: .85rem;
+  }
+  nav.tabs { display: flex; flex-wrap: wrap; gap: .3rem; padding: .9rem 1.2rem 0; }
+  nav.tabs button {
+    background: var(--bg-alt); color: var(--text-dim);
+    border: 1px solid var(--border); border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    padding: .5rem .9rem; cursor: pointer; font-size: .85rem;
+  }
+  nav.tabs button.active { color: var(--accent); background: #242c3b; border-color: #3d485c; }
+  main { padding: 0 1.2rem; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left; font-size: .72rem; text-transform: uppercase;
+    letter-spacing: .05em; color: var(--text-dim);
+    padding: .55rem .6rem; border-bottom: 1px solid var(--border);
+  }
+  tbody td { padding: .6rem; border-bottom: 1px solid #232a38; vertical-align: top; }
+  tr.row { cursor: pointer; }
+  tr.row:hover td { background: #1c222e; }
+  .dungeon-name { font-weight: 600; color: var(--text); }
+  .dungeon-name .chev { display: inline-block; width: 1em; color: var(--text-dim); transition: transform .15s; }
+  tr.row.open .chev { transform: rotate(90deg); }
+  .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .gain-good { color: var(--good-strong); font-weight: 700; }
+  .gain-ok { color: var(--ok); }
+  .gain-bad { color: var(--bad); }
+  .badge-pill {
+    display: inline-block; padding: .15rem .55rem; border-radius: 999px;
+    background: #2c4432; border: 1px solid #3f6a4c; color: var(--good-strong);
+    font-size: .75rem; font-weight: 600; white-space: nowrap;
+  }
+  .per-player { display: inline-flex; flex-direction: column; gap: .1rem; margin-right: .9rem; }
+  .per-player .who { font-size: .68rem; color: var(--text-dim); }
+  .est { color: var(--est); font-style: italic; font-weight: 400; }
+  .simmed-val { font-weight: 700; }
+
+  tr.detail-row td { background: var(--bg-panel); padding: .8rem 1rem; cursor: default; }
+  .detail-grid { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .player-panel {
+    flex: 1 1 260px; min-width: 240px;
+    background: #1a2029; border: 1px solid var(--border); border-radius: 8px;
+    padding: .6rem .8rem;
+  }
+  .player-panel h4 { margin: 0 0 .2rem; font-size: .9rem; }
+  .player-panel .pgain { font-size: .8rem; color: var(--text-dim); margin-bottom: .5rem; }
+  ul.items { list-style: none; margin: 0; padding: 0; }
+  ul.items li {
+    display: flex; gap: .5rem; align-items: baseline;
+    padding: .2rem 0; border-top: 1px solid #232a38; font-size: .82rem;
+  }
+  ul.items li:first-child { border-top: none; }
+  ul.items .iname { flex: 1; }
+  ul.items .iname a { color: #b9a3e3; text-decoration: none; }
+  ul.items .iname a:hover { text-decoration: underline; }
+  ul.items .islot, ul.items .iboss { color: var(--text-dim); font-size: .72rem; }
+  ul.items .idelta { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .no-items { color: var(--text-dim); font-style: italic; font-size: .8rem; }
+
+  footer {
+    margin-top: 1.4rem; padding: .9rem 1.2rem;
+    border-top: 1px solid var(--border); background: var(--bg-alt);
+    color: var(--text-dim); font-size: .78rem;
+    display: flex; flex-wrap: wrap; gap: .3rem 1.4rem;
+  }
+  footer .charinfo { color: var(--text); }
+  #load-error { color: var(--bad); padding: 1rem 1.2rem; }
+
+  /* Mobil: kolonner kollapser til kort */
+  @media (max-width: 700px) {
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr.row { border-bottom: 1px solid var(--border); padding: .3rem 0; }
+    tr.row td { border: none; padding: .25rem .4rem; }
+    tr.row td[data-label]::before {
+      content: attr(data-label);
+      display: block; font-size: .65rem; text-transform: uppercase;
+      color: var(--text-dim); letter-spacing: .05em; margin-bottom: .1rem;
+    }
+    .num { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>LootPlanner</h1>
+  <span class="meta" id="meta-build"></span>
+  <span class="meta" id="meta-generated"></span>
+  <span class="meta" id="meta-stats"></span>
+  <span class="spacer"></span>
+  <button id="refresh-btn" type="button">Genindlæs</button>
+</header>
+<div id="cap-warning-slot"></div>
+<nav class="tabs" id="tabs"></nav>
+<main><div id="table-slot"></div></main>
+<div id="load-error" hidden></div>
+<footer id="footer"></footer>
+
+<script>
+'use strict';
+
+const state = { data: null, view: 'group', expanded: new Set() };
+
+// ---------- helpers ----------
+function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
+function fmt(v) {
+  const n = num(v);
+  if (n === null) return '–';
+  return (n >= 0 ? '+' : '') + n.toFixed(1);
+}
+function gainClass(v) {
+  const n = num(v);
+  if (n === null) return '';
+  if (n >= 15) return 'gain-good';
+  if (n > 0) return 'gain-ok';
+  return 'gain-bad';
+}
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'text') node.textContent = v;
+    else if (k === 'title') node.setAttribute('title', v);
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) node.append(c);
+  return node;
+}
+function deltaSpan(item) {
+  const simmed = !!(item && item.simmed);
+  const v = num(item && item.delta);
+  const span = el('span', {
+    class: 'num ' + (simmed ? 'simmed-val ' : 'est ') + gainClass(v),
+    title: simmed ? 'Fuld sim (wowsimcli)' : 'Pawn-estimate — fuld sim på vej',
+    text: (simmed ? '' : '~') + fmt(v),
+  });
+  return span;
+}
+function playersOf(data) { return (data && data.characters) || []; }
+function playerBySlug(data, slug) {
+  return playersOf(data).find(c => c && c.slug === slug) || null;
+}
+function playerLabel(c) {
+  if (!c) return '?';
+  return c.name + ' (' + (c.spec || '?') + ' ' + (c.class || '?') + ')';
+}
+
+// ---------- data load ----------
+async function load() {
+  const errBox = document.getElementById('load-error');
+  errBox.hidden = true;
+  try {
+    const res = await fetch('planner.json?ts=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    state.data = await res.json();
+    render();
+  } catch (e) {
+    errBox.textContent = 'Kunne ikke hente planner.json: ' + e.message;
+    errBox.hidden = false;
+  }
+}
+
+// ---------- render: chrome ----------
+function renderHeader() {
+  const d = state.data || {};
+  document.getElementById('meta-build').textContent = 'Build ' + (d.build || '?');
+  document.getElementById('meta-generated').textContent =
+    'Genereret ' + (d.generated || '?');
+  const s = d.stats || {};
+  document.getElementById('meta-stats').textContent =
+    'Cache: ' + (num(s.cached) ?? '?') + ' simmet, ' + (num(s.remaining) ?? '?') + ' tilbage';
+  const warnSlot = document.getElementById('cap-warning-slot');
+  warnSlot.textContent = '';
+  if (s && s.runtime_cap_hit) {
+    warnSlot.append(el('div', {
+      class: 'cap-warning',
+      text: '⚠ Runtime-cap ramt: natteligt job blev stoppet før alt var simmet. ' +
+            (num(s.remaining) ?? 0) + ' kombinationer mangler — estimater (~) bliver til fulde sims løbende.',
+    }));
+  }
+}
+
+function renderTabs() {
+  const nav = document.getElementById('tabs');
+  nav.textContent = '';
+  const d = state.data || {};
+  const tabs = [{ id: 'group', label: 'Gruppe' }]
+    .concat(playersOf(d).map(c => ({ id: c.slug, label: playerLabel(c) })));
+  for (const t of tabs) {
+    nav.append(el('button', {
+      class: t.id === state.view ? 'active' : '',
+      type: 'button',
+      text: t.label,
+      onclick: () => { state.view = t.id; render(); },
+    }));
+  }
+}
+
+function renderFooter() {
+  const d = state.data || {};
+  const foot = document.getElementById('footer');
+  foot.textContent = '';
+  for (const c of playersOf(d)) {
+    const base = num(c.baseline_dps);
+    foot.append(el('span', {},
+      el('span', { class: 'charinfo', text: playerLabel(c) }),
+      document.createTextNode(' baseline ' + (base === null ? '–' : base.toFixed(1) + ' dps')),
+    ));
+  }
+  foot.append(el('span', {
+    text: 'Opdateret: ' + (d.generated || '?') + ' · build ' + (d.build || '?') +
+          ' · data: planner.json (cache-busting fetch)',
+  }));
+}
+
+// ---------- render: table ----------
+function currentDungeons() {
+  const d = state.data || {};
+  const dungeons = Array.isArray(d.dungeons) ? d.dungeons.slice() : [];
+  if (state.view === 'group') {
+    dungeons.sort((a, b) => (num(b.group_gain) ?? -Infinity) - (num(a.group_gain) ?? -Infinity));
+  } else {
+    const slug = state.view;
+    const gainOf = dun => {
+      const p = (dun.players || []).find(p => p && p.slug === slug);
+      return num(p && p.gain) ?? -Infinity;
+    };
+    dungeons.sort((a, b) => gainOf(b) - gainOf(a));
+  }
+  return dungeons;
+}
+
+function badgeText(dun) {
+  const b = dun.badges || {};
+  const threshold = num(b.threshold);
+  const players = Array.isArray(dun.players) ? dun.players : [];
+  // Tæl selv: spillere med gain >= threshold; fald tilbage til badges.count.
+  let count = null;
+  if (threshold !== null) {
+    count = players.filter(p => {
+      const g = num(p && p.gain);
+      return g !== null && g >= threshold;
+    }).length;
+  } else if (num(b.count) !== null) {
+    count = b.count;
+  }
+  if (count === null || count < 2) return null;
+  const total = playersOf(state.data).length || players.length || 3;
+  return count + '/' + total + ' store upgrades';
+}
+
+function playerItems(dun, slug) {
+  const p = (dun.players || []).find(p => p && p.slug === slug);
+  return (p && Array.isArray(p.items)) ? p.items.slice() : [];
+}
+
+function itemsList(items) {
+  const ul = el('ul', { class: 'items' });
+  const sorted = items.slice().sort((a, b) => (num(b.delta) ?? -Infinity) - (num(a.delta) ?? -Infinity));
+  for (const it of sorted) {
+    const link = el('a', {
+      href: it.wowhead_url || ('https://www.wowhead.com/forever/item=' + (it.id != null ? it.id : '')),
+      target: '_blank', rel: 'noopener',
+      text: it.name || ('item #' + (it.id != null ? it.id : '?')),
+    });
+    ul.append(el('li', {},
+      deltaSpan(it),
+      el('span', { class: 'iname' }, link,
+        it.boss ? el('span', { class: 'iboss', text: ' — ' + it.boss }) : null),
+      it.slot ? el('span', { class: 'islot', text: it.slot }) : null,
+    ));
+  }
+  return ul;
+}
+
+function playerPanels(dun, slugs) {
+  const grid = el('div', { class: 'detail-grid' });
+  for (const slug of slugs) {
+    const c = playerBySlug(state.data, slug);
+    const p = (dun.players || []).find(p => p && p.slug === slug);
+    const panel = el('div', { class: 'player-panel' },
+      el('h4', { text: playerLabel(c) }),
+      el('div', { class: 'pgain' },
+        'Dungeon-gain: ', el('span', { class: gainClass(p && p.gain), text: fmt(p && p.gain) })),
+    );
+    const items = (p && Array.isArray(p.items)) ? p.items : [];
+    if (items.length) panel.append(itemsList(items));
+    else panel.append(el('div', { class: 'no-items', text: 'Ingen items i denne dungeon.' }));
+    grid.append(panel);
+  }
+  return grid;
+}
+
+function renderTable() {
+  const slot = document.getElementById('table-slot');
+  slot.textContent = '';
+  const dungeons = currentDungeons();
+  if (!dungeons.length) {
+    slot.append(el('div', { class: 'no-items', text: 'Ingen dungeon-data.' }));
+    return;
+  }
+  const table = el('table');
+  const isGroup = state.view === 'group';
+
+  const head = el('thead', {}, el('tr', {},
+    el('th', { text: 'Dungeon' }),
+    isGroup ? el('th', { text: 'Gain pr. spiller' }) : null,
+    el('th', { text: isGroup ? 'Gruppe-total' : 'Gain', class: 'num' }),
+    el('th', { text: 'Badge' }),
+  ));
+  table.append(head);
+
+  const body = el('tbody');
+  for (const dun of dungeons) {
+    const key = state.view + '|' + (dun.dungeon || dun.map_id);
+    const rowKey = 'row-' + key;
+    const isOpen = state.expanded.has(key);
+
+    const tr = el('tr', { class: 'row' + (isOpen ? ' open' : ''), 'data-key': key });
+    tr.append(el('td', {},
+      el('span', { class: 'chev', text: '▸' }), ' ',
+      el('span', { class: 'dungeon-name', text: dun.dungeon || ('map ' + (dun.map_id ?? '?')) })));
+    if (isGroup) {
+      const cell = el('td', {});
+      for (const c of playersOf(state.data)) {
+        const p = (dun.players || []).find(p => p && p.slug === c.slug);
+        cell.append(el('span', { class: 'per-player' },
+          el('span', { class: 'who', text: c.name || c.slug }),
+          el('span', { class: 'num ' + gainClass(p && p.gain), text: fmt(p && p.gain) }),
+        ));
+      }
+      tr.append(cell);
+    }
+    const totalGain = isGroup ? dun.group_gain : (() => {
+      const p = (dun.players || []).find(p => p && p.slug === state.view);
+      return p && p.gain;
+    })();
+    tr.append(el('td', { class: 'num ' + gainClass(totalGain), text: fmt(totalGain) }));
+    const badge = badgeText(dun);
+    tr.append(el('td', {}, badge ? el('span', { class: 'badge-pill', text: badge }) : document.createTextNode('–')));
+
+    const detailTr = el('tr', { class: 'detail-row', hidden: !isOpen });
+    const detailTd = el('td', { colspan: isGroup ? '4' : '3' });
+    if (isGroup) {
+      detailTd.append(playerPanels(dun, playersOf(state.data).map(c => c.slug)));
+    } else {
+      detailTd.append(playerPanels(dun, [state.view]));
+    }
+    detailTr.append(detailTd);
+
+    tr.addEventListener('click', () => {
+      if (state.expanded.has(key)) state.expanded.delete(key);
+      else state.expanded.add(key);
+      const nowOpen = state.expanded.has(key);
+      detailTr.hidden = !nowOpen;
+      tr.classList.toggle('open', nowOpen);
+    });
+
+    body.append(tr, detailTr);
+  }
+  table.append(body);
+  slot.append(table);
+}
+
+function render() {
+  renderHeader();
+  renderTabs();
+  renderTable();
+  renderFooter();
+}
+
+document.getElementById('refresh-btn').addEventListener('click', load);
+load();
+</script>
+</body>
+</html>
