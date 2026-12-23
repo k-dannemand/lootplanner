@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+cache.db
+.tmp_*
+www/planner.json

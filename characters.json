@@ -1,0 +1,51 @@
+{
+  "characters": [
+    {
+      "slug": "eu/baron-kd",
+      "name": "Baron-kd",
+      "class": "Shaman",
+      "spec": "Enhancement",
+      "wowsims_spec": "shaman/enhancement",
+      "race": "Troll",
+      "preset_file": "presets/shaman_enhancement.json",
+      "sanity": {
+        "baseline_dps_min": 300,
+        "str_ep_near": 2.2,
+        "str_ep_tolerance": 0.35
+      },
+      "notes": "Eksisterende pawnscale-preset genbruges (driftsstabil siden 21/12-2026). Hit-cap: Tidal Focus 5/5 giver +5% hit — HitRating-vaegt 0 forventes."
+    },
+    {
+      "slug": "eu/dr-muerta",
+      "name": "Dr Muerta",
+      "class": "Warlock",
+      "spec": "Affliction",
+      "wowsims_spec": "warlock/dps",
+      "race": "Undead",
+      "preset_file": "presets/warlock_dps.json",
+      "sanity": {
+        "baseline_dps_min": 300,
+        "notes": "Sanity-tal afventer foerste baseline-sim (Task O1) — protokol-feltorden skal verifikeres empirisk."
+      },
+      "notes": "SM/DS-build 35/11/5 (Shadow Mastery 5/5, Demonic Sacrifice 1/1, Improved Shadow Bolt 5/5). Armory bekræftet 2026-12-23."
+    },
+    {
+      "slug": "eu/nk-exotic",
+      "name": "Nk Exotic",
+      "class": "Druid",
+      "spec": "Feral",
+      "wowsims_spec": "druid/feralcat",
+      "race": "Tauren",
+      "preset_file": "presets/druid_feralcat.json",
+      "sanity": {
+        "baseline_dps_min": 300,
+        "notes": "Sanity-tal afventer foerste baseline-sim (Task O1)."
+      },
+      "notes": "Feral cat 9/32/10 (Leader of the Pack, Heart of the Wild 5/5, Naturalist 5/5). Guild: Death Do Us Part. Armory bekræftet 2026-12-23."
+    }
+  ],
+  "group": {
+    "badge_threshold_dps": 15,
+    "nightly_runtime_cap_hours": 4
+  }
+}
