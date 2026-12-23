@@ -35,12 +35,14 @@
   header h1 { font-size: 1.15rem; margin: 0; color: var(--accent); }
   header .meta { color: var(--text-dim); font-size: .8rem; }
   header .spacer { flex: 1; }
-  #refresh-btn {
+  #refresh-btn, #resim-btn {
     background: #2a3345; color: var(--text);
     border: 1px solid var(--border); border-radius: 6px;
     padding: .35rem .8rem; cursor: pointer; font-size: .8rem;
   }
-  #refresh-btn:hover { background: #35415a; }
+  #refresh-btn:hover, #resim-btn:hover { background: #35415a; }
+  #resim-btn:disabled { opacity: .45; cursor: not-allowed; }
+  #meta-job.job-running { color: var(--accent); }
   .cap-warning {
     margin: .8rem 1.2rem 0; padding: .6rem .9rem;
     background: #4a3320; border: 1px solid #7a5a2e; border-radius: 6px;
@@ -138,6 +140,8 @@
   <span class="meta" id="meta-generated"></span>
   <span class="meta" id="meta-stats"></span>
   <span class="spacer"></span>
+  <span class="meta" id="meta-job"></span>
+  <button id="resim-btn" type="button" title="Run the simulation job now (re-sims anything that changed since last run)">Resim now</button>
   <button id="refresh-btn" type="button">Reload</button>
 </header>
 <div id="cap-warning-slot"></div>
@@ -452,7 +456,79 @@ function render() {
   renderFooter();
 }
 
+// ---------- job status / resim ----------
+const jobState = { running: false, pollTimer: null };
+
+function renderJobStatus(status) {
+  const el = document.getElementById('meta-job');
+  const btn = document.getElementById('resim-btn');
+  const s = (status && status.state) || {};
+  const running = !!(status && status.running);
+  jobState.running = running;
+  el.classList.toggle('job-running', running);
+  btn.disabled = running;
+  if (running) {
+    el.textContent = 'Job: RUNNING since ' + (s.started_at || '?') + '…';
+  } else if (s.finished_at) {
+    el.textContent = 'Job: last run ' + (s.finished_at || '?').replace('T', ' ').slice(0, 16) +
+      ' UTC (' + (s.trigger || 'nightly') + (s.exit_code ? ', exit ' + s.exit_code : '') + ')';
+  } else {
+    el.textContent = 'Job: no run recorded yet';
+  }
+}
+
+async function refreshJobStatus(autoReloadOnFinish) {
+  try {
+    const res = await fetch('api/status?ts=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const status = await res.json();
+    const wasRunning = jobState.running;
+    renderJobStatus(status);
+    if (wasRunning && !status.running && autoReloadOnFinish) {
+      load();  // fresh planner.json just landed
+    }
+    if (status.running && !jobState.pollTimer) {
+      jobState.pollTimer = setInterval(() => {
+        refreshJobStatus(true).then(() => {
+          if (!jobState.running) {
+            clearInterval(jobState.pollTimer);
+            jobState.pollTimer = null;
+          }
+        });
+      }, 5000);
+    } else if (!status.running && jobState.pollTimer) {
+      clearInterval(jobState.pollTimer);
+      jobState.pollTimer = null;
+    }
+  } catch (e) {
+    document.getElementById('meta-job').textContent = 'Job: status unavailable';
+  }
+}
+
+async function triggerResim() {
+  const btn = document.getElementById('resim-btn');
+  btn.disabled = true;
+  btn.textContent = 'Starting…';
+  try {
+    const res = await fetch('api/resim', { method: 'POST', cache: 'no-store' });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 202) {
+      refreshJobStatus(false);
+    } else {
+      document.getElementById('meta-job').textContent =
+        'Job: ' + (body.error || ('HTTP ' + res.status));
+      btn.disabled = false;
+    }
+  } catch (e) {
+    document.getElementById('meta-job').textContent = 'Job: trigger failed (' + e.message + ')';
+    btn.disabled = false;
+  }
+  btn.textContent = 'Resim now';
+}
+
 document.getElementById('refresh-btn').addEventListener('click', load);
+document.getElementById('resim-btn').addEventListener('click', triggerResim);
+refreshJobStatus(false);
 load();
 </script>
 </body>
