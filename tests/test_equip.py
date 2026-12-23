@@ -10,6 +10,13 @@ from lootplanner.equip import can_equip  # noqa: E402
 from lootplanner.prefilter import GameDataItems, prefilter_item  # noqa: E402
 
 
+# Den pinnede gamedata-cache er lokal-only (data/cache er gitignoreret) —
+# spring hele modulet over når den mangler (fx på CI-runners).
+pytestmark = pytest.mark.skipif(
+    not (ROOT / 'data' / 'cache' / 'gamedata' / 'items.txt').exists(),
+    reason='pinned gamedata (data/cache/gamedata/items.txt) not present',
+)
+
 ITEMS = GameDataItems()
 CLASSES = ('shaman', 'warlock', 'druid')
 

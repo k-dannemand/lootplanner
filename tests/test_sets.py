@@ -2,6 +2,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
@@ -11,6 +13,13 @@ from lootplanner.sets import (
     SIMULATED_SETS,
     equipped_set_counts,
     set_annotation,
+)
+
+# Den pinnede gamedata-cache er lokal-only (data/cache er gitignoreret) —
+# spring hele modulet over når den mangler (fx på CI-runners).
+pytestmark = pytest.mark.skipif(
+    not (ROOT / 'data' / 'cache' / 'gamedata' / 'items.txt').exists(),
+    reason='pinned gamedata (data/cache/gamedata/items.txt) not present',
 )
 
 ITEMS = GameDataItems()
