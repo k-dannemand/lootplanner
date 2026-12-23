@@ -19,6 +19,7 @@ from .equipment import build_equipment, build_talents_string, race_proto
 from .evaluate import build_request, evaluate_item, replacement_slot
 from .loot import OUTPUT_FILE as DEFAULT_LOOT
 from .prefilter import GameDataItems, prefilter_item
+from .progress import JobProgress
 from .publish import DEFAULT_OUTPUT, notify_discord, publish_planner
 from .score import score_results
 from .sets import equipped_set_counts, set_annotation
@@ -173,10 +174,26 @@ def run_candidate_queue(
     baseline_dps: dict[str, float],
     full: bool = False,
     logger: Callable[[str], None] | None = log,
+    progress: JobProgress | None = None,
 ) -> dict[str, Any]:
     """Fill sim deltas in-place; cached rows remain usable after the cap."""
     cached_count = 0
     cap_hit = False
+    sims_done = 0
+    # The full sim count is known before the loop starts: every row marked
+    # worth_simming that is not already cached will be simmed (unless the
+    # runtime cap hits, which merely stalls the bar near the end).
+    sims_total = None
+    if progress is not None:
+        sims_total = sum(
+            1 for row in rows
+            if row.get('worth_simming', False)
+            and (full or result_cache is None
+                 or result_cache.get(
+                     _candidate_cache_key(player_states[row['player']],
+                                           row)) is None)
+        )
+        progress.update('simulating', sims_done=0, sims_total=sims_total)
     for index, row in enumerate(rows, start=1):
         state = player_states[row['player']]
         cached = None
@@ -207,9 +224,17 @@ def run_candidate_queue(
             if logger:
                 logger(f'ADVARSEL: {row["player"]} item {row["id"]}: {error}; '
                        'beholder Pawn-estimat')
+            if progress is not None:
+                sims_done += 1
+                progress.update('simulating', sims_done=sims_done,
+                                sims_total=sims_total)
             continue
         row['delta'] = delta
         row['simmed'] = True
+        if progress is not None:
+            sims_done += 1
+            progress.update('simulating', sims_done=sims_done,
+                            sims_total=sims_total)
     return {
         'cached': cached_count,
         'remaining': sum(not row.get('simmed', False) for row in rows),
@@ -277,6 +302,8 @@ def run(args: argparse.Namespace) -> Path:
                   else ROOT / f'cache-iterations-{iterations}.db')
     sim_cache = Cache(cache_path)
     weight_cache = WeightCache(cache_path)
+    progress = JobProgress()
+    progress.update('preparing')
     build = current_gamedata_build()
     sync_build(cache_path, build)
     cap = RuntimeCap(float(group.get('nightly_runtime_cap_hours', 4)))
@@ -350,7 +377,9 @@ def run(args: argparse.Namespace) -> Path:
         queue_states, rows, engine, sim_cache, cap,
         {state['config']['slug']: state['baseline_dps'] for state in states},
         full=args.full,
+        progress=progress,
     )
+    progress.update('publishing')
     scored = score_results(
         rows, float(group.get('badge_threshold_dps', 15)),
         player_classes={

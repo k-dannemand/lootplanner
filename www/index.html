@@ -43,6 +43,16 @@
   #refresh-btn:hover, #resim-btn:hover { background: #35415a; }
   #resim-btn:disabled { opacity: .45; cursor: not-allowed; }
   #meta-job.job-running { color: var(--accent); }
+  #job-progress { height: 4px; background: #1a2029; }
+  #job-progress-fill {
+    height: 100%; width: 0; background: var(--accent);
+    transition: width .6s ease;
+  }
+  #job-progress-fill.indeterminate {
+    width: 30%;
+    animation: job-progress-slide 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes job-progress-slide { from { margin-left: 0; } to { margin-left: 70%; } }
   .cap-warning {
     margin: .8rem 1.2rem 0; padding: .6rem .9rem;
     background: #4a3320; border: 1px solid #7a5a2e; border-radius: 6px;
@@ -174,6 +184,7 @@
   <button id="resim-btn" type="button" title="Run the simulation job now (re-sims anything that changed since last run)">Resim now</button>
   <button id="refresh-btn" type="button">Reload</button>
 </header>
+<div id="job-progress" hidden><div id="job-progress-fill"></div></div>
 <div id="cap-warning-slot"></div>
 <nav class="tabs" id="tabs"></nav>
 <main><div id="table-slot"></div></main>
@@ -505,21 +516,63 @@ function render() {
 // ---------- job status / resim ----------
 const jobState = { running: false, pollTimer: null };
 
+function fmtEta(seconds) {
+  if (seconds < 90) return Math.max(1, Math.round(seconds)) + 's';
+  return Math.round(seconds / 60) + ' min';
+}
+
 function renderJobStatus(status) {
   const el = document.getElementById('meta-job');
   const btn = document.getElementById('resim-btn');
+  const bar = document.getElementById('job-progress');
+  const fill = document.getElementById('job-progress-fill');
   const s = (status && status.state) || {};
+  const p = (status && status.progress) || null;
   const running = !!(status && status.running);
   jobState.running = running;
   el.classList.toggle('job-running', running);
   btn.disabled = running;
+  bar.hidden = !running;
   if (running) {
-    el.textContent = 'Job: RUNNING since ' + (s.started_at || '?') + '…';
-  } else if (s.finished_at) {
-    el.textContent = 'Job: last run ' + (s.finished_at || '?').replace('T', ' ').slice(0, 16) +
-      ' UTC (' + (s.trigger || 'nightly') + (s.exit_code ? ', exit ' + s.exit_code : '') + ')';
+    fill.classList.toggle('indeterminate', !p || p.phase !== 'simulating' ||
+      p.sims_total === null || p.sims_total === undefined || p.sims_total <= 0);
+    if (p && p.phase === 'simulating' && num(p.sims_total) !== null && p.sims_total > 0) {
+      const done = Math.min(num(p.sims_done) || 0, p.sims_total);
+      fill.style.width = Math.round(100 * done / p.sims_total) + '%';
+    } else {
+      fill.style.width = '';
+    }
+    let txt = 'Job: RUNNING';
+    if (!p) {
+      txt += ' since ' + (s.started_at || '?') + '…';
+    } else if (p.phase === 'preparing') {
+      txt += ' — preparing (armory fetch + stat weights)…';
+    } else if (p.phase === 'simulating') {
+      const total = num(p.sims_total);
+      if (total === null) {
+        txt += ' — simulating…';
+      } else if (total === 0) {
+        txt += ' — everything cached, finishing up…';
+      } else {
+        txt += ' — simulating ' + (num(p.sims_done) || 0) + '/' + total;
+        const eta = num(p.eta_seconds);
+        if (eta !== null && (num(p.sims_done) || 0) < total) {
+          txt += ' (≈ ' + fmtEta(eta) + ' left)';
+        }
+      }
+    } else if (p.phase === 'publishing') {
+      txt += ' — publishing results…';
+    }
+    el.textContent = txt;
   } else {
-    el.textContent = 'Job: no run recorded yet';
+    fill.style.width = '';
+    fill.classList.remove('indeterminate');
+    if (s.finished_at) {
+      el.textContent = 'Job: last run ' + (s.finished_at || '?').replace('T', ' ').slice(0, 16) +
+        ' UTC (' + (s.trigger || 'nightly') + (s.exit_code ? ', exit ' + s.exit_code : '') + ')';
+    } else {
+      el.textContent = 'Job: no run recorded yet';
+    }
   }
 }
 

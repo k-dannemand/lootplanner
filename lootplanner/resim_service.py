@@ -37,6 +37,44 @@ def is_running(state: dict[str, Any]) -> bool:
     return bool(state.get('started_at')) and not state.get('finished_at')
 
 
+def describe_progress(state: dict[str, Any],
+                      now: datetime) -> dict[str, Any] | None:
+    """Progress summary for the UI: phase, counters and an ETA estimate.
+
+    The ETA is a simple average: seconds elapsed since the sim loop started
+    divided by sims done, extrapolated over the remaining sims. Returns None
+    when no run is in flight or the job has not reported progress yet.
+    """
+    if not is_running(state):
+        return None
+    progress = state.get('progress') or {}
+    if not progress.get('phase'):
+        return None
+    sims_done = int(progress.get('sims_done') or 0)
+    sims_total = progress.get('sims_total')
+    sims_total = int(sims_total) if sims_total is not None else None
+    eta_seconds: float | None = None
+    if progress.get('phase') == 'simulating' and sims_total is not None:
+        remaining = sims_total - sims_done
+        if remaining <= 0:
+            eta_seconds = 0.0
+        elif sims_done > 0:
+            try:
+                started = datetime.fromisoformat(progress['sim_started_at'])
+            except (KeyError, TypeError, ValueError):
+                started = None
+            if started is not None:
+                elapsed = max((now - started).total_seconds(), 0.0)
+                eta_seconds = elapsed / sims_done * remaining
+    return {
+        'phase': progress.get('phase'),
+        'sims_done': sims_done,
+        'sims_total': sims_total,
+        'eta_seconds': eta_seconds,
+    }
+
+
+
 def should_accept(state: dict[str, Any], now: datetime) -> tuple[bool, str]:
     """Pure decision: may we start a manual run right now?"""
     if is_running(state):
@@ -79,6 +117,7 @@ class Handler(BaseHTTPRequestHandler):
         state = read_state()
         self._json(200, {
             'running': is_running(state),
+            'progress': describe_progress(state, datetime.now(timezone.utc)),
             'state': state,
         })
 
