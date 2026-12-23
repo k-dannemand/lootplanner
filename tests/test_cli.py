@@ -10,8 +10,8 @@ sys.path.insert(0, str(ROOT))
 
 from lootplanner.cache import Cache  # noqa: E402
 from lootplanner.cli import (  # noqa: E402
-    RuntimeCap, SanityGuardError, flatten_loot, load_player_state,
-    run_candidate_queue, sync_build, validate_sanity,
+    RuntimeCap, SanityGuardError, _candidate_cache_key, flatten_loot,
+    load_player_state, run_candidate_queue, sync_build, validate_sanity,
 )
 
 
@@ -81,6 +81,83 @@ def test_runtime_cap_finishes_current_sim_and_starts_no_more(monkeypatch):
     assert rows[0]['delta'] == pytest.approx(10)
     assert rows[1]['simmed'] is False
     assert stats == {'cached': 0, 'remaining': 1, 'runtime_cap_hit': True}
+
+
+class _Recorder:
+    """Duck-typed JobProgress: records update() calls for assertions."""
+
+    def __init__(self):
+        self.calls = []
+
+    def update(self, phase, sims_done=None, sims_total=None):
+        self.calls.append((phase, sims_done, sims_total))
+
+
+def _queue_state():
+    return {
+        'config': {'name': 'Test', 'preset_path': '/unused', 'slug': 'eu/test'},
+        'preset': {'player': {'bonusStats': {'stats': [0.0] * 22,
+                                               'pseudoStats': [0.0]}},
+                   'encounter': {}},
+        'equipment': [{} for _ in range(17)],
+        'talentsString': '1-2-3', 'race': 'RaceTroll', 'build': 'b',
+        'iterations': 50, 'weights': {},
+    }
+
+
+def _queue_rows(*worth_simming):
+    return [{
+        'player': 'eu/test', 'dungeon': 'A', 'map_id': 1, 'boss': 'B',
+        'item': {'id': item_id, 'name': str(item_id)},
+        'id': item_id, 'name': str(item_id), 'slot': 'head', '_slot': 0,
+        'suffix': 0, 'worth_simming': flag, 'pawn_delta': 10,
+        'simmed': False, 'delta': None,
+    } for item_id, flag in enumerate(worth_simming, start=1)]
+
+
+class _OkSim:
+    def __init__(self):
+        self.calls = 0
+
+    def run(self, _request):
+        self.calls += 1
+        return 110.0
+
+
+def test_run_candidate_queue_reports_progress_per_sim():
+    recorder = _Recorder()
+    sim = _OkSim()
+    rows = _queue_rows(True, True, False, True)  # 3 worth simming, 1 not
+
+    stats = run_candidate_queue(
+        {'eu/test': _queue_state()}, rows, sim_engine=sim, result_cache=None,
+        cap=RuntimeCap(1), baseline_dps={'eu/test': 100.0},
+        logger=None, progress=recorder,
+    )
+
+    assert recorder.calls[0] == ('simulating', 0, 3)  # announced before loop
+    assert recorder.calls[-1] == ('simulating', 3, 3)
+    assert len(recorder.calls) == 4  # one per completed sim
+    assert stats['remaining'] == 1  # the not-worth row stays an estimate
+
+
+def test_run_candidate_queue_progress_excludes_cached_rows(tmp_path):
+    cache = Cache(tmp_path / 'cache.db')
+    state = _queue_state()
+    rows = _queue_rows(True, True)
+    key = _candidate_cache_key(state, rows[0])
+    cache.put(key, 150.0)  # first row fully cached
+
+    recorder = _Recorder()
+    sim = _OkSim()
+    run_candidate_queue(
+        {'eu/test': state}, rows, sim_engine=sim, result_cache=cache,
+        cap=RuntimeCap(1), baseline_dps={'eu/test': 100.0},
+        logger=None, progress=recorder,
+    )
+
+    assert recorder.calls == [('simulating', 0, 1), ('simulating', 1, 1)]
+    assert sim.calls == 1  # only the uncached row was simmed
 
 
 def test_guards_cover_baseline_and_enhancement_strength_ep():
