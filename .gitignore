@@ -6,3 +6,4 @@ www/planner.json
 data/cache/
 .citations/
 .pytest_cache/
+secrets/
