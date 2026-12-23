@@ -1,0 +1,100 @@
+"""Frozen static JSON contract consumed by the LootPlanner frontend."""
+from __future__ import annotations
+
+import copy
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_OUTPUT = ROOT / 'www' / 'planner.json'
+WOWHEAD_ITEM = 'https://www.wowhead.com/forever/item={id}'
+
+# O2 fills this slot with the project's Discord notifier. Publishing never
+# depends on a hook being configured.
+DISCORD_HOOK = None
+
+
+def notify_discord(message: str) -> None:
+    """Optional alert hook; deliberately a no-op until Task O2."""
+    if DISCORD_HOOK is not None:
+        DISCORD_HOOK(message)
+
+
+def _character(state: dict[str, Any]) -> dict[str, Any]:
+    config = state['config']
+    return {
+        'slug': config['slug'],
+        'name': config['name'],
+        'class': config['class'],
+        'spec': config['spec'],
+        'race': config['race'],
+        'baseline_dps': state['baseline_dps'],
+        'gear_hash': state['gear_hash'],
+        'weights_updated': state['weights']['weights_updated'],
+    }
+
+
+def _item(item: dict[str, Any]) -> dict[str, Any]:
+    simmed = bool(item.get('simmed', False))
+    pawn_delta = item.get('pawn_delta')
+    delta = item.get('delta') if simmed else pawn_delta
+    if delta is None:
+        delta = item.get('delta', pawn_delta)
+    if delta is None:
+        raise ValueError(f'Item {item.get("id")} has neither delta nor pawn_delta')
+    return {
+        'id': int(item['id']),
+        'name': item['name'],
+        'slot': item['slot'],
+        'boss': item.get('boss', ''),
+        'delta': delta,
+        'simmed': simmed,
+        'pawn_delta': None if pawn_delta is None else pawn_delta,
+        'suffix': item.get('suffix', 0) or 0,
+        'wowhead_url': WOWHEAD_ITEM.format(id=int(item['id'])),
+    }
+
+
+def build_planner(
+    characters: list[dict[str, Any]],
+    scored: dict[str, Any],
+    build: str,
+    stats: dict[str, Any],
+    generated: str | None = None,
+) -> dict[str, Any]:
+    """Build the stable W1 schema without changing ranking or numeric values."""
+    dungeons = copy.deepcopy(scored['dungeons'])
+    for dungeon in dungeons:
+        for player in dungeon['players']:
+            player['items'] = [_item(item) for item in player['items']]
+    return {
+        'generated': generated or datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        'build': build,
+        'characters': [_character(state) for state in characters],
+        'dungeons': dungeons,
+        'stats': {
+            'cached': int(stats.get('cached', 0)),
+            'remaining': int(stats.get('remaining', 0)),
+            'runtime_cap_hit': bool(stats.get('runtime_cap_hit', False)),
+        },
+    }
+
+
+def publish_planner(
+    path: str | Path,
+    characters: list[dict[str, Any]],
+    scored: dict[str, Any],
+    build: str,
+    stats: dict[str, Any],
+    generated: str | None = None,
+) -> Path:
+    destination = Path(path)
+    payload = build_planner(characters, scored, build, stats, generated)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = destination.with_name(destination.name + '.tmp')
+    temporary.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + '\n',
+                         encoding='utf-8')
+    temporary.replace(destination)
+    return destination

@@ -1,0 +1,77 @@
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from lootplanner.publish import build_planner, publish_planner  # noqa: E402
+
+
+def inputs():
+    characters = [{
+        'config': {
+            'slug': 'eu/baron-kd', 'name': 'Baron-kd', 'class': 'Shaman',
+            'spec': 'Enhancement', 'race': 'Troll',
+        },
+        'baseline_dps': 1234.567,
+        'gear_hash': 'abc123',
+        'weights': {'weights_updated': '2026-12-23T15:00:00+00:00'},
+    }]
+    scored = {'dungeons': [{
+        'dungeon': 'BRD', 'map_id': 230, 'group_gain': 18.5,
+        'badges': {'count': 1, 'threshold': 15},
+        'players': [{'slug': 'eu/baron-kd', 'gain': 18.5, 'items': [
+            {'id': 123, 'name': 'Upgrade', 'slot': 'head', 'boss': 'Boss',
+             'delta': 20.25, 'simmed': True, 'pawn_delta': 18.0, 'suffix': 0},
+            {'id': 124, 'name': 'Estimate', 'slot': 'waist', 'boss': 'Boss 2',
+             'delta': -1.75, 'simmed': False, 'pawn_delta': -1.75,
+             'suffix': 12733},
+        ]}],
+    }]}
+    stats = {'cached': 2, 'remaining': 1, 'runtime_cap_hit': True}
+    return characters, scored, stats
+
+
+def test_planner_schema_is_frozen_and_wowhead_links_are_complete():
+    characters, scored, stats = inputs()
+    planner = build_planner(
+        characters, scored, build='1.60.1.71619', stats=stats,
+        generated='2026-12-23T16:00:00+00:00',
+    )
+
+    assert set(planner) == {'generated', 'build', 'characters', 'dungeons', 'stats'}
+    assert planner['generated'] == '2026-12-23T16:00:00+00:00'
+    assert planner['build'] == '1.60.1.71619'
+    assert planner['characters'] == [{
+        'slug': 'eu/baron-kd', 'name': 'Baron-kd', 'class': 'Shaman',
+        'spec': 'Enhancement', 'race': 'Troll', 'baseline_dps': 1234.567,
+        'gear_hash': 'abc123', 'weights_updated': '2026-12-23T15:00:00+00:00',
+    }]
+    dungeon = planner['dungeons'][0]
+    assert set(dungeon) == {'dungeon', 'map_id', 'group_gain', 'badges', 'players'}
+    assert set(dungeon['players'][0]) == {'slug', 'gain', 'items'}
+    for item in dungeon['players'][0]['items']:
+        assert set(item) == {
+            'id', 'name', 'slot', 'boss', 'delta', 'simmed', 'pawn_delta',
+            'suffix', 'wowhead_url',
+        }
+        assert item['wowhead_url'] == f'https://www.wowhead.com/forever/item={item["id"]}'
+    assert dungeon['players'][0]['items'][1]['simmed'] is False
+    assert planner['stats'] == stats
+
+
+def test_publish_writes_gitignored_json_atomically(tmp_path):
+    characters, scored, stats = inputs()
+    destination = tmp_path / 'www' / 'planner.json'
+
+    result = publish_planner(
+        destination, characters, scored, build='build-x', stats=stats,
+        generated='2026-12-23T16:00:00+00:00',
+    )
+
+    assert result == destination
+    assert not (destination.parent / 'planner.json.tmp').exists()
+    saved = json.loads(destination.read_text())
+    assert saved['build'] == 'build-x'
+    assert saved['dungeons'][0]['players'][0]['items'][1]['simmed'] is False
