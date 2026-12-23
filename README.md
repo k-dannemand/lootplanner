@@ -5,8 +5,8 @@ gruppen (Baron-kd, Dr Muerta, Nk Exotic) — og detaljer pr. person. Gear hentes
 automatisk fra armory; upgrade-værdi beregnes med **fuld sim pr. kandidat-item**
 (wowsimcli, fast seed 777, 15k iterationer), ikke kun Pawn-estimates.
 
-- Web (lokal): `http://<app-server>:8080` — basic auth, credentials i
-  secret manager vault "Hermes", items `<your-domain> - <navn>`
+- Web (lokal): `http://<app-server>:8080` — basic auth (ét delt login),
+  credential i secret manager vault "Hermes", item `<your-domain> - baron-kd`
 - Web (offentlig, når DNS+NPM er sat op): `https://<your-domain>`
 - Data: `www/planner.json` (skema: `lootplanner/publish.py` + `tests/test_publish.py`)
 
