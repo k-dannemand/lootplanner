@@ -67,11 +67,12 @@ def test_staff_is_valid_for_warlock_and_druid_but_not_this_dual_wield_shaman():
     assert not can_equip('shaman', item)
 
 
-@pytest.mark.parametrize('class_name', CLASSES)
-def test_magisters_cloth_robes_can_be_equipped_by_all_three(class_name):
+@pytest.mark.parametrize('class_name', ('warlock', 'druid'))
+def test_magisters_cloth_robes_excluded_for_shaman(class_name):
     item = ITEMS.metadata_for(16688)
     assert item['subclass'] == 'Cloth'
     assert can_equip(class_name, item)
+    assert not can_equip('shaman', item)  # shaman: kun Leather/Mail (kds præference)
 
 
 @pytest.mark.parametrize('class_name', CLASSES)

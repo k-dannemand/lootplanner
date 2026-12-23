@@ -12,7 +12,9 @@ from typing import Any
 
 
 _ARMOR_TYPES = {
-    'shaman': {'Cloth', 'Leather', 'Mail'},
+    # kd 2026-12-23: shaman exkluderer Cloth — kun Leather/Mail anbefales,
+    # selvom cloth er lovligt at equippe i Classic/Forever-reglerne.
+    'shaman': {'Leather', 'Mail'},
     'warlock': {'Cloth'},
     'druid': {'Cloth', 'Leather'},
 }
