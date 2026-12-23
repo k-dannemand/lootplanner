@@ -134,6 +134,8 @@
   .itemtip td.icong { padding-right: .6rem; }
   .itemtip img { max-width: 56px; height: auto; border-radius: 4px; }
   .itemtip a { color: #7ec2ff; }
+  .itemtip .wh-our-drop { color: #e6c98a; padding-top: .35rem;
+                          border-top: 1px solid #2e3646; margin-top: .3rem; }
   ul.items .idelta { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
   .no-items { color: var(--text-dim); font-style: italic; font-size: .8rem; }
 
@@ -633,6 +635,27 @@ function fetchWowhead(id) {
   return whCache.get(id);
 }
 
+function ourDropSources(id) {
+  // Wowhead mangler drop-kilde paa mange Forever-nye items (id > 200000);
+  // her har vi selv boss+dungeon fra loot-poolen.
+  const sources = [];
+  const seen = new Set();
+  for (const dun of (state.data && state.data.dungeons) || []) {
+    for (const p of dun.players || []) {
+      for (const it of p.items || []) {
+        if (String(it.id) === String(id) && it.boss) {
+          const key = dun.dungeon + '|' + it.boss;
+          if (!seen.has(key)) {
+            seen.add(key);
+            sources.push(it.boss + ' (' + dun.dungeon + ')');
+          }
+        }
+      }
+    }
+  }
+  return sources;
+}
+
 document.addEventListener('mouseover', async (e) => {
   const a = e.target.closest ? e.target.closest('a[href*="wowhead.com/forever/item="]') : null;
   if (!a) return;
@@ -655,7 +678,14 @@ document.addEventListener('mouseover', async (e) => {
   // 2) opgrader til Wowheads fulde tooltip (incl. drop chance) naar den lander
   const wh = await fetchWowhead(id);
   if (tipTarget !== a || !wh || !wh.tooltip) return;
-  itemTipEl.innerHTML = wh.tooltip;
+  let html = wh.tooltip;
+  if (!/Dropped by/.test(html)) {
+    const sources = ourDropSources(id);
+    if (sources.length) {
+      html += '<div class="wh-our-drop">Dropped by: ' + sources.join(', ') + '</div>';
+    }
+  }
+  itemTipEl.innerHTML = html;
   itemTipEl.hidden = false;
   placeTip(lastTipX, lastTipY);
 });
