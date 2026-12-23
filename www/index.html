@@ -120,6 +120,20 @@
   .itemtip .tweap { color: #e0c98a; }
   .itemtip .tset { color: #d8a03e; }
   .itemtip .tno { color: var(--text-dim); font-style: italic; }
+  /* Wowhead-fuldversion (via /wh-proxy) — deres markup-klasser */
+  .itemtip .q1 { color: #9d9d9d; }
+  .itemtip .q2 { color: #ffffff; }
+  .itemtip .q3 { color: #1eff00; }
+  .itemtip .q4 { color: #0070dd; }
+  .itemtip .q5 { color: #a335ee; }
+  .itemtip .q6 { color: #ff8000; }
+  .itemtip .q { float: right; color: #ddd; }
+  .itemtip table { width: 100%; border-collapse: collapse; margin: 0; }
+  .itemtip td { padding: 0; border: none; background: transparent;
+                font-size: .78rem; line-height: 1.45; vertical-align: top; }
+  .itemtip td.icong { padding-right: .6rem; }
+  .itemtip img { max-width: 56px; height: auto; border-radius: 4px; }
+  .itemtip a { color: #7ec2ff; }
   ul.items .idelta { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
   .no-items { color: var(--text-dim); font-style: italic; font-size: .8rem; }
 
@@ -607,6 +621,17 @@ function placeTip(x, y) {
 }
 
 let tipTarget = null;
+let lastTipX = 0, lastTipY = 0;
+const whCache = new Map();   // item-id -> Promise<tooltipJSON>
+
+function fetchWowhead(id) {
+  if (!whCache.has(id)) {
+    whCache.set(id, fetch('/wh/item/' + id, { cache: 'force-cache' })
+      .then(r => (r.ok ? r.json() : null))
+      .catch(() => null));
+  }
+  return whCache.get(id);
+}
 
 document.addEventListener('mouseover', async (e) => {
   const a = e.target.closest ? e.target.closest('a[href*="wowhead.com/forever/item="]') : null;
@@ -615,12 +640,24 @@ document.addEventListener('mouseover', async (e) => {
   if (!id) return;
   if (tipTarget === a && !itemTipEl.hidden) return;
   tipTarget = a;
+  lastTipX = e.clientX; lastTipY = e.clientY;
+  // 1) oejeblikkelig lokal tooltip fra egen data
   const db = await ensureItemDb();
   const it = db[id];
-  if (!it) { itemTipEl.hidden = true; return; }
-  itemTipEl.innerHTML = renderTip(it);
+  if (tipTarget !== a) return;
+  if (it) {
+    itemTipEl.innerHTML = renderTip(it);
+    itemTipEl.hidden = false;
+    placeTip(lastTipX, lastTipY);
+  } else {
+    itemTipEl.hidden = true;
+  }
+  // 2) opgrader til Wowheads fulde tooltip (incl. drop chance) naar den lander
+  const wh = await fetchWowhead(id);
+  if (tipTarget !== a || !wh || !wh.tooltip) return;
+  itemTipEl.innerHTML = wh.tooltip;
   itemTipEl.hidden = false;
-  placeTip(e.clientX, e.clientY);
+  placeTip(lastTipX, lastTipY);
 });
 
 document.addEventListener('mouseout', (e) => {
