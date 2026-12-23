@@ -1,90 +1,94 @@
-# LootPlanner — WoW Forever gruppe-dungeon planner
+# LootPlanner — WoW Forever group dungeon planner
 
-Viser hvilke level-60 dungeons der giver det største samlede DPS-upgrade for
-gruppen (Baron-kd, Dr Muerta, Nk Exotic) — og detaljer pr. person. Gear hentes
-automatisk fra armory; upgrade-værdi beregnes med **fuld sim pr. kandidat-item**
-(wowsimcli, fast seed 777, 15k iterationer), ikke kun Pawn-estimates.
+Shows which level-60 dungeons give the biggest total DPS upgrade for the group
+(Baron-kd, Dr Muerta, Nk Exotic) — with per-character details. Gear is pulled
+automatically from the armory; upgrade value is computed with a **full sim per
+candidate item** (wowsimcli, fixed seed 777, 15k iterations), not just Pawn
+estimates.
 
-- Output: `www/planner.json` (skema: `lootplanner/publish.py` +
-  `tests/test_publish.py`) + statisk web-UI i `www/`
-- Servér `www/` med en hvilken som helst statisk webserver — læg det bag
-  auth (fx basic auth i en reverse proxy), da planner.json afslører jeres
-  gear-planer.
+- Output: `www/planner.json` (schema: `lootplanner/publish.py` +
+  `tests/test_publish.py`) plus a static web UI in `www/`
+- Serve `www/` with any static web server — put it behind auth (e.g. basic
+  auth in a reverse proxy), since planner.json reveals your group's gear
+  plans.
 
-## Arkitektur
+## Architecture
 
 ```
-armory (BisBeard worker-API, 3 karakterer)
-  → equip-validering pr. klasse (equip.py)
-  → stat-vægte pr. karakter (weights.py, gamedata-build-pinned)
-  → prefilter (Pawn-delta; kun kandidater ≥ 5 DPS fuld-simmes)
-  → sim-engine (sim.py, wowsimcli) + SQLite-cache (cache.db)
-  → scoring (score.py: bedste pr. slot-gruppe, gain = max(0, delta))
-  → publish (publish.py → www/planner.json) + Discord-alert (alert.py)
+armory (BisBeard worker API, 3 characters)
+  → per-class equip validation (equip.py)
+  → per-character stat weights (weights.py, gamedata-build-pinned)
+  → prefilter (Pawn delta; only candidates ≥ 5 DPS get a full sim)
+  → sim engine (sim.py, wowsimcli) + SQLite cache (cache.db)
+  → scoring (score.py: best per slot group, gain = max(0, delta))
+  → publish (publish.py → www/planner.json) + Discord alert (alert.py)
 ```
 
-- **Loot-kilde:** WOWTBC.GG page-data + ForeverChanges dungeon-sider, valideret
-  mod wowsims/gamedata (ID/kvalitet-sandhed). GrunzForever er afvist som
-  loot-kilde. Rapport: `spike-loot-source.md`.
-- **Fuld sim med cache:** cache-nøgle = gear_hash + talents + build + item +
-  suffix + slot. Kun uncached kombinationer simmes. Build-skift (gamedata
-  state.json) rygger sim-cachen → alt re-simmes (den "tunge nat", ~18 min).
-- **Kendte bevidste tilnærmelser:** ringe/trinkets erstatter Pawn-svageste af de
-  to (procs indgår ikke i valget); prefilter-tærskel 5 DPS (lavere vises kun som
-  `~`-estimate); Enhancement hardcoded som 1H-DW, Feral uden offhand/fist.
+- **Loot source:** WOWTBC.GG page data + ForeverChanges dungeon pages,
+  validated against wowsims/gamedata (ID/quality truth). GrunzForever was
+  rejected as a loot source. Report: `spike-loot-source.md`.
+- **Full sim with cache:** cache key = gear_hash + talents + build + item +
+  suffix + slot. Only uncached combinations get simmed. A build change
+  (gamedata state.json) invalidates the sim cache → everything re-sims
+  (the "heavy night", ~18 min).
+- **Known deliberate approximations:** rings/trinkets replace the
+  Pawn-weakest of the two (procs are not part of the choice); prefilter
+  threshold 5 DPS (anything lower is shown only as a `~` estimate);
+  Enhancement is hardcoded as 1H-DW, Feral without offhand/fist.
 
-## Drift
+## Operations
 
-- **Natteligt job:** `lootplanner_job.py --nightly` (incrementel), køres via
-  cron. Tavs ved succes; fejl skriver `logs/FAILED.marker`.
-- **Manuelt:** `python3 lootplanner_job.py --nightly` (incrementel),
-  `--full` (ignorér cache), `--mini N --iterations 50` (smoketest),
-  `--character eu/<slug>` (én karakter). Log: stdout + `logs/`.
-- **Sanity-guards:** baseline-DPS-min pr. karakter + Enh Str-EP ~2.2-tjek
-  (`characters.json` → `sanity`). Guard-fejl = publicér INTET.
+- **Nightly job:** `lootplanner_job.py --nightly` (incremental), run via
+  cron. Silent on success; failures write `logs/FAILED.marker`.
+- **Manual:** `python3 lootplanner_job.py --nightly` (incremental),
+  `--full` (ignore cache), `--mini N --iterations 50` (smoke test),
+  `--character eu/<slug>` (single character). Log: stdout + `logs/`.
+- **Sanity guards:** minimum baseline DPS per character + Enh Str-EP ~2.2
+  check (`characters.json` → `sanity`). Guard failure = publish NOTHING.
 
-## Fejlfinding
+## Troubleshooting
 
-| Symptom |handling|
+| Symptom | Action |
 |---|---|
-| `sim fejlede: No item with id …` | Nyere build har ændret ID'er — kør `python3 -m lootplanner.loot --refresh` og igen |
-| planner.json ikke opdateret i nat | `logs/FAILED.marker` + `logs/nightly-*.log`; kør `--nightly` manuelt og læs output |
-| Vægte ligner vrøvl (fx Str-EP ≠ ~2.2 for Enh) | Protokol-index-fejl — ranrør IKKE; verifikér stat-enum-modellen mod wowsims-protoen, pr. build |
-| Tom boss-gruppe i loot | Kendte huller i `data/cache/loot_audit.json` (15 bossgrupper) — verificér mod Wowhead og udvid |
-| Ny karakter | `characters.json` + preset (PRESETS.md) + talentsString-tabel i `character_templates.py`; sanity-tal findes ved første baseline-sim |
+| `sim failed: No item with id …` | A newer build changed IDs — run `python3 -m lootplanner.loot --refresh` and retry |
+| planner.json not updated overnight | `logs/FAILED.marker` + `logs/nightly-*.log`; run `--nightly` manually and read the output |
+| Weights look like nonsense (e.g. Str-EP ≠ ~2.2 for Enh) | Protocol index error — do NOT touch it; verify the stat enum model against the wowsims proto, per build |
+| Empty boss group in loot | Known gaps in `data/cache/loot_audit.json` (15 boss groups) — verify against Wowhead and extend |
+| New character | `characters.json` + preset (PRESETS.md) + talentsString table in `character_templates.py`; sanity numbers come from the first baseline sim |
 
-## Tilføj dungeon / raid senere
+## Adding a dungeon / raid later
 
-`data/dungeon_loot.json` bygges af `python3 -m lootplanner.loot`; dungeonlisten
-er kurateret i koden — tilføj entry, kør med `--refresh`, tests validerer
-dubletter og slots. Raids: samme format, tilføjes som nye "dungeons".
+`data/dungeon_loot.json` is built by `python3 -m lootplanner.loot`; the
+dungeon list is curated in code — add an entry, run with `--refresh`, tests
+validate duplicates and slots. Raids: same format, added as new "dungeons".
 
-## Discord-alerts
+## Discord alerts
 
-Ved hver publicering sammenlignes de nye fuld-sim-resultater med forrige
-publicering (`www/.planner_previous.json`, gemmes automatisk før
-overskrivning). En kandidat til alert er en (karakter, dungeon, item)-række
-der er `simmed: true` med `delta >= group.alert_threshold_dps`
-(`characters.json`, default 15) og som IKKE var `simmed: true` i forrige
-publicering — altså ny viden, ikke gentagelser.
+On every publish, the new full-sim results are compared against the previous
+publication (`www/.planner_previous.json`, saved automatically before
+overwriting). An alert candidate is a (character, dungeon, item) row that is
+`simmed: true` with `delta >= group.alert_threshold_dps`
+(`characters.json`, default 15) and was NOT `simmed: true` in the previous
+publication — i.e. new knowledge, not repeats.
 
-- **Besked:** ÉN samlet besked pr. kørsel, max ~10 linjer + `... og N flere`,
-  format `LootPlanner: N nye store upgrades` efterfulgt af
-  `<karakter>: +<delta> DPS — <item> (<dungeon>, <boss>)`.
-- **Webhook:** URL'en læses ved runtime fra `secrets/discord_webhook_url`
-  (chmod 600, gitignoreret) af `lootplanner/alert.py` — den er aldrig
-  hardcoded og må aldrig printes/logges. Mangler filen, er hooken no-op
-  med en log-linje.
-- **Fejltolerance:** webhook-fejl (4xx/timeout) fælder ALDRIG publicering —
-  logges som advarsel, resten af jobbet fortsætter.
-- **Første kørsel:** uden forrige snapshot sendes ingenting (intet at
-  sammenligne med), så smoke-runs (`--mini`, `--output` et andet sted) kan
-  ikke sende alerts.
-- **Tests:** `tests/test_alert.py` — mocket transport, ingen netværk og ingen
-  URL i tests.
+- **Message:** ONE combined message per run, max ~10 lines + `... and N
+  more`, format `LootPlanner: N new big upgrades` followed by
+  `<character>: +<delta> DPS — <item> (<dungeon>, <boss>)`.
+- **Webhook:** the URL is read at runtime from
+  `secrets/discord_webhook_url` (chmod 600, gitignored) by
+  `lootplanner/alert.py` — it is never hardcoded and must never be
+  printed/logged. If the file is missing, the hook is a no-op with a log
+  line.
+- **Fault tolerance:** webhook failures (4xx/timeout) NEVER block
+  publishing — logged as a warning, the rest of the job continues.
+- **First run:** without a previous snapshot nothing is sent (nothing to
+  compare against), so smoke runs (`--mini`, `--output` elsewhere) cannot
+  send alerts.
+- **Tests:** `tests/test_alert.py` — mocked transport, no network and no
+  URL in tests.
 
 ## Issues
 
-Fundet en bug, et loot-hul (boss uden items) eller en forkert
-sæt-bonus-flagning? Åbn et issue —
-`data/cache/loot_audit.json`-hullerne er kendte, alt andet er velkomst.
+Found a bug, a loot gap (boss with no items) or an incorrect set-bonus
+flag? Open an issue — the `data/cache/loot_audit.json` gaps are known,
+anything else is welcome.
