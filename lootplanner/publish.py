@@ -4,8 +4,11 @@ from __future__ import annotations
 import copy
 from datetime import datetime, timezone
 import json
+import logging
 from pathlib import Path
 from typing import Any
+
+from .alert import DEFAULT_THRESHOLD_DPS, alert_for_publish, previous_path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / 'www' / 'planner.json'
@@ -89,12 +92,30 @@ def publish_planner(
     build: str,
     stats: dict[str, Any],
     generated: str | None = None,
+    alert_threshold: float = DEFAULT_THRESHOLD_DPS,
 ) -> Path:
     destination = Path(path)
     payload = build_planner(characters, scored, build, stats, generated)
     destination.parent.mkdir(parents=True, exist_ok=True)
+    # Snapshot the previous publication BEFORE overwriting, so the alert step
+    # can diff new full-sim knowledge against what was already known.
+    snapshot = previous_path(destination)
+    if destination.exists():
+        try:
+            snapshot.write_text(destination.read_text(encoding='utf-8'),
+                                encoding='utf-8')
+        except OSError as error:
+            logging.getLogger(__name__).warning(
+                'kunne ikke gemme forrige planner-snapshot %s: %s', snapshot, error)
     temporary = destination.with_name(destination.name + '.tmp')
     temporary.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + '\n',
                          encoding='utf-8')
     temporary.replace(destination)
+    # Best-effort Discord alert; a webhook error never fails publishing.
+    try:
+        alert_for_publish(destination, threshold=alert_threshold)
+    except Exception as error:
+        logging.getLogger(__name__).warning(
+            'Discord-alert fejlede (publicering fortsætter): %s',
+            type(error).__name__)
     return destination

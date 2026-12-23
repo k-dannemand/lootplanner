@@ -46,6 +46,7 @@
   ],
   "group": {
     "badge_threshold_dps": 15,
+    "alert_threshold_dps": 15,
     "nightly_runtime_cap_hours": 4
   }
 }

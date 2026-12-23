@@ -344,6 +344,7 @@ def run(args: argparse.Namespace) -> Path:
     )
     destination = publish_planner(
         args.output, states, scored, build, stats,
+        alert_threshold=float(group.get('alert_threshold_dps', 15)),
     )
     log(f'publicerede {destination}: {len(scored["dungeons"])} dungeons, '
         f'{sum(row["simmed"] for row in rows)} fuld-simmede, '

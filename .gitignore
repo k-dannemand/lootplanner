@@ -1,8 +1,10 @@
 __pycache__/
 *.pyc
 cache.db
+cache-iterations-*.db
 .tmp_*
 www/planner.json
+www/.planner_previous.json
 data/cache/
 .citations/
 .pytest_cache/
