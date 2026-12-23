@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="da">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LootPlanner — WoW Forever gruppe-dungeon planner</title>
+<title>LootPlanner — WoW Forever group dungeon planner</title>
 <style>
   :root {
     --bg: #12151c;
@@ -113,7 +113,7 @@
   footer .charinfo { color: var(--text); }
   #load-error { color: var(--bad); padding: 1rem 1.2rem; }
 
-  /* Mobil: kolonner kollapser til kort */
+  /* Mobile: columns collapse to cards */
   @media (max-width: 700px) {
     thead { display: none; }
     table, tbody, tr, td { display: block; width: 100%; }
@@ -135,7 +135,7 @@
   <span class="meta" id="meta-generated"></span>
   <span class="meta" id="meta-stats"></span>
   <span class="spacer"></span>
-  <button id="refresh-btn" type="button">Genindlæs</button>
+  <button id="refresh-btn" type="button">Reload</button>
 </header>
 <div id="cap-warning-slot"></div>
 <nav class="tabs" id="tabs"></nav>
@@ -179,7 +179,7 @@ function deltaSpan(item) {
   const v = num(item && item.delta);
   const span = el('span', {
     class: 'num ' + (simmed ? 'simmed-val ' : 'est ') + gainClass(v),
-    title: simmed ? 'Fuld sim (wowsimcli)' : 'Pawn-estimate — fuld sim på vej',
+    title: simmed ? 'Full sim (wowsimcli)' : 'Pawn estimate — full sim pending',
     text: (simmed ? '' : '~') + fmt(v),
   });
   return span;
@@ -203,7 +203,7 @@ async function load() {
     state.data = await res.json();
     render();
   } catch (e) {
-    errBox.textContent = 'Kunne ikke hente planner.json: ' + e.message;
+    errBox.textContent = 'Could not load planner.json: ' + e.message;
     errBox.hidden = false;
   }
 }
@@ -213,17 +213,17 @@ function renderHeader() {
   const d = state.data || {};
   document.getElementById('meta-build').textContent = 'Build ' + (d.build || '?');
   document.getElementById('meta-generated').textContent =
-    'Genereret ' + (d.generated || '?');
+    'Generated ' + (d.generated || '?');
   const s = d.stats || {};
   document.getElementById('meta-stats').textContent =
-    'Cache: ' + (num(s.cached) ?? '?') + ' simmet, ' + (num(s.remaining) ?? '?') + ' tilbage';
+    'Cache: ' + (num(s.cached) ?? '?') + ' simmed, ' + (num(s.remaining) ?? '?') + ' remaining';
   const warnSlot = document.getElementById('cap-warning-slot');
   warnSlot.textContent = '';
   if (s && s.runtime_cap_hit) {
     warnSlot.append(el('div', {
       class: 'cap-warning',
-      text: '⚠ Runtime-cap ramt: natteligt job blev stoppet før alt var simmet. ' +
-            (num(s.remaining) ?? 0) + ' kombinationer mangler — estimater (~) bliver til fulde sims løbende.',
+      text: '⚠ Runtime cap hit: the nightly job stopped before everything was simulated. ' +
+            (num(s.remaining) ?? 0) + ' combinations remain — estimates (~) will turn into full sims over time.',
     }));
   }
 }
@@ -232,7 +232,7 @@ function renderTabs() {
   const nav = document.getElementById('tabs');
   nav.textContent = '';
   const d = state.data || {};
-  const tabs = [{ id: 'group', label: 'Gruppe' }]
+  const tabs = [{ id: 'group', label: 'Group' }]
     .concat(playersOf(d).map(c => ({ id: c.slug, label: playerLabel(c) })));
   for (const t of tabs) {
     nav.append(el('button', {
@@ -256,7 +256,7 @@ function renderFooter() {
     ));
   }
   foot.append(el('span', {
-    text: 'Opdateret: ' + (d.generated || '?') + ' · build ' + (d.build || '?') +
+    text: 'Updated: ' + (d.generated || '?') + ' · build ' + (d.build || '?') +
           ' · data: planner.json (cache-busting fetch)',
   }));
 }
@@ -282,7 +282,7 @@ function badgeText(dun) {
   const b = dun.badges || {};
   const threshold = num(b.threshold);
   const players = Array.isArray(dun.players) ? dun.players : [];
-  // Tæl selv: spillere med gain >= threshold; fald tilbage til badges.count.
+  // Count ourselves: players with gain >= threshold; fall back to badges.count.
   let count = null;
   if (threshold !== null) {
     count = players.filter(p => {
@@ -294,7 +294,7 @@ function badgeText(dun) {
   }
   if (count === null || count < 2) return null;
   const total = playersOf(state.data).length || players.length || 3;
-  return count + '/' + total + ' store upgrades';
+  return count + '/' + total + ' big upgrades';
 }
 
 function playerItems(dun, slug) {
@@ -329,11 +329,11 @@ function playerPanels(dun, slugs) {
     const panel = el('div', { class: 'player-panel' },
       el('h4', { text: playerLabel(c) }),
       el('div', { class: 'pgain' },
-        'Dungeon-gain: ', el('span', { class: gainClass(p && p.gain), text: fmt(p && p.gain) })),
+        'Dungeon gain: ', el('span', { class: gainClass(p && p.gain), text: fmt(p && p.gain) })),
     );
     const items = (p && Array.isArray(p.items)) ? p.items : [];
     if (items.length) panel.append(itemsList(items));
-    else panel.append(el('div', { class: 'no-items', text: 'Ingen items i denne dungeon.' }));
+    else panel.append(el('div', { class: 'no-items', text: 'No items in this dungeon.' }));
     grid.append(panel);
   }
   return grid;
@@ -344,7 +344,7 @@ function renderTable() {
   slot.textContent = '';
   const dungeons = currentDungeons();
   if (!dungeons.length) {
-    slot.append(el('div', { class: 'no-items', text: 'Ingen dungeon-data.' }));
+    slot.append(el('div', { class: 'no-items', text: 'No dungeon data.' }));
     return;
   }
   const table = el('table');
@@ -352,8 +352,8 @@ function renderTable() {
 
   const head = el('thead', {}, el('tr', {},
     el('th', { text: 'Dungeon' }),
-    isGroup ? el('th', { text: 'Gain pr. spiller' }) : null,
-    el('th', { text: isGroup ? 'Gruppe-total' : 'Gain', class: 'num' }),
+    isGroup ? el('th', { text: 'Gain per player' }) : null,
+    el('th', { text: isGroup ? 'Group total' : 'Gain', class: 'num' }),
     el('th', { text: 'Badge' }),
   ));
   table.append(head);
