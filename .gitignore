@@ -3,3 +3,6 @@ __pycache__/
 cache.db
 .tmp_*
 www/planner.json
+data/cache/
+.citations/
+.pytest_cache/
