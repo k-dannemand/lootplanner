@@ -12,3 +12,4 @@ secrets/
 docs/deploy.md
 www/items.json
 logs/
+scripts/staging_switch.sh
