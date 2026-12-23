@@ -101,6 +101,9 @@
   ul.items .iname a { color: #b9a3e3; text-decoration: none; }
   ul.items .iname a:hover { text-decoration: underline; }
   ul.items .islot, ul.items .iboss { color: var(--text-dim); font-size: .72rem; }
+  .ireplaces { font-size: .72rem; color: var(--text-dim); margin-top: .1rem; }
+  .ireplaces a { color: #8f97a8; text-decoration: none; }
+  .ireplaces a:hover { text-decoration: underline; }
   ul.items .idelta { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
   .no-items { color: var(--text-dim); font-style: italic; font-size: .8rem; }
 
@@ -302,7 +305,38 @@ function playerItems(dun, slug) {
   return (p && Array.isArray(p.items)) ? p.items.slice() : [];
 }
 
-function itemsList(items) {
+function equippedFor(charConfig, slot) {
+  const eq = (charConfig && charConfig.equipped) || {};
+  const direct = eq[slot];
+  if (direct && direct.length) return direct;
+  // fallback-aliasser: vaaben/offhand-slotte deler armory-pladser
+  const alias = { 'shield': 'off hand', 'held in off hand': 'off hand',
+                  'one-hand': 'main hand', 'two-hand': 'main hand',
+                  'off hand': 'main hand' }[slot];
+  return (alias && eq[alias]) || [];
+}
+
+function replacesLine(charConfig, item) {
+  const cur = equippedFor(charConfig, item.slot);
+  if (!cur.length) {
+    return el('div', { class: 'ireplaces', text: '↳ replaces: nothing equipped (empty slot)' });
+  }
+  const line = el('div', { class: 'ireplaces' }, '↳ replaces ');
+  if (cur.length === 1) {
+    line.append(el('a', { href: cur[0].wowhead_url, target: '_blank', rel: 'noopener',
+                          text: cur[0].name || ('item ' + cur[0].id) }));
+  } else {
+    line.append(document.createTextNode('one of: '));
+    cur.forEach((c, i) => {
+      if (i) line.append(document.createTextNode(' / '));
+      line.append(el('a', { href: c.wowhead_url, target: '_blank', rel: 'noopener',
+                           text: c.name || ('item ' + c.id) }));
+    });
+  }
+  return line;
+}
+
+function itemsList(items, charConfig) {
   const ul = el('ul', { class: 'items' });
   const sorted = items.slice().sort((a, b) => (num(b.delta) ?? -Infinity) - (num(a.delta) ?? -Infinity));
   for (const it of sorted) {
@@ -314,7 +348,8 @@ function itemsList(items) {
     ul.append(el('li', {},
       deltaSpan(it),
       el('span', { class: 'iname' }, link,
-        it.boss ? el('span', { class: 'iboss', text: ' — ' + it.boss }) : null),
+        it.boss ? el('span', { class: 'iboss', text: ' — ' + it.boss }) : null,
+        replacesLine(charConfig, it)),
       it.slot ? el('span', { class: 'islot', text: it.slot }) : null,
     ));
   }
@@ -332,7 +367,7 @@ function playerPanels(dun, slugs) {
         'Dungeon gain: ', el('span', { class: gainClass(p && p.gain), text: fmt(p && p.gain) })),
     );
     const items = (p && Array.isArray(p.items)) ? p.items : [];
-    if (items.length) panel.append(itemsList(items));
+    if (items.length) panel.append(itemsList(items, c));
     else panel.append(el('div', { class: 'no-items', text: 'No items in this dungeon.' }));
     grid.append(panel);
   }

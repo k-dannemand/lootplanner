@@ -17,6 +17,14 @@ def inputs():
         'baseline_dps': 1234.567,
         'gear_hash': 'abc123',
         'weights': {'weights_updated': '2026-12-23T15:00:00+00:00'},
+        'armory_equipment': [
+            {'slot': 'Head', 'item': {'name': 'Old Helm', 'baseItemId': '999'}},
+            {'slot': 'Finger 1', 'item': {'name': 'Ring A', 'baseItemId': '998'}},
+            {'slot': 'Finger 2', 'item': {'name': 'Ring B', 'baseItemId': '997'}},
+            {'slot': 'Main Hand', 'item': {'name': 'Axe of Doom', 'baseItemId': '996'}},
+            {'slot': 'Off Hand', 'item': {'name': 'Bulwark', 'baseItemId': '995',
+                                          'type': 'Shield'}},
+        ],
     }]
     scored = {'dungeons': [{
         'dungeon': 'BRD', 'map_id': 230, 'group_gain': 18.5,
@@ -43,10 +51,31 @@ def test_planner_schema_is_frozen_and_wowhead_links_are_complete():
     assert set(planner) == {'generated', 'build', 'characters', 'dungeons', 'stats'}
     assert planner['generated'] == '2026-12-23T16:00:00+00:00'
     assert planner['build'] == '1.60.1.71619'
+    equipped_expected = {
+        'head': [{'id': 999, 'name': 'Old Helm',
+                  'wowhead_url': 'https://www.wowhead.com/forever/item=999'}],
+        'finger': [
+            {'id': 998, 'name': 'Ring A',
+             'wowhead_url': 'https://www.wowhead.com/forever/item=998'},
+            {'id': 997, 'name': 'Ring B',
+             'wowhead_url': 'https://www.wowhead.com/forever/item=997'},
+        ],
+        'main hand': [{'id': 996, 'name': 'Axe of Doom',
+                       'wowhead_url': 'https://www.wowhead.com/forever/item=996'}],
+        'one-hand': [{'id': 996, 'name': 'Axe of Doom',
+                      'wowhead_url': 'https://www.wowhead.com/forever/item=996'}],
+        'two-hand': [{'id': 996, 'name': 'Axe of Doom',
+                      'wowhead_url': 'https://www.wowhead.com/forever/item=996'}],
+        'off hand': [{'id': 995, 'name': 'Bulwark',
+                      'wowhead_url': 'https://www.wowhead.com/forever/item=995'}],
+        'shield': [{'id': 995, 'name': 'Bulwark',
+                    'wowhead_url': 'https://www.wowhead.com/forever/item=995'}],
+    }
     assert planner['characters'] == [{
         'slug': 'eu/baron-kd', 'name': 'Baron-kd', 'class': 'Shaman',
         'spec': 'Enhancement', 'race': 'Troll', 'baseline_dps': 1234.567,
         'gear_hash': 'abc123', 'weights_updated': '2026-12-23T15:00:00+00:00',
+        'equipped': equipped_expected,
     }]
     dungeon = planner['dungeons'][0]
     assert set(dungeon) == {'dungeon', 'map_id', 'group_gain', 'badges', 'players'}

@@ -312,7 +312,17 @@ def run(args: argparse.Namespace) -> Path:
     rows = []
     rejected = {state['config']['slug']: 0 for state in states}
     for state in states:
+        # Items the player already has equipped are never upgrade candidates:
+        # replacing an item with itself is noise (delta 0).
+        equipped_ids = {
+            int((entry.get('item') or {}).get('baseItemId') or 0)
+            for entry in state.get('armory_equipment') or []
+            if (entry.get('item') or {}).get('baseItemId')
+        }
         for candidate in candidates:
+            if int(candidate.get('id', 0) or 0) in equipped_ids:
+                rejected[state['config']['slug']] += 1
+                continue
             row = prefilter_item(state, candidate, item_data, threshold)
             if row is None:
                 rejected[state['config']['slug']] += 1

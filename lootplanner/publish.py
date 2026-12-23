@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import json
 import logging
 from pathlib import Path
+import re
 from typing import Any
 
 from .alert import DEFAULT_THRESHOLD_DPS, alert_for_publish, previous_path
@@ -25,6 +26,48 @@ def notify_discord(message: str) -> None:
         DISCORD_HOOK(message)
 
 
+_SLOT_ALIASES = {
+    # armory-slot (lowercase) -> liste af slot-grupper den registreres under
+    'off hand': [],  # håndteres dynamisk ud fra item-type nedenfor
+}
+
+
+def _equipped(state: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    """Karakterens nuværende gear som slot-gruppe -> [{id, name, wowhead_url}].
+
+    Slot-grupper matcher kandidaternes 'slot'-værdier: armory 'Finger 1/2'
+    gruppes til 'finger', 'Trinket 1/2' til 'trinket', og off-hand genstande
+    aliases til 'shield'/'held in off hand'/'off hand' ud fra item-type, så
+    kandidater kan slå op direkte.
+    """
+    equipped: dict[str, list[dict[str, Any]]] = {}
+    for entry in state.get('armory_equipment') or []:
+        armory_slot = str(entry.get('slot', '')).strip().lower()
+        item = entry.get('item') or {}
+        base_id = item.get('baseItemId')
+        if not armory_slot or not base_id:
+            continue
+        record = {
+            'id': int(base_id),
+            'name': item.get('name', f'item {base_id}'),
+            'wowhead_url': WOWHEAD_ITEM.format(id=int(base_id)),
+        }
+        group = re.sub(r'\s*\d+$', '', armory_slot)  # 'finger 1' -> 'finger'
+        groups = [group]
+        if armory_slot == 'off hand':
+            item_type = str(item.get('type', '')).strip().lower()
+            if item_type == 'shield':
+                groups.append('shield')
+            else:
+                groups.append('held in off hand')
+        if group in ('main hand',):
+            groups.append('one-hand')
+            groups.append('two-hand')
+        for key in groups:
+            equipped.setdefault(key, []).append(record)
+    return equipped
+
+
 def _character(state: dict[str, Any]) -> dict[str, Any]:
     config = state['config']
     return {
@@ -36,6 +79,7 @@ def _character(state: dict[str, Any]) -> dict[str, Any]:
         'baseline_dps': state['baseline_dps'],
         'gear_hash': state['gear_hash'],
         'weights_updated': state['weights']['weights_updated'],
+        'equipped': _equipped(state),
     }
 
 
