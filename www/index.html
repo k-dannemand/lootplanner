@@ -118,6 +118,12 @@
   .ireplaces a:hover { text-decoration: underline; }
   .iset { font-size: .72rem; color: #6f7889; margin-top: .1rem; }
   .iset-pending { color: #d8a03e; }
+  td .iset, td .iset-pending { margin: 0 0 0 .35rem; font-size: .72rem; white-space: nowrap; }
+  tr.set-section td {
+    background: var(--bg-alt); color: var(--text); font-weight: 600;
+    font-size: .85rem; padding: .45rem .6rem;
+    border-top: 2px solid var(--border); border-bottom: 1px solid var(--border);
+  }
   .itemtip {
     position: fixed; z-index: 60; max-width: 330px;
     background: #0d1016f2; border: 1px solid #3d485c; border-radius: 8px;
@@ -194,7 +200,7 @@
 <script>
 'use strict';
 
-const state = { data: null, view: 'group', expanded: new Set() };
+const state = { data: null, view: 'group', setsGrouping: 'set', expanded: new Set() };
 
 // ---------- helpers ----------
 function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
@@ -280,7 +286,7 @@ function renderTabs() {
   const nav = document.getElementById('tabs');
   nav.textContent = '';
   const d = state.data || {};
-  const tabs = [{ id: 'group', label: 'Group' }]
+  const tabs = [{ id: 'group', label: 'Group' }, { id: 'sets', label: 'Set drops' }]
     .concat(playersOf(d).map(c => ({ id: c.slug, label: playerLabel(c) })));
   for (const t of tabs) {
     nav.append(el('button', {
@@ -435,9 +441,136 @@ function playerPanels(dun, slugs) {
   return grid;
 }
 
+// ---------- render: set drops tab ----------
+function collectSetRows() {
+  const rows = [];
+  const seen = new Set();
+  for (const dun of (state.data && state.data.dungeons) || []) {
+    for (const p of dun.players || []) {
+      for (const it of p.items || []) {
+        if (!it || !it.set) continue;
+        const key = [p.slug, dun.dungeon || dun.map_id, it.boss || '', it.id].join('|');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        rows.push({ set: it.set, dungeon: dun.dungeon || ('map ' + (dun.map_id ?? '?')),
+                    boss: it.boss || '', slug: p.slug, item: it });
+      }
+    }
+  }
+  return rows;
+}
+
+function setWornCounts(rowsOfSet) {
+  // Per player: pieces of this set currently worn (set_equipped is per item,
+  // but constant for a given player+set; max() is a safe read).
+  const worn = {};
+  for (const r of rowsOfSet) {
+    const w = num(r.item.set_equipped) ?? 0;
+    if (worn[r.slug] === undefined || w > worn[r.slug]) worn[r.slug] = w;
+  }
+  return worn;
+}
+
+function setDropsToggle() {
+  const nav = el('nav', { class: 'tabs' });
+  for (const [id, label] of [['set', 'By set'], ['dungeon', 'By dungeon']]) {
+    nav.append(el('button', {
+      class: id === state.setsGrouping ? 'active' : '',
+      type: 'button',
+      text: label,
+      title: id === 'set' ? 'Pieces of each set across dungeons' : 'All set drops in each dungeon',
+      onclick: () => { state.setsGrouping = id; render(); },
+    }));
+  }
+  return nav;
+}
+
+function setSectionHeader(key, rowsOfGroup) {
+  let text;
+  if (state.setsGrouping === 'set') {
+    const pieces = new Set(rowsOfGroup.map(r => r.item.id)).size;
+    const worn = setWornCounts(rowsOfGroup);
+    const wornBits = Object.entries(worn).filter(([, w]) => w > 0)
+      .map(([slug, w]) => ((playerBySlug(state.data, slug) || {}).name || slug) + ' wears ' + w +
+                           (w === 1 ? ' piece' : ' pieces'));
+    text = '🧩 ' + key + ' — ' + pieces + (pieces === 1 ? ' piece' : ' pieces') + ' in the loot pool' +
+           (wornBits.length ? ' · ' + wornBits.join(' · ') : '');
+  } else {
+    text = key + ' — ' + rowsOfGroup.length +
+           (rowsOfGroup.length === 1 ? ' set drop' : ' set drops');
+  }
+  return el('tr', { class: 'set-section' }, el('td', { colspan: '6' }, text));
+}
+
+function setDropRow(r) {
+  const c = playerBySlug(state.data, r.slug);
+  const it = r.item;
+  const nameCell = el('td', { 'data-label': 'Item' },
+    el('a', {
+      href: it.wowhead_url || ('https://www.wowhead.com/forever/item=' + (it.id != null ? it.id : '')),
+      target: '_blank', rel: 'noopener',
+      text: it.name || ('item #' + (it.id != null ? it.id : '?')),
+    }),
+    state.setsGrouping === 'dungeon'
+      ? el('span', { class: 'iset', text: '🧩 ' + it.set }) : null,
+    it.set_bonus_pending ? el('span', {
+      class: 'iset iset-pending',
+      title: 'wowsims does not simulate bonuses for this set — the +DPS shown is understated',
+      text: '⚠ understated',
+    }) : null,
+  );
+  return el('tr', {},
+    el('td', { 'data-label': 'Player', text: (c && c.name) || r.slug }),
+    nameCell,
+    el('td', { 'data-label': 'Slot', text: it.slot || '–' }),
+    el('td', { 'data-label': 'Dungeon', text: r.dungeon }),
+    el('td', { 'data-label': 'Boss', text: r.boss || '–' }),
+    el('td', { 'data-label': 'Gain', class: 'num' }, deltaSpan(it)),
+  );
+}
+
+function renderSetsTable(slot) {
+  slot.append(setDropsToggle());
+  const rows = collectSetRows();
+  if (!rows.length) {
+    slot.append(el('div', { class: 'no-items', text: 'No set drops in the loot pool.' }));
+    return;
+  }
+  const groups = new Map();
+  for (const r of rows) {
+    const key = state.setsGrouping === 'set' ? r.set : r.dungeon;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  }
+  const rank = ([key, rs]) => {
+    if (state.setsGrouping === 'set') return new Set(rs.map(r => r.item.id)).size;
+    return rs.length;
+  };
+  const sections = [...groups.entries()]
+    .sort((a, b) => rank(b) - rank(a) || String(a[0]).localeCompare(String(b[0])));
+
+  const table = el('table');
+  table.append(el('thead', {}, el('tr', {},
+    el('th', { text: 'Player' }), el('th', { text: 'Item' }), el('th', { text: 'Slot' }),
+    el('th', { text: 'Dungeon' }), el('th', { text: 'Boss' }),
+    el('th', { text: 'Gain', class: 'num' }))));
+  const body = el('tbody');
+  for (const [key, rs] of sections) {
+    body.append(setSectionHeader(key, rs));
+    const sorted = rs.slice().sort((a, b) => (num(b.item.delta) ?? -Infinity) - (num(a.item.delta) ?? -Infinity));
+    for (const r of sorted) body.append(setDropRow(r));
+  }
+  table.append(body);
+  slot.append(table);
+}
+
 function renderTable() {
   const slot = document.getElementById('table-slot');
   slot.textContent = '';
+  if (state.view === 'sets') {
+    renderSetsTable(slot);
+    return;
+  }
   const dungeons = currentDungeons();
   if (!dungeons.length) {
     slot.append(el('div', { class: 'no-items', text: 'No dungeon data.' }));
