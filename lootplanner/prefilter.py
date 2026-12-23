@@ -94,13 +94,22 @@ class GameDataItems:
             item_line = field(lines, 'item') or ''
             parts = [part.strip() for part in item_line.split(',')]
             classes = field(lines, 'classes') or ''
+            level_line = field(lines, 'level') or ''
+            ilvl_match = re.search(r'ilvl\s+(\d+)', level_line)
+            req_match = re.search(r'requires level (\d+)', level_line, re.IGNORECASE)
             metadata[item_id] = {
                 'name': name,
+                'quality': parts[0].lower() if parts else '',
                 'subclass': parts[-2] if len(parts) >= 3 else '',
                 'slot': parts[-1].lower() if len(parts) >= 3 else '',
                 'classes': [value.strip().lower() for value in classes.split(',')
                             if value.strip()],
                 'set': field(lines, 'set') or '',
+                'ilvl': int(ilvl_match.group(1)) if ilvl_match else 0,
+                'req_level': int(req_match.group(1)) if req_match else 0,
+                'stats_raw': field(lines, 'stats') or '',
+                'weapon_raw': weapon or '',
+                'binds': field(lines, 'binds') or '',
             }
         self._stats = parsed
         self._metadata = metadata

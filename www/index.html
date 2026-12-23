@@ -108,6 +108,18 @@
   .ireplaces a:hover { text-decoration: underline; }
   .iset { font-size: .72rem; color: #6f7889; margin-top: .1rem; }
   .iset-pending { color: #d8a03e; }
+  .itemtip {
+    position: fixed; z-index: 60; max-width: 330px;
+    background: #0d1016f2; border: 1px solid #3d485c; border-radius: 8px;
+    padding: .65rem .85rem; font-size: .78rem; line-height: 1.45;
+    box-shadow: 0 6px 22px #000000cc; pointer-events: none;
+  }
+  .itemtip .tname { font-weight: 700; font-size: .85rem; }
+  .itemtip .tmeta { color: var(--text-dim); }
+  .itemtip .tstat { color: #7ee2a0; }
+  .itemtip .tweap { color: #e0c98a; }
+  .itemtip .tset { color: #d8a03e; }
+  .itemtip .tno { color: var(--text-dim); font-style: italic; }
   ul.items .idelta { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
   .no-items { color: var(--text-dim); font-style: italic; font-size: .8rem; }
 
@@ -543,6 +555,80 @@ async function triggerResim() {
   }
   btn.textContent = 'Resim now';
 }
+
+// ---------- item hover tooltips (own data, no Wowhead trip) ----------
+const itemTipEl = el('div', { class: 'itemtip' });
+itemTipEl.hidden = true;
+document.body.append(itemTipEl);
+let itemDbPromise = null;
+
+function ensureItemDb() {
+  if (!itemDbPromise) {
+    itemDbPromise = fetch('items.json?ts=' + Date.now(), { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : {}))
+      .catch(() => ({}));
+  }
+  return itemDbPromise;
+}
+
+function idFromLink(a) {
+  const m = (a.getAttribute('href') || '').match(/item=(\d+)/);
+  return m ? m[1] : null;
+}
+
+function renderTip(it) {
+  const esc = s => String(s || '').replace(/[&<>]/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  let html = '<div class="tname" style="color:' + (it.color || '#fff') + '">' +
+             esc(it.name) + '</div>';
+  const metaBits = [it.slot, it.type, it.ilvl ? 'item level ' + it.ilvl : '']
+    .filter(Boolean).join(' · ');
+  if (metaBits) html += '<div class="tmeta">' + esc(metaBits) + '</div>';
+  if (it.req_level) html += '<div class="tmeta">Requires level ' + it.req_level + '</div>';
+  if (it.stats) {
+    for (const stat of String(it.stats).split(',').map(s => s.trim()).filter(Boolean)) {
+      html += '<div class="tstat">' + esc(stat) + '</div>';
+    }
+  }
+  if (it.weapon) html += '<div class="tweap">' + esc(it.weapon) + '</div>';
+  if (it.set) html += '<div class="tset">Set: ' + esc(it.set) + '</div>';
+  return html;
+}
+
+function placeTip(x, y) {
+  itemTipEl.style.left = '0px';
+  itemTipEl.style.top = '0px';
+  const rect = itemTipEl.getBoundingClientRect();
+  let left = x + 14, top = y + 14;
+  if (left + rect.width > window.innerWidth - 8) left = x - rect.width - 14;
+  if (top + rect.height > window.innerHeight - 8) top = y - rect.height - 14;
+  itemTipEl.style.left = Math.max(8, left) + 'px';
+  itemTipEl.style.top = Math.max(8, top) + 'px';
+}
+
+let tipTarget = null;
+
+document.addEventListener('mouseover', async (e) => {
+  const a = e.target.closest ? e.target.closest('a[href*="wowhead.com/forever/item="]') : null;
+  if (!a) return;
+  const id = idFromLink(a);
+  if (!id) return;
+  if (tipTarget === a && !itemTipEl.hidden) return;
+  tipTarget = a;
+  const db = await ensureItemDb();
+  const it = db[id];
+  if (!it) { itemTipEl.hidden = true; return; }
+  itemTipEl.innerHTML = renderTip(it);
+  itemTipEl.hidden = false;
+  placeTip(e.clientX, e.clientY);
+});
+
+document.addEventListener('mouseout', (e) => {
+  const a = e.target.closest ? e.target.closest('a[href*="wowhead.com/forever/item="]') : null;
+  if (a && a === tipTarget) { itemTipEl.hidden = true; tipTarget = null; }
+});
+
+window.addEventListener('scroll', () => { itemTipEl.hidden = true; tipTarget = null; }, true);
 
 document.getElementById('refresh-btn').addEventListener('click', load);
 document.getElementById('resim-btn').addEventListener('click', triggerResim);

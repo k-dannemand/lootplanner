@@ -23,6 +23,7 @@ from .publish import DEFAULT_OUTPUT, notify_discord, publish_planner
 from .score import score_results
 from .sets import equipped_set_counts, set_annotation
 from .sim import SimEngine
+from .tooltips import write_tooltips
 from .weights import WeightCache, calculate_weights
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -361,6 +362,15 @@ def run(args: argparse.Namespace) -> Path:
         args.output, states, scored, build, stats,
         alert_threshold=float(group.get('alert_threshold_dps', 15)),
     )
+    # Hover-tooltip database: alle kandidater + alles equipped gear,
+    # saadan viser 'replaces'-items ogsaa tooltips.
+    tooltip_ids = {int(row['id']) for row in rows}
+    for state in states:
+        for entry in state.get('armory_equipment') or []:
+            base = (entry.get('item') or {}).get('baseItemId')
+            if base:
+                tooltip_ids.add(int(base))
+    write_tooltips(sorted(tooltip_ids), item_data)
     log(f'publicerede {destination}: {len(scored["dungeons"])} dungeons, '
         f'{sum(row["simmed"] for row in rows)} fuld-simmede, '
         f'{stats["cached"]} cache hits, {stats["remaining"]} estimates/rester, '
