@@ -10,3 +10,4 @@ data/cache/
 .pytest_cache/
 secrets/
 www/items.json
+logs/
