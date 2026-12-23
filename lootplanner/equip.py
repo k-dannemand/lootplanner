@@ -1,0 +1,101 @@
+"""Class/Item equip rules for the three configured LootPlanner characters.
+
+Item subtype, inventory slot and the optional class allowlist come from the
+pinned ``wowsims/gamedata/items/items.txt`` snapshot. The class capabilities
+mirror ``wowsims/forever/sim/core/character_constants.go`` with two deliberate
+planner policies: the configured Enhancement Shaman is evaluated only as a
+1H dual wielder, and the Feral Druid gets no off-hand candidates.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+
+_ARMOR_TYPES = {
+    'shaman': {'Cloth', 'Leather', 'Mail'},
+    'warlock': {'Cloth'},
+    'druid': {'Cloth', 'Leather'},
+}
+_ONE_HAND_WEAPONS = {
+    'shaman': {'Axe', 'Dagger', 'Fist Weapon', 'Mace'},
+    'warlock': {'Dagger', 'Sword'},
+    'druid': {'Dagger', 'Mace'},
+}
+_TWO_HAND_WEAPONS = {
+    # This planner's Enhancement configuration is strictly MH+OH dual wield.
+    'shaman': set(),
+    'warlock': {'Staff'},
+    'druid': {'Mace', 'Polearm', 'Staff'},
+}
+_RANGED_TYPES = {'shaman': 'Totem', 'warlock': 'Wand', 'druid': 'Idol'}
+_HAND_SLOTS = {'main hand', 'one-hand', 'two-hand', 'off hand'}
+
+
+def equip_rejection(class_name: str, item: dict[str, Any]) -> str | None:
+    """Return why ``item`` cannot be equipped, or ``None`` when it is valid.
+
+    ``item`` is the metadata returned by ``GameDataItems.metadata_for``. An
+    absent class allowlist means unrestricted; an explicitly populated one is
+    authoritative even when the armor/weapon subtype would otherwise pass.
+    """
+    class_name = class_name.strip().lower()
+    if class_name not in _ARMOR_TYPES:
+        return f'unsupported class {class_name!r}'
+    if not item:
+        return 'item is absent from pinned gamedata'
+
+    allowed_classes = item.get('classes') or []
+    if allowed_classes and class_name not in allowed_classes:
+        return f'item class allowlist excludes {class_name}'
+
+    subclass = str(item.get('subclass', '')).strip()
+    slot = str(item.get('slot', '')).strip().lower()
+
+    if subclass in {'Cloth', 'Leather', 'Mail', 'Plate'}:
+        if subclass not in _ARMOR_TYPES[class_name]:
+            return f'{class_name} cannot equip {subclass}'
+        return None
+
+    if slot in {'ranged', 'relic', 'thrown'}:
+        if subclass != _RANGED_TYPES[class_name]:
+            return f'{class_name} ranged slot requires {_RANGED_TYPES[class_name]}'
+        return None
+
+    if slot == 'held in off hand':
+        if class_name == 'druid':
+            return 'this planner gives Feral Druid no off-hand slot'
+        return None
+
+    if slot == 'shield' or subclass == 'Shield':
+        if class_name != 'shaman':
+            return f'{class_name} cannot equip shields'
+        return None
+
+    if slot == 'off hand':
+        if class_name != 'shaman':
+            return f'{class_name} cannot dual wield'
+        if subclass not in _ONE_HAND_WEAPONS[class_name]:
+            return f'{class_name} cannot wield {subclass} in off hand'
+        return None
+
+    if slot in {'main hand', 'one-hand'}:
+        if subclass not in _ONE_HAND_WEAPONS[class_name]:
+            return f'{class_name} cannot wield {subclass}'
+        return None
+
+    if slot == 'two-hand':
+        if subclass not in _TWO_HAND_WEAPONS[class_name]:
+            return f'{class_name} cannot wield two-hand {subclass}'
+        return None
+
+    if slot in _HAND_SLOTS:
+        return f'unrecognized weapon metadata {subclass!r}/{slot!r}'
+
+    # Trinkets, rings, necks and Miscellaneous non-armor items have no further
+    # class capability restriction in the three rulesets above.
+    return None
+
+
+def can_equip(class_name: str, item: dict[str, Any]) -> bool:
+    """Boolean convenience wrapper around :func:`equip_rejection`."""
+    return equip_rejection(class_name, item) is None

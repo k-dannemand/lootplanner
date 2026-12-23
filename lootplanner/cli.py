@@ -310,12 +310,19 @@ def run(args: argparse.Namespace) -> Path:
     threshold = float(group.get('min_gain_threshold',
                                 config.get('min_gain_threshold', 5)))
     rows = []
+    rejected = {state['config']['slug']: 0 for state in states}
     for state in states:
         for candidate in candidates:
             row = prefilter_item(state, candidate, item_data, threshold)
+            if row is None:
+                rejected[state['config']['slug']] += 1
+                continue
             row['player'] = state['config']['slug']
             row['item'] = {'id': row['id'], 'name': row['name']}
             rows.append(row)
+    log('equip-filter: ' + ', '.join(
+        f'{slug} afviste {count}' for slug, count in rejected.items()
+    ))
     # High-value full sims first; low-value Pawn-only rows stay in the output.
     rows.sort(key=lambda row: (not row['worth_simming'], -row['pawn_delta'],
                                row['player'], row['id']))
@@ -328,7 +335,13 @@ def run(args: argparse.Namespace) -> Path:
         {state['config']['slug']: state['baseline_dps'] for state in states},
         full=args.full,
     )
-    scored = score_results(rows, float(group.get('badge_threshold_dps', 15)))
+    scored = score_results(
+        rows, float(group.get('badge_threshold_dps', 15)),
+        player_classes={
+            state['config']['slug']: state['config']['class_name']
+            for state in states
+        },
+    )
     destination = publish_planner(
         args.output, states, scored, build, stats,
     )

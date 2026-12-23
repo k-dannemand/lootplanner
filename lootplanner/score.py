@@ -6,12 +6,26 @@ import re
 from typing import Any, Iterable
 
 
-def _slot_group(slot: Any) -> str:
+def _slot_group(slot: Any, class_name: str | None = None) -> str:
     normalized = re.sub(r'\s+', ' ', str(slot).strip().lower())
     if normalized.startswith('finger') or normalized == 'ring':
         return 'finger'
     if normalized.startswith('trinket'):
         return 'trinket'
+    if normalized in {'ranged', 'relic', 'thrown'}:
+        # ItemSlot 16 is independent of the melee weapon configuration.
+        return 'ranged'
+    main_hand = normalized in {'main hand', 'one-hand', 'two-hand'}
+    off_hand = normalized in {'off hand', 'held in off hand', 'shield'}
+    if main_hand or off_hand:
+        if (class_name or '').strip().lower() == 'shaman':
+            # Enhancement is the group's sole dual wielder. Its valid candidates
+            # have no two-handers (equip.py rejects those), so MH and OH are two
+            # independent choices rather than mutually exclusive alternatives.
+            return 'weapon-main' if main_hand else 'weapon-off'
+        # Warlock/Druid cannot dual wield: every 1H/2H/off-hand/shield row is an
+        # alternative within one hand configuration and only the best may count.
+        return 'weapon'
     return normalized
 
 
@@ -43,12 +57,14 @@ def _public_item(row: dict[str, Any]) -> dict[str, Any]:
 def score_results(
     rows: Iterable[dict[str, Any]],
     badge_threshold: float = 15,
+    player_classes: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Return group-ranked dungeons and independently ranked player views.
 
-    The best effective delta per player/dungeon/slot contributes to gain. Full
-    sim deltas win over their Pawn estimate; unsimmed rows use ``pawn_delta``.
-    Duplicate drops of the same item/suffix/slot are counted only once.
+    The best effective delta per player/dungeon/equip group contributes only
+    when positive. Full sim deltas win over their Pawn estimate; unsimmed rows
+    use ``pawn_delta``. Duplicate drops of the same item/suffix/slot are counted
+    only once. Negative best rows remain in ``items`` as downgrade information.
     """
     grouped: dict[tuple[str, str, str], dict[tuple[str, int, str], dict[str, Any]]] = {}
     metadata: dict[tuple[str, str], dict[str, Any]] = {}
@@ -56,7 +72,10 @@ def score_results(
         row = dict(original)
         player = str(row['player'])
         dungeon = str(row['dungeon'])
-        slot_group = _slot_group(row.get('slot', (row.get('item') or {}).get('slot')))
+        class_name = (player_classes or {}).get(player)
+        slot_group = _slot_group(
+            row.get('slot', (row.get('item') or {}).get('slot')), class_name,
+        )
         source = row.get('item') or {}
         item_id = int(row.get('id', source.get('id', source.get('baseItemId'))))
         suffix = row.get('suffix', source.get('suffix', 0)) or 0
@@ -88,7 +107,8 @@ def score_results(
         player_bucket = bucket['_players'].setdefault(player, {
             'slug': player, 'gain': 0.0, 'items': [],
         })
-        player_bucket['gain'] += _effective_delta(best)
+        best_delta = _effective_delta(best)
+        player_bucket['gain'] += max(0.0, best_delta)
         player_bucket['items'].append(_public_item(best))
 
     ranked_dungeons = []

@@ -7,6 +7,7 @@ import re
 from typing import Any
 
 from .equipment import SLOT_MAP
+from .equip import equip_rejection
 from .loot import cards, field
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,12 +75,14 @@ class GameDataItems:
     def __init__(self, path: str | Path = DEFAULT_ITEMS):
         self.path = Path(path)
         self._stats: dict[int, dict[str, float]] | None = None
+        self._metadata: dict[int, dict[str, Any]] | None = None
 
     def _load(self) -> None:
         if self._stats is not None:
             return
         parsed: dict[int, dict[str, float]] = {}
-        for item_id, _name, lines in cards(self.path.read_text(encoding='utf-8')):
+        metadata: dict[int, dict[str, Any]] = {}
+        for item_id, name, lines in cards(self.path.read_text(encoding='utf-8')):
             stats = parse_stats_line(field(lines, 'stats'))
             weapon = field(lines, 'weapon')
             if weapon:
@@ -87,20 +90,46 @@ class GameDataItems:
                 if match:
                     stats['MHDps'] = float(match.group(1))
             parsed[item_id] = stats
-        self._stats = parsed
 
-    def stats_for(self, item: int | str | dict[str, Any]) -> dict[str, float]:
+            item_line = field(lines, 'item') or ''
+            parts = [part.strip() for part in item_line.split(',')]
+            classes = field(lines, 'classes') or ''
+            metadata[item_id] = {
+                'name': name,
+                'subclass': parts[-2] if len(parts) >= 3 else '',
+                'slot': parts[-1].lower() if len(parts) >= 3 else '',
+                'classes': [value.strip().lower() for value in classes.split(',')
+                            if value.strip()],
+            }
+        self._stats = parsed
+        self._metadata = metadata
+
+    @staticmethod
+    def _item_id(item: int | str | dict[str, Any]) -> int | None:
         if isinstance(item, dict):
-            if isinstance(item.get('stats'), dict):
-                return _normalized_stats(item['stats'])
             item_id = item.get('id', item.get('baseItemId'))
         else:
             item_id = item
+        return None if item_id is None else int(item_id)
+
+    def metadata_for(self, item: int | str | dict[str, Any]) -> dict[str, Any]:
+        """Return subtype, inventory slot and explicit class allowlist."""
+        item_id = self._item_id(item)
+        if item_id is None:
+            return {}
+        self._load()
+        assert self._metadata is not None
+        return dict(self._metadata.get(item_id, {}))
+
+    def stats_for(self, item: int | str | dict[str, Any]) -> dict[str, float]:
+        if isinstance(item, dict) and isinstance(item.get('stats'), dict):
+            return _normalized_stats(item['stats'])
+        item_id = self._item_id(item)
         if item_id is None:
             return {}
         self._load()
         assert self._stats is not None
-        return dict(self._stats.get(int(item_id), {}))
+        return dict(self._stats.get(item_id, {}))
 
 
 def _candidate_slot(candidate: dict[str, Any]) -> int:
@@ -172,8 +201,16 @@ def pawn_delta(
 def prefilter_item(
     player_state: dict[str, Any], candidate: dict[str, Any],
     items: GameDataItems, min_gain_threshold: float = 5,
-) -> dict[str, Any]:
-    """Return a display-ready candidate with Pawn estimate and sim priority."""
+) -> dict[str, Any] | None:
+    """Return a display-ready candidate, or reject an unequippable item.
+
+    Equip validity is checked before Pawn scoring so an invalid row can never
+    enter the sim queue, score aggregation or cache lookup.
+    """
+    config = player_state.get('config') or {}
+    class_name = config.get('class_name', config.get('class'))
+    if class_name and equip_rejection(class_name, items.metadata_for(candidate)):
+        return None
     result = copy.deepcopy(candidate)
     result['_slot'] = _candidate_slot(candidate)
     result['pawn_delta'] = pawn_delta(player_state, candidate, items)

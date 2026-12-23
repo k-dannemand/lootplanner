@@ -1,0 +1,110 @@
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from lootplanner.equip import can_equip  # noqa: E402
+from lootplanner.prefilter import GameDataItems, prefilter_item  # noqa: E402
+
+
+ITEMS = GameDataItems()
+CLASSES = ('shaman', 'warlock', 'druid')
+
+
+@pytest.mark.parametrize('class_name', CLASSES)
+def test_felstriker_is_a_dagger_all_three_classes_can_use(class_name):
+    assert ITEMS.metadata_for(12590)['subclass'] == 'Dagger'
+    assert can_equip(class_name, ITEMS.metadata_for(12590))
+
+
+@pytest.mark.parametrize('class_name', CLASSES)
+def test_dalrends_offhand_sword_cannot_be_equipped_by_any_group_member(class_name):
+    item = ITEMS.metadata_for(12939)
+    assert (item['subclass'], item['slot']) == ('Sword', 'off hand')
+    assert not can_equip(class_name, item)
+
+
+def test_mainhand_sword_is_warlock_only_for_this_group():
+    item = ITEMS.metadata_for(12940)
+    assert (item['subclass'], item['slot']) == ('Sword', 'main hand')
+    assert can_equip('warlock', item)
+    assert not can_equip('shaman', item)
+    assert not can_equip('druid', item)
+
+
+def test_offhand_frill_is_not_available_to_druid():
+    item = ITEMS.metadata_for(22253)
+    assert item['slot'] == 'held in off hand'
+    assert can_equip('shaman', item)
+    assert can_equip('warlock', item)
+    assert not can_equip('druid', item)
+
+
+def test_serpentine_skuller_is_a_wand_not_a_gun():
+    item = ITEMS.metadata_for(12605)
+    assert (item['subclass'], item['slot']) == ('Wand', 'ranged')
+    assert can_equip('warlock', item)
+    assert not can_equip('shaman', item)
+    assert not can_equip('druid', item)
+
+
+def test_idol_is_druid_only():
+    item = ITEMS.metadata_for(23198)
+    assert (item['subclass'], item['slot']) == ('Idol', 'relic')
+    assert can_equip('druid', item)
+    assert not can_equip('shaman', item)
+    assert not can_equip('warlock', item)
+
+
+def test_staff_is_valid_for_warlock_and_druid_but_not_this_dual_wield_shaman():
+    item = ITEMS.metadata_for(35)
+    assert (item['subclass'], item['slot']) == ('Staff', 'two-hand')
+    assert can_equip('warlock', item)
+    assert can_equip('druid', item)
+    assert not can_equip('shaman', item)
+
+
+@pytest.mark.parametrize('class_name', CLASSES)
+def test_magisters_cloth_robes_can_be_equipped_by_all_three(class_name):
+    item = ITEMS.metadata_for(16688)
+    assert item['subclass'] == 'Cloth'
+    assert can_equip(class_name, item)
+
+
+@pytest.mark.parametrize('class_name', CLASSES)
+def test_plate_cannot_be_equipped_by_any_group_member(class_name):
+    item = ITEMS.metadata_for(16728)
+    assert item['subclass'] == 'Plate'
+    assert not can_equip(class_name, item)
+
+
+def test_leather_is_available_to_shaman_and_druid_not_warlock():
+    item = ITEMS.metadata_for(16721)
+    assert item['subclass'] == 'Leather'
+    assert can_equip('shaman', item)
+    assert can_equip('druid', item)
+    assert not can_equip('warlock', item)
+
+
+def test_explicit_gamedata_class_allowlist_is_enforced():
+    item = {'slot': 'head', 'subclass': 'Cloth', 'classes': ['warlock']}
+    assert can_equip('warlock', item)
+    assert not can_equip('shaman', item)
+    assert not can_equip('druid', item)
+
+
+def test_prefilter_rejects_invalid_candidate_before_scoring_or_simming():
+    state = {
+        'config': {'class_name': 'druid'},
+        'equipment': [{} for _ in range(17)],
+        'dps_per_point': {},
+        'armory_equipment': [],
+    }
+    candidate = {
+        'id': 12939, 'name': "Dal'Rend's Tribal Guardian", 'slot': 'off hand',
+    }
+
+    assert prefilter_item(state, candidate, ITEMS) is None

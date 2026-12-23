@@ -42,8 +42,10 @@ def test_scores_best_item_once_per_slot_and_ranks_group_and_players():
 
     result = score_results(rows, badge_threshold=15)
 
-    assert [dungeon['dungeon'] for dungeon in result['dungeons']] == ['BRD', 'Scholo']
-    brd = result['dungeons'][0]
+    # Negative best-in-slot rows remain visible but cannot lower dungeon gain.
+    assert [dungeon['dungeon'] for dungeon in result['dungeons']] == ['Scholo', 'BRD']
+    assert result['dungeons'][0]['group_gain'] == pytest.approx(41)
+    brd = result['dungeons'][1]
     assert brd['group_gain'] == pytest.approx(38)
     assert brd['badges'] == {'count': 2, 'threshold': 15}
     assert {p['slug']: p['gain'] for p in brd['players']} == {
@@ -82,3 +84,49 @@ def test_paired_slots_have_one_shared_best_entry():
     player = result['dungeons'][0]['players'][0]
     assert player['gain'] == pytest.approx(16)
     assert {item['id'] for item in player['items']} == {2, 3}
+
+
+def test_non_dual_wield_hand_slots_are_one_choice_and_ranged_is_independent():
+    result = score_results([
+        row('warlock', 'BRD', 1, 'main hand', 8),
+        row('warlock', 'BRD', 2, 'one-hand', 9),
+        row('warlock', 'BRD', 3, 'two-hand', 12),
+        row('warlock', 'BRD', 4, 'held in off hand', 4),
+        row('warlock', 'BRD', 5, 'ranged', 3),
+        row('warlock', 'BRD', 6, 'head', -5),
+    ], player_classes={'warlock': 'warlock'})
+
+    player = result['dungeons'][0]['players'][0]
+    assert player['gain'] == pytest.approx(15)
+    assert {item['id'] for item in player['items']} == {3, 5, 6}
+    assert next(item for item in player['items'] if item['id'] == 6)['delta'] == -5
+
+
+def test_dual_wield_shaman_has_separate_main_and_off_hand_choices():
+    result = score_results([
+        row('shaman', 'BRD', 1, 'main hand', 8),
+        row('shaman', 'BRD', 2, 'one-hand', 9),
+        row('shaman', 'BRD', 3, 'off hand', 7),
+        row('shaman', 'BRD', 4, 'held in off hand', 6),
+        row('shaman', 'BRD', 5, 'shield', 5),
+        row('shaman', 'BRD', 6, 'relic', 2),
+    ], player_classes={'shaman': 'shaman'})
+
+    player = result['dungeons'][0]['players'][0]
+    assert player['gain'] == pytest.approx(18)
+    assert {item['id'] for item in player['items']} == {2, 3, 6}
+
+
+def test_negative_best_rows_are_listed_but_contribute_zero_to_gain():
+    result = score_results([
+        row('druid', 'BRD', 1, 'head', -5),
+        row('druid', 'BRD', 2, 'feet', 4),
+        row('druid', 'BRD', 3, 'two-hand', -7),
+    ], player_classes={'druid': 'druid'})
+
+    player = result['dungeons'][0]['players'][0]
+    assert player['gain'] == pytest.approx(4)
+    assert result['dungeons'][0]['group_gain'] == pytest.approx(4)
+    assert {item['id']: item['delta'] for item in player['items']} == {
+        1: -5, 2: 4, 3: -7,
+    }
