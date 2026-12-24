@@ -3,7 +3,8 @@
 # deler denne wrapper: faelles flock-laas + faelles job_state.json (status).
 set -u
 WHO="${1:-manual}"
-ROOT=/opt/lootplanner
+# Worktree-relativ rod (staging-test og prod): scriptets foraeldres foraelder.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LOGDIR="$ROOT/logs"
 LOCK="$LOGDIR/job.lock"
 mkdir -p "$LOGDIR"

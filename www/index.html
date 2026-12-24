@@ -943,59 +943,122 @@ function render() {
 }
 
 // ---------- job status / resim ----------
-const RESIM_COOLDOWN_SECONDS = 30 * 60;  // mirrors MIN_TRIGGER_INTERVAL in resim_service.py
 const RESIM_BTN_LABEL = 'Resim now';
 const RESIM_BTN_TITLE = document.getElementById('resim-btn').title;
-const jobState = { running: false, pollTimer: null, cooldownTimer: null };
+const jobState = {
+  running: false,
+  queued: false,
+  pollTimer: null,
+  queueTimer: null,
+  queueBusy: false,
+  previousStartedAt: null,
+};
 
 function fmtEta(seconds) {
   if (seconds < 90) return Math.max(1, Math.round(seconds)) + 's';
   return Math.round(seconds / 60) + ' min';
 }
 
-function fmtCooldown(seconds) {
-  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+function fmtQueueEta(seconds) {
+  return Math.max(0, Math.ceil(seconds / 60)) + ' min';
 }
 
-// Rate-limit countdown on the Resim button. The 30-minute window runs from the
-// last run's START (not finish), exactly like should_accept() in
-// resim_service.py — manual and nightly runs both count, so compute client-side
-// from state.started_at in /api/status (no backend change needed).
-function cooldownSeconds(status) {
-  const s = (status && status.state) || {};
-  if (!s.started_at) return 0;
-  const startedMs = Date.parse(s.started_at);
-  if (!isFinite(startedMs)) return 0;
-  return Math.ceil((RESIM_COOLDOWN_SECONDS * 1000 - (Date.now() - startedMs)) / 1000);
+function resetResimButton() {
+  const btn = document.getElementById('resim-btn');
+  btn.disabled = false;
+  btn.textContent = RESIM_BTN_LABEL;
+  btn.title = RESIM_BTN_TITLE;
 }
 
-function stopCooldown() {
-  if (jobState.cooldownTimer) {
-    clearInterval(jobState.cooldownTimer);
-    jobState.cooldownTimer = null;
-    const btn = document.getElementById('resim-btn');
-    btn.textContent = RESIM_BTN_LABEL;
-    btn.title = RESIM_BTN_TITLE;
+function queueUrl() {
+  return state.group ? '/api/queue' : 'api/queue';
+}
+
+function isMyQueueJob(job) {
+  if (!job) return false;
+  return state.group
+    ? job.kind === 'group' && job.group === state.group
+    : job.kind === 'main';
+}
+
+function stopQueuePolling() {
+  if (jobState.queueTimer) {
+    clearInterval(jobState.queueTimer);
+    jobState.queueTimer = null;
   }
 }
 
-function startCooldown(secondsLeft) {
-  stopCooldown();
+function startQueuePolling() {
+  if (!jobState.queueTimer) {
+    jobState.queueTimer = setInterval(() => refreshResimQueue(true), 5000);
+  }
+}
+
+function showQueuedJob(job) {
   const btn = document.getElementById('resim-btn');
-  const endsAt = Date.now() + secondsLeft * 1000;
-  const tick = () => {
-    const left = Math.ceil((endsAt - Date.now()) / 1000);
-    if (left <= 0) {
-      stopCooldown();
-      btn.disabled = false;
+  const position = num(job.position);
+  const eta = num(job.est_finish_seconds);
+  jobState.queued = true;
+  btn.disabled = true;
+  btn.textContent = 'Queued · #' + (position === null ? '?' : position) +
+    (eta === null ? '' : ' (≈ ' + fmtQueueEta(eta) + ')');
+  btn.title = 'Waiting in the resim queue';
+  document.getElementById('job-progress').hidden = true;
+  document.getElementById('meta-job').textContent = 'Job: queued' +
+    (position === null ? '' : ' · #' + position) +
+    (eta === null ? '' : ' (≈ ' + fmtQueueEta(eta) + ')');
+}
+
+// Follow this page's job through the public queue. A current job is handed to
+// the existing status poller; a job that disappears has finished (or failed
+// before becoming current), so refresh its final status and the planner.
+async function refreshResimQueue(autoReloadOnFinish) {
+  if (jobState.queueBusy) return;
+  jobState.queueBusy = true;
+  try {
+    const res = await fetch(queueUrl() + '?ts=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const queue = await res.json();
+    const current = isMyQueueJob(queue.current) ? queue.current : null;
+    const pending = (Array.isArray(queue.pending) ? queue.pending : []).find(isMyQueueJob);
+
+    if (current) {
+      stopQueuePolling();
+      jobState.queued = false;
+      const btn = document.getElementById('resim-btn');
+      btn.disabled = true;
+      btn.textContent = 'Running…';
+      btn.title = 'Resim job is running';
+      document.getElementById('meta-job').textContent = 'Job: starting…';
+      const bar = document.getElementById('job-progress');
+      bar.hidden = false;
+      document.getElementById('job-progress-fill').classList.add('indeterminate');
+      const running = await waitForRunning(jobState.previousStartedAt, 15000, 2000);
+      if (!running) resetResimButton();
       return;
     }
-    btn.disabled = true;
-    btn.textContent = 'Resim · ' + fmtCooldown(left);
-    btn.title = 'Rate limit: one manual resim per 30 minutes';
-  };
-  tick();
-  jobState.cooldownTimer = setInterval(tick, 1000);
+
+    if (pending) {
+      showQueuedJob(pending);
+      startQueuePolling();
+      return;
+    }
+
+    const wasQueued = jobState.queued;
+    jobState.queued = false;
+    stopQueuePolling();
+    if (wasQueued) {
+      await refreshJobStatus(false);
+      if (autoReloadOnFinish) load();
+    } else if (!jobState.running) {
+      resetResimButton();
+    }
+  } catch (e) {
+    // Keep a known queued/running button state across transient queue errors.
+    // On staging the regular status flow already reports that the API is absent.
+  } finally {
+    jobState.queueBusy = false;
+  }
 }
 
 function renderJobStatus(status) {
@@ -1008,7 +1071,13 @@ function renderJobStatus(status) {
   const running = !!(status && status.running);
   jobState.running = running;
   el.classList.toggle('job-running', running);
-  btn.disabled = running;
+  if (running) {
+    btn.disabled = true;
+    btn.textContent = 'Running…';
+    btn.title = 'Resim job is running';
+  } else if (!jobState.queued) {
+    resetResimButton();
+  }
   bar.hidden = !running;
   if (running) {
     fill.classList.toggle('indeterminate', !p || p.phase !== 'simulating' ||
@@ -1058,12 +1127,13 @@ function renderJobStatus(status) {
 // redundant second fetch.
 function applyJobStatus(status, autoReloadOnFinish) {
   const wasRunning = jobState.running;
+  if (status.state && status.state.started_at) {
+    jobState.previousStartedAt = status.state.started_at;
+  }
   renderJobStatus(status);
   if (status.running) {
-    stopCooldown();
-  } else {
-    const left = cooldownSeconds(status);
-    if (left > 0) startCooldown(left); else stopCooldown();
+    jobState.queued = false;
+    stopQueuePolling();
   }
   if (wasRunning && !status.running && autoReloadOnFinish) {
     load();  // fresh planner.json just landed
@@ -1114,7 +1184,7 @@ async function waitForRunning(prevStartedAt, timeoutMs, intervalMs) {
     }
     if (prevStartedAt !== null && status && status.state && status.state.started_at &&
         status.state.started_at !== prevStartedAt) {
-      applyJobStatus(status, false);  // shows the last-run line + starts cooldown
+      applyJobStatus(status, false);  // shows the completed run
       load();  // cached-run results landed without us ever seeing running: true
       return true;
     }
@@ -1131,36 +1201,47 @@ async function triggerResim() {
   btn.textContent = 'Starting…';
   try {
     // Snapshot the previous run's started_at so waitForRunning can tell a fresh
-    // (possibly already finished) run from stale state.
+    // (possibly already finished) run from stale status once the queue starts it.
     let prevStartedAt = null;
     try {
       const pre = await fetch(jobStatusUrl() + '?ts=' + Date.now(), { cache: 'no-store' });
       if (pre.ok) prevStartedAt = ((await pre.json()).state || {}).started_at || null;
     } catch (e) { /* best effort — finish-detection just degrades */ }
+    jobState.previousStartedAt = prevStartedAt;
 
     // Group pages resim their own plan via the root API with a group body;
-    // the main page keeps the plain relative POST.
+    // the main page sends an empty JSON object.
     const res = state.group
       ? await fetch('/api/resim', {
           method: 'POST', cache: 'no-store',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ group: state.group }),
         })
-      : await fetch('api/resim', { method: 'POST', cache: 'no-store' });
+      : await fetch('api/resim', {
+          method: 'POST', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        });
     const body = await res.json().catch(() => ({}));
     if (res.status === 202) {
-      const running = await waitForRunning(prevStartedAt, 15000, 2000);
-      if (!running) {
-        document.getElementById('meta-job').textContent =
-          'Job: trigger accepted — status pending (use Reload to refresh)';
-        btn.disabled = false;
-      }
-    } else if (res.status === 409 || res.status === 429) {
-      // 409: a run is already in progress. 429: rate limit — sync from status;
-      // the button countdown starts from state.started_at.
+      showQueuedJob(body);
+      startQueuePolling();
+    } else if (res.status === 409) {
+      // Dedupe: the job is already pending or current. Watch the public queue
+      // until it becomes current (status flow) or leaves the system (idle).
+      jobState.queued = true;
+      btn.disabled = true;
+      btn.textContent = (body.error || '').includes('running') ? 'Running…' : 'Queued…';
+      btn.title = 'This resim job is already queued or running';
+      document.getElementById('meta-job').textContent =
+        'Job: ' + (body.error || 'this job is already queued or running');
+      startQueuePolling();
+    } else if (res.status === 429) {
+      // Main no longer has a rate limit; this is the group daily budget.
       await refreshJobStatus(false);
       document.getElementById('meta-job').textContent =
-        'Job: ' + (body.error || ('HTTP ' + res.status));
+        'Job: ' + (body.error || 'daily group-regen budget reached — try again tomorrow');
+      btn.disabled = false;
     } else {
       const msg = res.status === 401
         ? 'authentication required — resim is only available to the logged-in owner'
@@ -1172,7 +1253,7 @@ async function triggerResim() {
     document.getElementById('meta-job').textContent = 'Job: trigger failed (' + e.message + ')';
     btn.disabled = false;
   }
-  if (!jobState.cooldownTimer) btn.textContent = RESIM_BTN_LABEL;
+  if (!jobState.queued && !jobState.running) btn.textContent = RESIM_BTN_LABEL;
 }
 
 // ---------- group panel (main page) ----------
@@ -1671,7 +1752,9 @@ if (groupMatch) {
   document.getElementById('group-btn').hidden = true;
   document.getElementById('shared-badge').hidden = false;
 }
-refreshJobStatus(false);
+// Restore any queued/running resim after the initial status has settled, so a
+// reload does not forget this page's job or race the queue state with idle UI.
+refreshJobStatus(false).then(() => refreshResimQueue(true));
 load();
 </script>
 </body>
