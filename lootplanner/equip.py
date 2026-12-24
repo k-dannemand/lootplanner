@@ -17,19 +17,35 @@ _ARMOR_TYPES = {
     'shaman': {'Leather', 'Mail'},
     'warlock': {'Cloth'},
     'druid': {'Cloth', 'Leather'},
+    # Mage 24/12: Cloth (eneste fornuftige for caster; policy i shamanens aand).
+    'mage': {'Cloth'},
+    # Warrior 24/12: Leather/Mail/Plate — Cloth ekskluderes i samme aand
+    # (aldrig fornuftigt for DPS-krigeren; sim-optimum-goer ikke adgangen).
+    'warrior': {'Leather', 'Mail', 'Plate'},
 }
 _ONE_HAND_WEAPONS = {
     'shaman': {'Axe', 'Dagger', 'Fist Weapon', 'Mace'},
     'warlock': {'Dagger', 'Sword'},
     'druid': {'Dagger', 'Mace'},
+    'mage': {'Dagger', 'Sword'},
+    'warrior': {'Axe', 'Dagger', 'Fist Weapon', 'Mace', 'Sword'},
 }
 _TWO_HAND_WEAPONS = {
     # This planner's Enhancement configuration is strictly MH+OH dual wield.
     'shaman': set(),
     'warlock': {'Staff'},
     'druid': {'Mace', 'Polearm', 'Staff'},
+    'mage': {'Staff'},
+    # Fury-Warrior er strengt 1H dual wield (samme policy som Enhancement).
+    'warrior': set(),
 }
-_RANGED_TYPES = {'shaman': 'Totem', 'warlock': 'Wand', 'druid': 'Idol'}
+_RANGED_TYPES = {
+    'shaman': {'Totem'}, 'warlock': {'Wand'}, 'druid': {'Idol'},
+    'mage': {'Wand'},
+    # Warrior bruger alle tre ranged-typer (stats-stick for Fury).
+    'warrior': {'Bow', 'Crossbow', 'Gun'},
+}
+_DUAL_WIELD = {'shaman', 'warrior'}
 _HAND_SLOTS = {'main hand', 'one-hand', 'two-hand', 'off hand'}
 
 
@@ -59,8 +75,8 @@ def equip_rejection(class_name: str, item: dict[str, Any]) -> str | None:
         return None
 
     if slot in {'ranged', 'relic', 'thrown'}:
-        if subclass != _RANGED_TYPES[class_name]:
-            return f'{class_name} ranged slot requires {_RANGED_TYPES[class_name]}'
+        if subclass not in _RANGED_TYPES[class_name]:
+            return f'{class_name} ranged slot requires one of {sorted(_RANGED_TYPES[class_name])}'
         return None
 
     if slot == 'held in off hand':
@@ -74,7 +90,7 @@ def equip_rejection(class_name: str, item: dict[str, Any]) -> str | None:
         return None
 
     if slot == 'off hand':
-        if class_name != 'shaman':
+        if class_name not in _DUAL_WIELD:
             return f'{class_name} cannot dual wield'
         if subclass not in _ONE_HAND_WEAPONS[class_name]:
             return f'{class_name} cannot wield {subclass} in off hand'

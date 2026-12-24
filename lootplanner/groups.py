@@ -63,6 +63,18 @@ SUPPORTED_SPECS: dict[str, dict[str, str]] = {
         "spec": "Feral",
         "tree": "feral",
     },
+    "mage": {
+        "preset_file": "presets/mage_arcane.json",
+        "wowsims_spec": "mage/arcane",
+        "spec": "Arcane",
+        "tree": "arcane",
+    },
+    "warrior": {
+        "preset_file": "presets/warrior_fury.json",
+        "wowsims_spec": "warrior/fury",
+        "spec": "Fury",
+        "tree": "fury",
+    },
 }
 
 

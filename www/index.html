@@ -157,6 +157,8 @@
   nav.tabs button.active.cc-shaman { color: #4d84f0; background: #16233a; border-color: #24406e; }
   nav.tabs button.active.cc-warlock { color: #a583d8; background: #221a33; border-color: #463273; }
   nav.tabs button.active.cc-druid { color: #ff8c42; background: #2b1d12; border-color: #6e4524; }
+  nav.tabs button.active.cc-mage { color: #69ccf0; background: #12222e; border-color: #1d4864; }
+  nav.tabs button.active.cc-warrior { color: #c79c6e; background: #2a2114; border-color: #6e5724; }
   nav.tabs button.tab-toggle {
     border-style: dashed; opacity: .8;
   }
@@ -209,6 +211,8 @@
   .player-panel.cc-shaman { border-top-color: #4d84f0; }
   .player-panel.cc-warlock { border-top-color: #a583d8; }
   .player-panel.cc-druid { border-top-color: #ff8c42; }
+  .player-panel.cc-mage { border-top-color: #69ccf0; }
+  .player-panel.cc-warrior { border-top-color: #c79c6e; }
   .player-panel h4 { margin: 0 0 .2rem; font-size: .92rem; font-weight: 800; }
   .player-panel .pgain { font-size: .8rem; color: var(--text-dim); margin-bottom: .5rem; }
   ul.items { list-style: none; margin: 0; padding: 0; }
@@ -284,6 +288,8 @@
 
   /* WoW-klassefarver paa spillernavne — stoe5rste usability-gevinst i gruppe-view */
   .cc-shaman { color: #4d84f0; }
+  .cc-mage { color: #69ccf0; }
+  .cc-warrior { color: #c79c6e; }
   .cc-warlock { color: #a583d8; }
   .cc-druid { color: #ff8c42; }
   header .cc-shaman, header .cc-warlock, header .cc-druid { font-weight: 700; }
@@ -406,6 +412,8 @@ function ccClass(c) {
   if (cls.includes('shaman')) return 'cc-shaman';
   if (cls.includes('warlock')) return 'cc-warlock';
   if (cls.includes('druid')) return 'cc-druid';
+  if (cls.includes('mage')) return 'cc-mage';
+  if (cls.includes('warrior')) return 'cc-warrior';
   return '';
 }
 

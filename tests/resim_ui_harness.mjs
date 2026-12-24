@@ -107,6 +107,10 @@ globalThis.fetch = async (url, opts) => {
 globalThis.num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
 let loadCalls = 0;
 globalThis.load = () => { loadCalls++; };
+// Group-UI globals (dynamic-groups): resim-sektionen bruger jobStatusUrl()
+// (defineret uden for sektionen) og state.group for gruppe-genkoersler.
+globalThis.state = { group: null };
+globalThis.jobStatusUrl = () => 'api/status';
 
 // ---- load the section ----
 const code = section + `
