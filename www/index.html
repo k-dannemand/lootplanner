@@ -189,6 +189,21 @@
   ul.items .idelta { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
   a.sd-item { color: #c2aef4; text-decoration: none; font-weight: 600; }
   a.sd-item:hover { text-decoration: underline; color: #d6c6fa; }
+  .raid-pill {
+    display: inline-block; margin-left: .55rem; padding: .1rem .55rem;
+    border-radius: 999px; font-size: .68rem; font-weight: 800;
+    letter-spacing: .05em; vertical-align: middle;
+    background: #33230f; border: 1px solid #574417; color: var(--accent);
+  }
+  .raid-req {
+    display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; align-items: baseline;
+    background: #20180c; border: 1px solid #4c3d1d; border-radius: 10px;
+    padding: .5rem .8rem; margin-bottom: .8rem; font-size: .8rem;
+  }
+  .raid-req .raid-req-fact { color: var(--text-dim); }
+  .raid-req .req-no { color: var(--good-strong); font-weight: 700; }
+  .raid-req .req-yes { color: var(--accent); }
+  .raid-req .raid-req-note { flex-basis: 100%; color: var(--text-dim); font-size: .72rem; }
   .no-items { color: var(--text-dim); font-style: italic; font-size: .8rem; }
 
   /* WoW-klassefarver paa spillernavne — stoe5rste usability-gevinst i gruppe-view */
@@ -298,6 +313,28 @@ function ccClass(c) {
   if (cls.includes('warlock')) return 'cc-warlock';
   if (cls.includes('druid')) return 'cc-druid';
   return '';
+}
+
+// Raid entry requirements (from planner.json raid_requirements, curated data).
+function raidRequirementsBox(dun) {
+  const req = ((state.data || {}).raid_requirements || {});
+  const raid = (req.raids || []).find(r => r.name === dun.dungeon);
+  const box = el('div', { class: 'raid-req' });
+  if (!raid) return box;
+  const att = raid.attunement || {};
+  const attLine = att.required
+    ? el('span', { class: 'raid-att req-yes' }, 'Attunement: ', el('strong', { text: att.item || 'required' }),
+        att.detail ? document.createTextNode(' — ' + att.detail) : null)
+    : el('span', { class: 'req-no' }, 'Attunement: none');
+  box.append(
+    el('span', { class: 'raid-req-fact' }, 'Requires level ' + (req.level || 60)),
+    el('span', { class: 'raid-req-fact' }, (raid.players || '?') + ' players'),
+    attLine,
+    raid.entrances ? el('span', { class: 'raid-req-fact' }, 'Entrances: ' + raid.entrances) : null,
+    el('span', { class: 'raid-req-fact' }, 'Lockout: ' + (req.lockout || 'weekly')),
+  );
+  if (raid.note) box.append(el('div', { class: 'raid-req-note', text: raid.note }));
+  return box;
 }
 
 // ---------- data load ----------
@@ -663,7 +700,8 @@ function renderTable() {
     const tr = el('tr', { class: 'row' + (isOpen ? ' open' : ''), 'data-key': key });
     tr.append(el('td', {},
       el('span', { class: 'chev', text: '▸' }), ' ',
-      el('span', { class: 'dungeon-name', text: dun.dungeon || ('map ' + (dun.map_id ?? '?')) })));
+      el('span', { class: 'dungeon-name', text: dun.dungeon || ('map ' + (dun.map_id ?? '?')) }),
+      dun.raid ? el('span', { class: 'raid-pill', text: 'RAID · ' + (dun.players || '?') + 'p' }) : null));
     if (isGroup) {
       const cell = el('td', {});
       for (const c of playersOf(state.data)) {
@@ -715,6 +753,7 @@ function renderTable() {
 
     const detailTr = el('tr', { class: 'detail-row', hidden: !isOpen });
     const detailTd = el('td', { colspan: isGroup ? '4' : '2' });
+    if (dun.raid) detailTd.append(raidRequirementsBox(dun));
     if (isGroup) {
       detailTd.append(playerPanels(dun, playersOf(state.data).map(c => c.slug)));
     } else {

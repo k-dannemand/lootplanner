@@ -87,6 +87,8 @@ def score_results(
         item_key = (slot_group, item_id, str(suffix))
         metadata[(player, dungeon)] = {
             'map_id': int(row.get('map_id', 0)),
+            'raid': bool(row.get('raid')),
+            'players': int(row.get('players') or 0),
         }
         group_key = (player, dungeon, slot_group)
         entry = grouped.setdefault(group_key, {})
@@ -107,6 +109,8 @@ def score_results(
         bucket = dungeons.setdefault(dungeon, {
             'dungeon': dungeon,
             'map_id': metadata[dungeon_key]['map_id'],
+            **({'raid': True, '_raid_players': metadata[dungeon_key]['players']}
+               if metadata[dungeon_key]['raid'] else {}),
             '_players': {},
         })
         player_bucket = bucket['_players'].setdefault(player, {
@@ -133,6 +137,8 @@ def score_results(
         ranked_dungeons.append({
             'dungeon': dungeon,
             'map_id': bucket['map_id'],
+            **({'raid': True, 'players': bucket['_raid_players']}
+               if bucket.get('raid') else {}),
             'group_gain': sum(gains),
             'badges': {
                 'count': sum(gain >= badge_threshold for gain in gains),

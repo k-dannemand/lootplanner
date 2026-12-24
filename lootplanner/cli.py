@@ -254,6 +254,8 @@ def flatten_loot(loot: list[dict[str, Any]], mini: int | None = None) -> list[di
                     'dungeon': dungeon['dungeon'],
                     'map_id': dungeon['map_id'],
                     'boss': boss['boss'],
+                    **({'raid': True, 'players': int(dungeon.get('players') or 0)}
+                       if dungeon.get('raid') else {}),
                 })
                 if mini is not None and len(rows) >= mini:
                     return rows

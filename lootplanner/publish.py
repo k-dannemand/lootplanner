@@ -130,12 +130,24 @@ def build_planner(
         # Additive (#8): full set-piece catalogue incl. slot losers and worn
         # pieces — the dungeons block stays winner-compressed and untouched.
         'set_drops': copy.deepcopy(list(set_drops or [])),
+        # Additive (raids): kuraterede entry-krav — attunement, stoerrelse,
+        # lockout. Vedligeholdes manuelt i data/raid_requirements.json.
+        'raid_requirements': copy.deepcopy(_raid_requirements()),
         'stats': {
             'cached': int(stats.get('cached', 0)),
             'remaining': int(stats.get('remaining', 0)),
             'runtime_cap_hit': bool(stats.get('runtime_cap_hit', False)),
         },
     }
+
+
+def _raid_requirements() -> dict[str, Any]:
+    """Curated raid entry requirements; absent file = empty block (UI hides)."""
+    path = Path(__file__).resolve().parents[1] / 'data' / 'raid_requirements.json'
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
 
 
 def publish_planner(

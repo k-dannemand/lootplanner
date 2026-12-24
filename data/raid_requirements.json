@@ -1,0 +1,35 @@
+{
+  "lockout": "Weekly (EU reset: Wednesday 05:00 CET)",
+  "level": 60,
+  "raids": [
+    {
+      "name": "Barrow Deeps",
+      "players": 10,
+      "attunement": {
+        "required": false
+      },
+      "entrances": "Mount Hyjal, Winterspring, Blackmaw Hold",
+      "note": "8 bosses. No attunement listed by Blizzard."
+    },
+    {
+      "name": "Hyjal Summit",
+      "players": 20,
+      "attunement": {
+        "required": false
+      },
+      "entrances": "Mount Hyjal",
+      "note": "13 bosses. No attunement listed by Blizzard."
+    },
+    {
+      "name": "Onyxia's Lair",
+      "players": 40,
+      "attunement": {
+        "required": true,
+        "item": "Drakefire Amulet",
+        "detail": "Must be in your bags — it does not have to be equipped. Horde chain ends with Rexxar; Alliance chain ends at General Drakkisath."
+      },
+      "entrances": "Dustwallow Marsh",
+      "note": "1 boss, three phases."
+    }
+  ]
+}
