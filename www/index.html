@@ -401,16 +401,16 @@ function renderTabs() {
       text: t.label,
       onclick: () => { state.view = t.id; render(); },
     }));
-  }
-  const hasRaids = (d.dungeons || []).some(dun => dun.raid);
-  if (hasRaids) {
-    nav.append(el('button', {
-      class: 'tab-toggle' + (state.showRaids ? ' active' : ''),
-      type: 'button',
-      title: 'Vis/skjul raids (Barrow Deeps, Hyjal Summit, Onyxia\u2019s Lair)',
-      text: '\u2694 Raids' + (state.showRaids ? ' \u2713' : ''),
-      onclick: toggleRaids,
-    }));
+    // Raid-toggle placeres lige efter Group, foer Set drops og spillertabs.
+    if (t.id === 'group' && (d.dungeons || []).some(dun => dun.raid)) {
+      nav.append(el('button', {
+        class: 'tab-toggle' + (state.showRaids ? ' active' : ''),
+        type: 'button',
+        title: 'Vis/skjul raids (Barrow Deeps, Hyjal Summit, Onyxia\u2019s Lair)',
+        text: '\u2694 Raids' + (state.showRaids ? ' \u2713' : ''),
+        onclick: toggleRaids,
+      }));
+    }
   }
 }
 
