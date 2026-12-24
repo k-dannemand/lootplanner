@@ -307,10 +307,20 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split('?')[0]
         if path == '/api/status':
             state = read_state()
+            # Sim engine release-vagt: alert-filen skrives af nightly
+            # (scripts/sim_engine_check.py) og videresoeger til UI'et her.
+            sim_engine = None
+            try:
+                sim_engine = json.loads(
+                    (ROOT / 'data' / 'sim_engine_alert.json').read_text(
+                        encoding='utf-8'))
+            except (OSError, ValueError):
+                pass
             self._json(200, {
                 'running': is_running(state),
                 'progress': describe_progress(state, datetime.now(timezone.utc)),
                 'state': state,
+                'sim_engine_update': sim_engine,
             })
             return
         # Offentlig gruppe-status: puggerne poller denne mens deres
