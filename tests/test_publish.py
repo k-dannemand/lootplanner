@@ -53,7 +53,9 @@ def test_planner_schema_is_frozen_and_wowhead_links_are_complete():
         generated='2026-12-23T16:00:00+00:00',
     )
 
-    assert set(planner) == {'generated', 'build', 'characters', 'dungeons', 'stats'}
+    assert set(planner) == {'generated', 'build', 'characters', 'dungeons',
+                            'set_drops', 'stats'}
+    assert planner['set_drops'] == []
     assert planner['generated'] == '2026-12-23T16:00:00+00:00'
     assert planner['build'] == '1.60.1.71619'
     equipped_expected = {
@@ -100,6 +102,30 @@ def test_planner_schema_is_frozen_and_wowhead_links_are_complete():
         assert item['wowhead_url'] == f'https://www.wowhead.com/forever/item={item["id"]}'
     assert dungeon['players'][0]['items'][1]['simmed'] is False
     assert planner['stats'] == stats
+
+
+def test_set_drops_block_is_additive_and_embedded_verbatim():
+    characters, scored, stats = inputs()
+    piece = {
+        'player': 'eu/baron-kd', 'id': 16720, 'name': 'Kilt of the Elements',
+        'slot': 'legs', 'suffix': 0,
+        'wowhead_url': 'https://www.wowhead.com/forever/item=16720',
+        'set': 'The Elements', 'set_equipped': 2,
+        'set_bonus_pending': False,
+        'dungeon': 'Stratholme', 'map_id': 329, 'boss': 'Baron Rivendare',
+        'status': 'lost',
+        'lost_slot_to': {'id': 1, 'name': 'Plaguehound Leggings'},
+        'delta': -1.4, 'simmed': False, 'pawn_delta': -1.4,
+    }
+    planner = build_planner(
+        characters, scored, build='1.60.1.71619', stats=stats,
+        generated='2026-12-23T16:00:00+00:00', set_drops=[piece],
+    )
+
+    assert planner['set_drops'] == [piece]
+    # The block is deep-copied: later mutation of the source never leaks in.
+    piece['status'] = 'won'
+    assert planner['set_drops'][0]['status'] == 'lost'
 
 
 def test_publish_writes_gitignored_json_atomically(tmp_path):

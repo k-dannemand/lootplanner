@@ -118,7 +118,9 @@
   .ireplaces a:hover { text-decoration: underline; }
   .iset { font-size: .72rem; color: #6f7889; margin-top: .1rem; }
   .iset-pending { color: #d8a03e; }
-  td .iset, td .iset-pending { margin: 0 0 0 .35rem; font-size: .72rem; white-space: nowrap; }
+  .iset-lost { color: #c96a6a; }
+  .iset-worn { color: #7fae7f; }
+  td .iset, td .iset-pending, td .iset-lost, td .iset-worn { margin: 0 0 0 .35rem; font-size: .72rem; white-space: nowrap; }
   tr.set-section td {
     background: var(--bg-alt); color: var(--text); font-weight: 600;
     font-size: .85rem; padding: .45rem .6rem;
@@ -443,6 +445,20 @@ function playerPanels(dun, slugs) {
 
 // ---------- render: set drops tab ----------
 function collectSetRows() {
+  const drops = (state.data && state.data.set_drops) || [];
+  if (Array.isArray(drops) && drops.length) {
+    // #8: additive catalogue — every set piece, including slot losers and
+    // already-worn pieces (the winner-compressed dungeons block hides those).
+    const rows = [];
+    for (const d of drops) {
+      if (!d || !d.set) continue;
+      rows.push({ set: d.set, dungeon: d.dungeon || '–', boss: d.boss || '',
+                  slug: d.player, item: d, status: d.status || 'won' });
+    }
+    return rows;
+  }
+  // Fallback for a pre-set_drops planner.json: aggregate the winners block
+  // (incomplete by design — slot losers and worn pieces are missing there).
   const rows = [];
   const seen = new Set();
   for (const dun of (state.data && state.data.dungeons) || []) {
@@ -453,7 +469,7 @@ function collectSetRows() {
         if (seen.has(key)) continue;
         seen.add(key);
         rows.push({ set: it.set, dungeon: dun.dungeon || ('map ' + (dun.map_id ?? '?')),
-                    boss: it.boss || '', slug: p.slug, item: it });
+                    boss: it.boss || '', slug: p.slug, item: it, status: 'won' });
       }
     }
   }
@@ -489,11 +505,14 @@ function setSectionHeader(key, rowsOfGroup) {
   let text;
   if (state.setsGrouping === 'set') {
     const pieces = new Set(rowsOfGroup.map(r => r.item.id)).size;
+    const wornPieces = new Set(rowsOfGroup.filter(r => r.status === 'worn')
+      .map(r => r.slug + '|' + r.item.id)).size;
     const worn = setWornCounts(rowsOfGroup);
     const wornBits = Object.entries(worn).filter(([, w]) => w > 0)
       .map(([slug, w]) => ((playerBySlug(state.data, slug) || {}).name || slug) + ' wears ' + w +
                            (w === 1 ? ' piece' : ' pieces'));
-    text = '🧩 ' + key + ' — ' + pieces + (pieces === 1 ? ' piece' : ' pieces') + ' in the loot pool' +
+    text = '🧩 ' + key + ' — ' + pieces + (pieces === 1 ? ' piece' : ' pieces') +
+           (wornPieces ? ' (' + wornPieces + ' already worn)' : '') +
            (wornBits.length ? ' · ' + wornBits.join(' · ') : '');
   } else {
     text = key + ' — ' + rowsOfGroup.length +
@@ -518,14 +537,27 @@ function setDropRow(r) {
       title: 'wowsims does not simulate bonuses for this set — the +DPS shown is understated',
       text: '⚠ understated',
     }) : null,
+    r.status === 'lost' && it.lost_slot_to ? el('span', {
+      class: 'iset iset-lost',
+      title: 'A different item wins this slot in ' + r.dungeon + '. Taking this piece anyway can still pay off for the set bonus — the trade-off is yours.',
+      text: '↳ loses slot to ' + it.lost_slot_to.name,
+    }) : null,
+    r.status === 'worn' ? el('span', {
+      class: 'iset iset-worn',
+      title: 'Already equipped — no upgrade, but it counts toward the set',
+      text: 'already worn',
+    }) : null,
   );
+  const gainCell = r.status === 'worn'
+    ? el('td', { 'data-label': 'Gain', class: 'num', text: '–' })
+    : el('td', { 'data-label': 'Gain', class: 'num' }, deltaSpan(it));
   return el('tr', {},
     el('td', { 'data-label': 'Player', text: (c && c.name) || r.slug }),
     nameCell,
     el('td', { 'data-label': 'Slot', text: it.slot || '–' }),
     el('td', { 'data-label': 'Dungeon', text: r.dungeon }),
     el('td', { 'data-label': 'Boss', text: r.boss || '–' }),
-    el('td', { 'data-label': 'Gain', class: 'num' }, deltaSpan(it)),
+    gainCell,
   );
 }
 
