@@ -1,0 +1,244 @@
+{
+  "talents": {
+    "Assassination": {
+      "improved_gouge": {
+        "id": 13741,
+        "max_rank": 3
+      },
+      "remorseless_attacks": {
+        "id": 14144,
+        "max_rank": 2
+      },
+      "malice": {
+        "id": 14138,
+        "max_rank": 5
+      },
+      "ruthlessness": {
+        "id": 14156,
+        "max_rank": 3
+      },
+      "improved_expose_armor": {
+        "id": 14168,
+        "max_rank": 2
+      },
+      "improved_slice_and_dice": {
+        "id": 14165,
+        "max_rank": 3
+      },
+      "vigor": {
+        "id": 14983,
+        "max_rank": 2
+      },
+      "blood_splatter": {
+        "id": 1329256,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "lethality": {
+        "id": 14128,
+        "max_rank": 2
+      },
+      "vile_poisons": {
+        "id": 16513,
+        "max_rank": 5
+      },
+      "cold_blood": {
+        "id": 14177,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "improved_poisons": {
+        "id": 14113,
+        "max_rank": 5
+      },
+      "relentless_strikes": {
+        "id": 14179,
+        "max_rank": 5
+      },
+      "venom": {
+        "id": 1329328,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "improved_kidney_shot": {
+        "id": 14174,
+        "max_rank": 2
+      },
+      "seal_fate": {
+        "id": 14186,
+        "max_rank": 3
+      },
+      "mutilate": {
+        "id": 399956,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    },
+    "Combat": {
+      "coup_de_grace": {
+        "id": 14162,
+        "max_rank": 3
+      },
+      "efficient_strikes": {
+        "id": 13732,
+        "max_rank": 2
+      },
+      "lightning_reflexes": {
+        "id": 13712,
+        "max_rank": 5
+      },
+      "puncturing_wounds": {
+        "id": 1224716,
+        "max_rank": 3
+      },
+      "deflection": {
+        "id": 13713,
+        "max_rank": 3
+      },
+      "precision": {
+        "id": 13705,
+        "max_rank": 3
+      },
+      "improved_sprint": {
+        "id": 13743,
+        "max_rank": 2
+      },
+      "endurance": {
+        "id": 13742,
+        "max_rank": 2
+      },
+      "riposte": {
+        "id": 14251,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "composure": {
+        "id": 1329265,
+        "max_rank": 2
+      },
+      "improved_kick": {
+        "id": 13754,
+        "max_rank": 2
+      },
+      "flawless_execution": {
+        "id": 1310711,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "weapon_expertise": {
+        "id": 30919,
+        "max_rank": 2
+      },
+      "aggression": {
+        "id": 18427,
+        "max_rank": 3
+      },
+      "dual_wield_specialization": {
+        "id": 13715,
+        "max_rank": 2
+      },
+      "blade_flurry": {
+        "id": 13877,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "hack_and_slash": {
+        "id": 13960,
+        "max_rank": 5
+      },
+      "flash_of_steel": {
+        "id": 1329284,
+        "max_rank": 5
+      },
+      "adrenaline_rush": {
+        "id": 13750,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    },
+    "Subtlety": {
+      "setup": {
+        "id": 13983,
+        "max_rank": 3
+      },
+      "master_of_deception": {
+        "id": 13958,
+        "max_rank": 3
+      },
+      "opportunity": {
+        "id": 14057,
+        "max_rank": 5
+      },
+      "dirty_deeds": {
+        "id": 14082,
+        "max_rank": 2
+      },
+      "camouflage": {
+        "id": 13975,
+        "max_rank": 3
+      },
+      "improved_ambush": {
+        "id": 14079,
+        "max_rank": 3
+      },
+      "dirty_tricks": {
+        "id": 1224782,
+        "max_rank": 2
+      },
+      "initiative": {
+        "id": 13976,
+        "max_rank": 3
+      },
+      "premeditation": {
+        "id": 14183,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "serrated_blades": {
+        "id": 14171,
+        "max_rank": 3
+      },
+      "elusiveness": {
+        "id": 13981,
+        "max_rank": 2
+      },
+      "ghostly_strike": {
+        "id": 14278,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "quick_getaway": {
+        "id": 1310728,
+        "max_rank": 2
+      },
+      "heightened_senses": {
+        "id": 30894,
+        "max_rank": 2
+      },
+      "preparation": {
+        "id": 14185,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "hemorrhage": {
+        "id": 16511,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "boot_knife": {
+        "id": 1329286,
+        "max_rank": 5
+      },
+      "death_mark": {
+        "id": 1316709,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    }
+  },
+  "tree_sizes": [
+    17,
+    19,
+    18
+  ]
+}

@@ -17,19 +17,57 @@ _ARMOR_TYPES = {
     'shaman': {'Leather', 'Mail'},
     'warlock': {'Cloth'},
     'druid': {'Cloth', 'Leather'},
+    # Mage 24/12: Cloth (eneste fornuftige for caster; policy i shamanens aand).
+    'mage': {'Cloth'},
+    # Warrior 24/12: Leather/Mail/Plate — Cloth ekskluderes i samme aand
+    # (aldrig fornuftigt for DPS-krigeren; sim-optimum-goer ikke adgangen).
+    'warrior': {'Leather', 'Mail', 'Plate'},
+    # Priest 24/12: Cloth (shadow-caster, samme policy som mage).
+    'priest': {'Cloth'},
+    # Hunter 24/12: Leather/Mail (klassisk hunter-progression; Cloth spildt).
+    'hunter': {'Leather', 'Mail'},
+    # Paladin 24/12: Leather/Mail/Plate (Ret-DPS; Cloth aldrig fornuftigt).
+    'paladin': {'Leather', 'Mail', 'Plate'},
+    # Rogue 24/12: Leather (klassisk; Cloth ekskluderes som altid her).
+    'rogue': {'Leather'},
 }
 _ONE_HAND_WEAPONS = {
     'shaman': {'Axe', 'Dagger', 'Fist Weapon', 'Mace'},
     'warlock': {'Dagger', 'Sword'},
     'druid': {'Dagger', 'Mace'},
+    'mage': {'Dagger', 'Sword'},
+    'warrior': {'Axe', 'Dagger', 'Fist Weapon', 'Mace', 'Sword'},
+    'priest': {'Dagger', 'Mace'},
+    'hunter': {'Axe', 'Dagger', 'Fist Weapon', 'Mace', 'Sword'},
+    'paladin': {'Axe', 'Mace', 'Sword'},
+    'rogue': {'Axe', 'Dagger', 'Fist Weapon', 'Mace', 'Sword'},
 }
 _TWO_HAND_WEAPONS = {
     # This planner's Enhancement configuration is strictly MH+OH dual wield.
     'shaman': set(),
     'warlock': {'Staff'},
     'druid': {'Mace', 'Polearm', 'Staff'},
+    'mage': {'Staff'},
+    # Fury-Warrior er strengt 1H dual wield (samme policy som Enhancement).
+    'warrior': set(),
+    'priest': {'Staff'},
+    # Hunter: 2H melee-stats-sticks er lovende sidegevalg (bue er i ranged).
+    'hunter': {'Axe', 'Polearm', 'Staff', 'Sword'},
+    # Ret-Paladin: 2H er klassens vaaben.
+    'paladin': {'Axe', 'Mace', 'Sword'},
+    # Rogue kan ikke 2H.
+    'rogue': set(),
 }
-_RANGED_TYPES = {'shaman': 'Totem', 'warlock': 'Wand', 'druid': 'Idol'}
+_RANGED_TYPES = {
+    'shaman': {'Totem'}, 'warlock': {'Wand'}, 'druid': {'Idol'},
+    'mage': {'Wand'}, 'priest': {'Wand'},
+    # Warrior bruger alle tre ranged-typer (stats-stick for Fury).
+    'warrior': {'Bow', 'Crossbow', 'Gun'},
+    'hunter': {'Bow', 'Crossbow', 'Gun'},
+    'paladin': {'Libram'},
+    'rogue': {'Bow', 'Crossbow', 'Gun'},
+}
+_DUAL_WIELD = {'shaman', 'warrior', 'rogue'}
 _HAND_SLOTS = {'main hand', 'one-hand', 'two-hand', 'off hand'}
 
 
@@ -59,8 +97,8 @@ def equip_rejection(class_name: str, item: dict[str, Any]) -> str | None:
         return None
 
     if slot in {'ranged', 'relic', 'thrown'}:
-        if subclass != _RANGED_TYPES[class_name]:
-            return f'{class_name} ranged slot requires {_RANGED_TYPES[class_name]}'
+        if subclass not in _RANGED_TYPES[class_name]:
+            return f'{class_name} ranged slot requires one of {sorted(_RANGED_TYPES[class_name])}'
         return None
 
     if slot == 'held in off hand':
@@ -74,7 +112,7 @@ def equip_rejection(class_name: str, item: dict[str, Any]) -> str | None:
         return None
 
     if slot == 'off hand':
-        if class_name != 'shaman':
+        if class_name not in _DUAL_WIELD:
             return f'{class_name} cannot dual wield'
         if subclass not in _ONE_HAND_WEAPONS[class_name]:
             return f'{class_name} cannot wield {subclass} in off hand'

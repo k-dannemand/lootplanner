@@ -1,16 +1,16 @@
-"""Resim UI behavior tests (issue #14).
+"""Resim UI behavior tests for the backend job queue.
 
 Runs the verbatim "job status / resim" JS section from www/index.html in node
 inside a DOM/fetch/timer stub environment with a virtual clock
 (tests/resim_ui_harness.mjs) and asserts the UX contract:
 
-- after a 202, the UI polls until the run becomes visible (or the state file's
-  started_at changes — a fully-cached run can start and finish between polls)
-  instead of going dead on a stale status;
-- when idle within the 30-minute rate-limit window, the Resim button shows a
-  live countdown and re-enables at zero;
-- 429/409 sync the UI from /api/status instead of dumping a raw error;
-- everything degrades gracefully when /api/status is unavailable (staging).
+- a 202 disables the button with queue position + ETA, polls /api/queue, then
+  hands a current job to the existing status/progress flow and reloads on finish;
+- a 409 dedupe response is friendly and keeps watching until the job leaves the
+  queue, while a group budget 429 still syncs status and shows its own error;
+- page-load queue checks restore pending/current jobs after a reload;
+- waitForRunning still handles stale status and fully-cached runs;
+- everything degrades gracefully when the APIs are unavailable (staging).
 
 Requires node (present on GitHub Actions ubuntu runners and kd's machines);
 skipped when absent so CI never fails on a missing binary.

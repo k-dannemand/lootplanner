@@ -1,0 +1,227 @@
+{
+  "talents": {
+    "Beast Mastery": {
+      "deadly_aspects": {
+        "id": 19552,
+        "max_rank": 5
+      },
+      "endurance_training": {
+        "id": 19583,
+        "max_rank": 5
+      },
+      "focused_fire": {
+        "id": 1223755,
+        "max_rank": 2
+      },
+      "improved_aspect_of_the_monkey": {
+        "id": 19549,
+        "max_rank": 3
+      },
+      "improved_revive_pet": {
+        "id": 24443,
+        "max_rank": 2
+      },
+      "pathfinding": {
+        "id": 19559,
+        "max_rank": 2
+      },
+      "bestial_swiftness": {
+        "id": 19596,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "unleashed_fury": {
+        "id": 19616,
+        "max_rank": 5
+      },
+      "improved_mend_pet": {
+        "id": 19572,
+        "max_rank": 2
+      },
+      "ferocity": {
+        "id": 19598,
+        "max_rank": 5
+      },
+      "summon_hawk": {
+        "id": 1293241,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "spirit_bond": {
+        "id": 19578,
+        "max_rank": 2
+      },
+      "intimidation": {
+        "id": 19577,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "bestial_discipline": {
+        "id": 19590,
+        "max_rank": 2
+      },
+      "frenzy": {
+        "id": 19621,
+        "max_rank": 5
+      },
+      "bestial_wrath": {
+        "id": 19574,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    },
+    "Marksmanship": {
+      "hawk_eye": {
+        "id": 19498,
+        "max_rank": 3
+      },
+      "improved_concussive_shot": {
+        "id": 19407,
+        "max_rank": 5
+      },
+      "lethal_attacks": {
+        "id": 19426,
+        "max_rank": 5
+      },
+      "improved_stings": {
+        "id": 1310661,
+        "max_rank": 3
+      },
+      "efficiency": {
+        "id": 19416,
+        "max_rank": 5
+      },
+      "careful_aim": {
+        "id": 1223984,
+        "max_rank": 5
+      },
+      "rapid_killing": {
+        "id": 415405,
+        "max_rank": 2
+      },
+      "improved_arcane_shot": {
+        "id": 19454,
+        "max_rank": 5
+      },
+      "lone_wolf": {
+        "id": 415370,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "trueshot_aura": {
+        "id": 1299346,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "mortal_shots": {
+        "id": 19485,
+        "max_rank": 5
+      },
+      "rapid_recuperation": {
+        "id": 1223987,
+        "max_rank": 2
+      },
+      "barrage": {
+        "id": 19461,
+        "max_rank": 3
+      },
+      "scatter_shot": {
+        "id": 19503,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "ranged_weapon_specialization": {
+        "id": 19507,
+        "max_rank": 5
+      },
+      "sniper_shot": {
+        "id": 1310687,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    },
+    "Survival": {
+      "improved_tracking": {
+        "id": 24293,
+        "max_rank": 5
+      },
+      "deflection": {
+        "id": 19295,
+        "max_rank": 5
+      },
+      "entrapment": {
+        "id": 19184,
+        "max_rank": 5
+      },
+      "savage_strikes": {
+        "id": 19159,
+        "max_rank": 2
+      },
+      "survivalist": {
+        "id": 19255,
+        "max_rank": 5
+      },
+      "improved_wing_clip": {
+        "id": 19228,
+        "max_rank": 3
+      },
+      "clever_traps": {
+        "id": 19239,
+        "max_rank": 2
+      },
+      "surefooted": {
+        "id": 19290,
+        "max_rank": 3
+      },
+      "deterrence": {
+        "id": 19263,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "survival_tactics": {
+        "id": 19376,
+        "max_rank": 2
+      },
+      "predators_edge": {
+        "id": 1310627,
+        "max_rank": 5
+      },
+      "counterattack": {
+        "id": 19306,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "resourcefulness": {
+        "id": 440529,
+        "max_rank": 2
+      },
+      "expose_prey": {
+        "id": 1310532,
+        "max_rank": 2
+      },
+      "survivalists_discipline": {
+        "id": 1310496,
+        "max_rank": 2
+      },
+      "strider_kick": {
+        "id": 1317257,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "lightning_reflexes": {
+        "id": 19168,
+        "max_rank": 5
+      },
+      "lacerating_strikes": {
+        "id": 1310533,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    }
+  },
+  "tree_sizes": [
+    16,
+    16,
+    18
+  ]
+}

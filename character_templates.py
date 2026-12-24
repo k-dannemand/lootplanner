@@ -39,7 +39,9 @@ Navnemapping (armory -> proto, dokumenteret hvor de afviger):
   Nature's Swiftness. Warlock: ingen afvigelser (alle armory-navne matcher
   proto-navne direkte).
 """
+import json
 import re
+from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # RACE_MAP — identisk med /opt/pawnscale/pawnscale_job.py (Undead + Tauren
@@ -135,6 +137,29 @@ CLASS_TALENTS = {
         'tree_sizes': (16, 20, 16),
     },
 }
+
+# Mage + Warrior (24/12-26): tabellerne er portaført fra wowsims/forever-protoerne
+# og leveret som datofiler (subagent-verificeret mod rigtige karakterer) —
+# indlæses ved import og flades til kernens tuple-format:
+# (feltindeks, proto_navn, max_rank, is_bool) i proto-orden, traeer i
+# tree_sizes-raekkefoelge (dict-indsaettelsesorden i fragmentet ER proto-orden,
+# det var saadan subagenten kunne reproducere reference-talentsString'ene).
+_FRAGMENT_DIR = Path(__file__).resolve().parent / 'data' / 'talent_templates'
+for _cls in ('mage', 'warrior', 'priest', 'hunter', 'paladin', 'rogue'):
+    _frag = _FRAGMENT_DIR / f'{_cls}.json'
+    if _frag.exists():
+        _data = json.loads(_frag.read_text(encoding='utf-8'))
+        _flat = []
+        _i = 0
+        for _tree in _data['talents'].values():
+            for _name, _meta in _tree.items():
+                _i += 1
+                _flat.append((_i, _name, int(_meta['max_rank']),
+                              bool(_meta.get('is_bool', False))))
+        CLASS_TALENTS[_cls] = {
+            'talents': _flat,
+            'tree_sizes': tuple(_data['tree_sizes']),
+        }
 
 
 def snake(name):
