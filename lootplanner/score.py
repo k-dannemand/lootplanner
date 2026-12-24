@@ -137,7 +137,7 @@ def score_results(
         ranked_dungeons.append({
             'dungeon': dungeon,
             'map_id': bucket['map_id'],
-            **({'raid': True, 'players': bucket['_raid_players']}
+            **({'raid': True, 'raid_players': bucket['_raid_players']}
                if bucket.get('raid') else {}),
             'group_gain': sum(gains),
             'badges': {

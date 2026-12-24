@@ -733,7 +733,7 @@ function renderTable() {
     tr.append(el('td', {},
       el('span', { class: 'chev', text: '▸' }), ' ',
       el('span', { class: 'dungeon-name', text: dun.dungeon || ('map ' + (dun.map_id ?? '?')) }),
-      dun.raid ? el('span', { class: 'raid-pill', text: 'RAID · ' + (dun.players || '?') + 'p' }) : null));
+      dun.raid ? el('span', { class: 'raid-pill', text: 'RAID · ' + (dun.raid_players ?? (typeof dun.players === 'number' ? dun.players : '?')) + 'p' }) : null));
     if (isGroup) {
       const cell = el('td', {});
       for (const c of playersOf(state.data)) {
