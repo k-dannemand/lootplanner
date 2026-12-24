@@ -679,11 +679,59 @@ function render() {
 }
 
 // ---------- job status / resim ----------
-const jobState = { running: false, pollTimer: null };
+const RESIM_COOLDOWN_SECONDS = 30 * 60;  // mirrors MIN_TRIGGER_INTERVAL in resim_service.py
+const RESIM_BTN_LABEL = 'Resim now';
+const RESIM_BTN_TITLE = document.getElementById('resim-btn').title;
+const jobState = { running: false, pollTimer: null, cooldownTimer: null };
 
 function fmtEta(seconds) {
   if (seconds < 90) return Math.max(1, Math.round(seconds)) + 's';
   return Math.round(seconds / 60) + ' min';
+}
+
+function fmtCooldown(seconds) {
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+
+// Rate-limit countdown on the Resim button. The 30-minute window runs from the
+// last run's START (not finish), exactly like should_accept() in
+// resim_service.py — manual and nightly runs both count, so compute client-side
+// from state.started_at in /api/status (no backend change needed).
+function cooldownSeconds(status) {
+  const s = (status && status.state) || {};
+  if (!s.started_at) return 0;
+  const startedMs = Date.parse(s.started_at);
+  if (!isFinite(startedMs)) return 0;
+  return Math.ceil((RESIM_COOLDOWN_SECONDS * 1000 - (Date.now() - startedMs)) / 1000);
+}
+
+function stopCooldown() {
+  if (jobState.cooldownTimer) {
+    clearInterval(jobState.cooldownTimer);
+    jobState.cooldownTimer = null;
+    const btn = document.getElementById('resim-btn');
+    btn.textContent = RESIM_BTN_LABEL;
+    btn.title = RESIM_BTN_TITLE;
+  }
+}
+
+function startCooldown(secondsLeft) {
+  stopCooldown();
+  const btn = document.getElementById('resim-btn');
+  const endsAt = Date.now() + secondsLeft * 1000;
+  const tick = () => {
+    const left = Math.ceil((endsAt - Date.now()) / 1000);
+    if (left <= 0) {
+      stopCooldown();
+      btn.disabled = false;
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Resim · ' + fmtCooldown(left);
+    btn.title = 'Rate limit: one manual resim per 30 minutes';
+  };
+  tick();
+  jobState.cooldownTimer = setInterval(tick, 1000);
 }
 
 function renderJobStatus(status) {
@@ -741,31 +789,75 @@ function renderJobStatus(status) {
   }
 }
 
+// Everything that follows a successful status fetch; split out so callers that
+// already hold a fresh status object (waitForRunning) can apply it without a
+// redundant second fetch.
+function applyJobStatus(status, autoReloadOnFinish) {
+  const wasRunning = jobState.running;
+  renderJobStatus(status);
+  if (status.running) {
+    stopCooldown();
+  } else {
+    const left = cooldownSeconds(status);
+    if (left > 0) startCooldown(left); else stopCooldown();
+  }
+  if (wasRunning && !status.running && autoReloadOnFinish) {
+    load();  // fresh planner.json just landed
+  }
+  if (status.running && !jobState.pollTimer) {
+    jobState.pollTimer = setInterval(() => {
+      refreshJobStatus(true).then(() => {
+        if (!jobState.running) {
+          clearInterval(jobState.pollTimer);
+          jobState.pollTimer = null;
+        }
+      });
+    }, 5000);
+  } else if (!status.running && jobState.pollTimer) {
+    clearInterval(jobState.pollTimer);
+    jobState.pollTimer = null;
+  }
+}
+
 async function refreshJobStatus(autoReloadOnFinish) {
   try {
     const res = await fetch('api/status?ts=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const status = await res.json();
-    const wasRunning = jobState.running;
-    renderJobStatus(status);
-    if (wasRunning && !status.running && autoReloadOnFinish) {
-      load();  // fresh planner.json just landed
-    }
-    if (status.running && !jobState.pollTimer) {
-      jobState.pollTimer = setInterval(() => {
-        refreshJobStatus(true).then(() => {
-          if (!jobState.running) {
-            clearInterval(jobState.pollTimer);
-            jobState.pollTimer = null;
-          }
-        });
-      }, 5000);
-    } else if (!status.running && jobState.pollTimer) {
-      clearInterval(jobState.pollTimer);
-      jobState.pollTimer = null;
-    }
+    applyJobStatus(await res.json(), autoReloadOnFinish);
   } catch (e) {
     document.getElementById('meta-job').textContent = 'Job: status unavailable';
+  }
+}
+
+// After a 202 the flock wrapper takes a few seconds to write fresh state, so a
+// single immediate status fetch still shows the PREVIOUS run (running: false)
+// and the 5s poller never arms — the UI goes dead until a manual reload.
+// Poll until the run becomes visible, or until started_at changes (a
+// fully-cached run can start AND finish between two polls), then hand over to
+// the regular poller / reload the results.
+async function waitForRunning(prevStartedAt, timeoutMs, intervalMs) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    await new Promise(r => setTimeout(r, intervalMs));
+    let status = null;
+    try {
+      const res = await fetch('api/status?ts=' + Date.now(), { cache: 'no-store' });
+      if (res.ok) status = await res.json();
+    } catch (e) { /* transient fetch failure — keep polling */ }
+    if (status && status.running) {
+      applyJobStatus(status, false);  // renders RUNNING and arms the 5s poller
+      return true;
+    }
+    if (prevStartedAt !== null && status && status.state && status.state.started_at &&
+        status.state.started_at !== prevStartedAt) {
+      applyJobStatus(status, false);  // shows the last-run line + starts cooldown
+      load();  // cached-run results landed without us ever seeing running: true
+      return true;
+    }
+    if (Date.now() >= deadline) {
+      await refreshJobStatus(false);
+      return jobState.running;
+    }
   }
 }
 
@@ -774,10 +866,29 @@ async function triggerResim() {
   btn.disabled = true;
   btn.textContent = 'Starting…';
   try {
+    // Snapshot the previous run's started_at so waitForRunning can tell a fresh
+    // (possibly already finished) run from stale state.
+    let prevStartedAt = null;
+    try {
+      const pre = await fetch('api/status?ts=' + Date.now(), { cache: 'no-store' });
+      if (pre.ok) prevStartedAt = ((await pre.json()).state || {}).started_at || null;
+    } catch (e) { /* best effort — finish-detection just degrades */ }
+
     const res = await fetch('api/resim', { method: 'POST', cache: 'no-store' });
     const body = await res.json().catch(() => ({}));
     if (res.status === 202) {
-      refreshJobStatus(false);
+      const running = await waitForRunning(prevStartedAt, 15000, 2000);
+      if (!running) {
+        document.getElementById('meta-job').textContent =
+          'Job: trigger accepted — status pending (use Reload to refresh)';
+        btn.disabled = false;
+      }
+    } else if (res.status === 409 || res.status === 429) {
+      // 409: a run is already in progress. 429: rate limit — sync from status;
+      // the button countdown starts from state.started_at.
+      await refreshJobStatus(false);
+      document.getElementById('meta-job').textContent =
+        'Job: ' + (body.error || ('HTTP ' + res.status));
     } else {
       document.getElementById('meta-job').textContent =
         'Job: ' + (body.error || ('HTTP ' + res.status));
@@ -787,7 +898,7 @@ async function triggerResim() {
     document.getElementById('meta-job').textContent = 'Job: trigger failed (' + e.message + ')';
     btn.disabled = false;
   }
-  btn.textContent = 'Resim now';
+  if (!jobState.cooldownTimer) btn.textContent = RESIM_BTN_LABEL;
 }
 
 // ---------- item hover tooltips (own data, no Wowhead trip) ----------
