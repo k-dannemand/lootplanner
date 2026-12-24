@@ -13,6 +13,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import logging
 import subprocess
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -23,13 +25,194 @@ GROUP_WRAPPER = ROOT / 'scripts' / 'group_regen.sh'
 GROUPS_DIR = ROOT / 'data' / 'groups'
 GROUP_RUNS_LOG = ROOT / 'logs' / 'group_regen_daily.log'
 TRIGGER_LOG = ROOT / 'logs' / 'resim-api.log'
+QUEUE_FILE = ROOT / 'data' / 'queue.json'
 HOST, PORT = '127.0.0.1', 8768
-MIN_TRIGGER_INTERVAL = timedelta(minutes=30)
 # Pug-grupper er on-demand compute: et dagsbudget holder en laeckende
 # share-link (eller en ihardtig gruppe) fra at br(a)ende sims hele natten.
 GROUP_DAILY_BUDGET = 20
+# Koe-foerste gaet paa jobvarighed (sekunder) foer historik findes.
+DEFAULT_DURATION_S = {'main': 600, 'group': 900}
+HISTORY_LEN = 10
+# Wrapper-flock optaget (nightly/deploy koerer): job'et gaar tilbage i koen
+# og proeves igen. Retry for evigt men med stigende pause.
+FLOCK_RETRY_SLEEP_S = 60
 
 LOGGER = logging.getLogger('lootplanner.resim')
+
+
+# ---------------------------------------------------------------------------
+# Job queue (24/12, kds design): koen erstatter 30-min cooldownen — dedupe
+# pr. job-identitet (main = een, gruppe = een pr. gruppe-id), eet job ad
+# gangen, synlig position + ETA. Nightly/deploy koerer fortsat DIREKTE via
+# wrapper-flocken; ko-workerens flock-99-retry handterer samspillet.
+# ---------------------------------------------------------------------------
+def load_queue() -> dict[str, Any]:
+    try:
+        return json.loads(QUEUE_FILE.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {'pending': [], 'history': []}
+
+
+def save_queue(queue: dict[str, Any]) -> None:
+    QUEUE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    QUEUE_FILE.write_text(json.dumps(queue, indent=2), encoding='utf-8')
+
+
+def _job_key(kind: str, group: str | None) -> str:
+    return 'main' if kind == 'main' else f'group:{group}'
+
+
+def enqueue_job(kind: str, group: str | None = None,
+                now: datetime | None = None) -> tuple[dict[str, Any] | None,
+                                                       str]:
+    """Tilfoej et job til koen; dedupe: samme identitet maa kun laegge i
+    koen een gang (pending eller current). Returnerer (job, reason)."""
+    now = now or datetime.now(timezone.utc)
+    queue = load_queue()
+    key = _job_key(kind, group)
+    if any(_job_key(j['kind'], j.get('group')) == key
+           for j in queue.get('pending', [])):
+        return None, 'this job is already in the queue'
+    if queue.get('current') and \
+            _job_key(queue['current']['kind'], queue['current'].get('group')) == key:
+        return None, 'this job is already running'
+    job = {
+        'id': f'{key}-{now.strftime("%H%M%S")}-{len(queue["history"]) % 97}',
+        'kind': kind, 'group': group,
+        'enqueued_at': now.isoformat(timespec='seconds'),
+    }
+    queue.setdefault('pending', []).append(job)
+    save_queue(queue)
+    return job, ''
+
+
+def queue_position(kind: str, group: str | None = None) -> int:
+    """0-baseret position i koen for en identitet (inkl. current)."""
+    queue = load_queue()
+    key = _job_key(kind, group)
+    if queue.get('current') and \
+            _job_key(queue['current']['kind'], queue['current'].get('group')) == key:
+        return 0
+    for index, job in enumerate(queue.get('pending', [])):
+        if _job_key(job['kind'], job.get('group')) == key:
+            return index + 1
+    return -1
+
+
+def average_duration(kind: str) -> float:
+    queue = load_queue()
+    durations = [j['duration_s'] for j in queue.get('history', [])
+                 if j.get('kind') == kind and j.get('duration_s')]
+    if not durations:
+        return float(DEFAULT_DURATION_S.get(kind, 900))
+    return sum(durations) / len(durations)
+
+
+def queue_summary(now: datetime | None = None) -> dict[str, Any]:
+    """/api/queue payload: koen + ETA pr. job (start + slut).
+
+    Koerende jobs ETA kommer fra dets live-progress (describe_progress),
+    ellers gennemsnittet af tidligere koersler af samme slags.
+    """
+    now = now or datetime.now(timezone.utc)
+    queue = load_queue()
+    current = queue.get('current')
+    current_payload = None
+    ahead_s = 0.0
+    if current:
+        state = read_state() if current['kind'] == 'main' \
+            else (group_state(current['group']) or {})
+        progress = describe_progress(state, now) or {}
+        eta = progress.get('eta_seconds')
+        current_eta = float(eta) if eta is not None \
+            else average_duration(current['kind'])
+        current_payload = {
+            'kind': current['kind'], 'group': current.get('group'),
+            'started_at': current.get('started_at'),
+            'eta_seconds': round(current_eta),
+        }
+        ahead_s += max(0.0, current_eta)
+    pending_payload = []
+    for job in queue.get('pending', []):
+        est_start = ahead_s
+        est_finish = est_start + average_duration(job['kind'])
+        pending_payload.append({
+            'kind': job['kind'], 'group': job.get('group'),
+            'position': len(pending_payload) + 1,
+            'est_start_seconds': round(est_start),
+            'est_finish_seconds': round(est_finish),
+        })
+        ahead_s = est_finish
+    return {
+        'current': current_payload,
+        'pending': pending_payload,
+        'averages': {k: round(v) for k, v in DEFAULT_DURATION_S.items()},
+    }
+
+
+def _run_wrapper(kind: str, group: str | None) -> int:
+    if kind == 'group':
+        proc = subprocess.run(
+            ['bash', str(GROUP_WRAPPER), str(group)],
+            cwd=str(ROOT), capture_output=True, text=True, timeout=7200)
+    else:
+        proc = subprocess.run(
+            ['bash', str(WRAPPER), 'manual'],
+            cwd=str(ROOT), capture_output=True, text=True, timeout=7200)
+    return proc.returncode
+
+
+def queue_worker() -> None:
+    """Daemon: koer eet job ad gangen indtil koen er tom.
+
+    Wrapperne bruger flock -n: optaget flock (nightly/deploy) giver exit 99
+    og job'et gaar tilbage i koen til naeste retry-runde.
+    """
+    while True:
+        try:
+            queue = load_queue()
+            current = queue.get('current')
+            if current is None and queue.get('pending'):
+                job = queue['pending'].pop(0)
+                job['status'] = 'running'
+                job['started_at'] = datetime.now(
+                    timezone.utc).isoformat(timespec='seconds')
+                queue['current'] = job
+                save_queue(queue)
+            elif current is None:
+                time.sleep(FLOCK_RETRY_SLEEP_S)
+                continue
+            else:
+                job = current
+
+            started = datetime.now(timezone.utc)
+            rc = _run_wrapper(job['kind'], job.get('group'))
+            duration = (datetime.now(timezone.utc) - started).total_seconds()
+            if rc == 99 and datetime.now(timezone.utc) - started < timedelta(seconds=30):
+                # Flock var allerede optaget (nightly/deploy): tilbage i koen.
+                queue = load_queue()
+                job_back = queue.pop('current', None)
+                if job_back is not None:
+                    job_back.pop('status', None)
+                    job_back.pop('started_at', None)
+                    queue['pending'].insert(0, job_back)
+                save_queue(queue)
+                time.sleep(FLOCK_RETRY_SLEEP_S)
+                continue
+            queue = load_queue()
+            if queue.get('current', {}).get('id') == job['id']:
+                queue['current'] = None
+                job['duration_s'] = round(duration)
+                job['status'] = 'done' if rc == 0 else 'failed'
+                job['exit_code'] = rc
+                job['finished_at'] = datetime.now(
+                    timezone.utc).isoformat(timespec='seconds')
+                queue.setdefault('history', []).append(job)
+                queue['history'] = queue['history'][-HISTORY_LEN:]
+                save_queue(queue)
+        except Exception:  # noqa: BLE001 — worker maa aldrig doe
+            LOGGER.exception('queue worker error')
+            time.sleep(FLOCK_RETRY_SLEEP_S)
 
 
 def group_runs_today() -> int:
@@ -98,23 +281,8 @@ def describe_progress(state: dict[str, Any],
 
 
 
-def should_accept(state: dict[str, Any], now: datetime) -> tuple[bool, str]:
-    """Pure decision: may we start a manual run right now?"""
-    if is_running(state):
-        return False, 'a run is already in progress'
-    started = state.get('started_at')
-    if started:
-        try:
-            last = datetime.fromisoformat(started)
-        except ValueError:
-            return True, ''
-        if now - last < MIN_TRIGGER_INTERVAL:
-            wait_min = int((MIN_TRIGGER_INTERVAL - (now - last)).total_seconds() // 60)
-            return False, f'rate limit: last run started less than 30 minutes ago (wait ~{wait_min} min)'
-    return True, ''
-
-
 def trigger(who: str = 'manual') -> None:
+    """(Gammelt trigger — koen har overtaget: beholdt til referencer.)"""
     TRIGGER_LOG.parent.mkdir(parents=True, exist_ok=True)
     with open(TRIGGER_LOG, 'ab') as log:
         subprocess.Popen(
@@ -182,6 +350,10 @@ class Handler(BaseHTTPRequestHandler):
                 LOGGER.exception('lookup failed')
                 self._json(502, {'error': 'armory lookup failed'})
             return
+        if path == '/api/queue':
+            # Offentlig laesning af koen: UI viser position + ETA for ens job.
+            self._json(200, queue_summary())
+            return
         self._json(404, {'error': 'not found'})
 
     def do_POST(self):  # noqa: N802
@@ -212,17 +384,15 @@ class Handler(BaseHTTPRequestHandler):
                 LOGGER.exception('group create failed')
                 self._json(502, {'error': f'armory lookup failed: {exc}'})
                 return
-            # Initial job-state SKRIVES SYNKRON foer wrapperen spawnes: den
-            # foerste poll maa se running=true (ellers tror panelet 'færdig').
+            # Initial job-state SKRIVES SYNKRON (status: queued) og FOERSTE
+            # regen laegges i KOEN — ikke spawn direkte: koen giver dedupe,
+            # position + ETA paa /g/-ventesiden.
             (GROUPS_DIR / meta['id'] / 'job_state.json').write_text(json.dumps({
-                'status': 'starting',
+                'status': 'queued',
                 'started_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
             }), encoding='utf-8')
-            subprocess.Popen(
-                ['bash', str(GROUP_WRAPPER), meta['id']],
-                cwd=str(ROOT), stdout=open(TRIGGER_LOG, 'ab'),
-                stderr=subprocess.STDOUT, start_new_session=True)
-            LOGGER.info('group regen triggered: %s (%s)', meta['id'], meta['chars'])
+            enqueue_job('group', meta['id'])
+            LOGGER.info('group regen queued: %s (%s)', meta['id'], meta['chars'])
             self._json(202, meta)
             return
         if path == '/api/resim':
@@ -233,7 +403,7 @@ class Handler(BaseHTTPRequestHandler):
                 body = {}
             group_id = (body or {}).get('group')
             if group_id:
-                # Gruppe-genkoersel: egen wrapper + budget, IKKE main-raten.
+                # Gruppe-genkoersel: gennem koen (dedupe pr. gruppe) + budget.
                 if not isinstance(group_id, str) or not group_id.isalnum():
                     self._json(400, {'error': 'invalid group id'})
                     return
@@ -243,25 +413,39 @@ class Handler(BaseHTTPRequestHandler):
                 if group_runs_today() >= GROUP_DAILY_BUDGET:
                     self._json(429, {'error': 'daily group-regen budget reached — try again tomorrow'})
                     return
-                state = group_state(group_id) or {}
-                if state.get('status') in ('starting', 'simulating'):
-                    self._json(409, {'error': 'group regen already in progress'})
+                job, reason = enqueue_job('group', group_id)
+                if job is None:
+                    self._json(409, {'error': reason})
                     return
-                subprocess.Popen(
-                    ['bash', str(GROUP_WRAPPER), group_id],
-                    cwd=str(ROOT), stdout=open(TRIGGER_LOG, 'ab'),
-                    stderr=subprocess.STDOUT, start_new_session=True)
-                self._json(202, {'accepted': True, 'group': group_id})
+                LOGGER.info('group job queued: %s from %s', group_id,
+                            self.client_address[0])
+                position = queue_position('group', group_id)
+                summary = queue_summary()
+                mine = next((j for j in summary['pending']
+                             if j.get('group') == group_id), None)
+                self._json(202, {
+                    'accepted': True, 'queued': True, 'group': group_id,
+                    'position': position + 1,
+                    'est_start_seconds': (mine or {}).get('est_start_seconds'),
+                    'est_finish_seconds': (mine or {}).get('est_finish_seconds'),
+                })
                 return
-            now = datetime.now(timezone.utc)
-            ok, reason = should_accept(read_state(), now)
-            if not ok:
-                code = 409 if 'in progress' in reason else 429
-                self._json(code, {'error': reason})
+            # Main-resim: gennem koen (dedupe: kun ét main-job ad gangen).
+            job, reason = enqueue_job('main')
+            if job is None:
+                self._json(409, {'error': reason})
                 return
-            trigger('manual')
-            LOGGER.info('manual resim triggered from %s', self.client_address[0])
-            self._json(202, {'accepted': True})
+            LOGGER.info('main job queued from %s', self.client_address[0])
+            position = queue_position('main')
+            summary = queue_summary()
+            mine = next((j for j in summary['pending']
+                         if j['kind'] == 'main'), None)
+            self._json(202, {
+                'accepted': True, 'queued': True,
+                'position': position + 1,
+                'est_start_seconds': (mine or {}).get('est_start_seconds'),
+                'est_finish_seconds': (mine or {}).get('est_finish_seconds'),
+            })
             return
         self._json(404, {'error': 'not found'})
 
@@ -272,6 +456,10 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
     print(f'lootplanner resim API on http://{HOST}:{PORT} (use via Caddy)')
+    worker = threading.Thread(target=queue_worker, daemon=True,
+                               name='lootplanner-queue')
+    worker.start()
+    LOGGER.info('queue worker started')
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
 
 
