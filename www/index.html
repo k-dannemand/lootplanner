@@ -187,6 +187,8 @@
   .itemtip .wh-our-drop { color: #e6c98a; padding-top: .35rem;
                           border-top: 1px solid #2e3646; margin-top: .3rem; }
   ul.items .idelta { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+  a.sd-item { color: #c2aef4; text-decoration: none; font-weight: 600; }
+  a.sd-item:hover { text-decoration: underline; color: #d6c6fa; }
   .no-items { color: var(--text-dim); font-style: italic; font-size: .8rem; }
 
   /* WoW-klassefarver paa spillernavne — stoe5rste usability-gevinst i gruppe-view */
@@ -558,6 +560,7 @@ function setDropRow(r) {
   const it = r.item;
   const nameCell = el('td', { 'data-label': 'Item' },
     el('a', {
+      class: 'sd-item',
       href: it.wowhead_url || ('https://www.wowhead.com/forever/item=' + (it.id != null ? it.id : '')),
       target: '_blank', rel: 'noopener',
       text: it.name || ('item #' + (it.id != null ? it.id : '?')),
