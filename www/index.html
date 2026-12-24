@@ -48,13 +48,13 @@
   }
   header .meta { color: var(--text-dim); font-size: .8rem; }
   header .spacer { flex: 1; }
-  #refresh-btn, #resim-btn {
+  #refresh-btn, #resim-btn, #group-btn {
     background: var(--chip-bg); color: var(--text);
     border: 1px solid var(--border); border-radius: 999px;
     padding: .4rem 1rem; cursor: pointer; font-size: .82rem; font-weight: 600;
     transition: background .15s, border-color .15s;
   }
-  #refresh-btn:hover, #resim-btn:hover { background: #2a3345; border-color: #3a465c; }
+  #refresh-btn:hover, #resim-btn:hover, #group-btn:hover { background: #2a3345; border-color: #3a465c; }
   #resim-btn { border-color: #4c3d1d; color: var(--accent); }
   #resim-btn:hover { background: #2b2517; }
   #resim-btn:disabled { opacity: .45; cursor: not-allowed; color: var(--text-dim); border-color: var(--border); }
@@ -69,6 +69,70 @@
     animation: job-progress-slide 1.2s ease-in-out infinite alternate;
   }
   @keyframes job-progress-slide { from { margin-left: 0; } to { margin-left: 70%; } }
+  #group-btn { border-color: #2e4a3d; color: var(--good-strong); }
+  #group-btn:hover { background: #1b2b22; }
+  #shared-badge {
+    color: var(--good-strong); font-weight: 700;
+    background: #1b2b22; border: 1px solid #2e4a3d;
+    border-radius: 999px; padding: .12rem .7rem; font-size: .78rem;
+  }
+  #group-panel {
+    margin: .8rem 1.4rem 0; padding: .9rem 1.1rem;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 12px; max-width: 640px;
+    box-shadow: 0 4px 18px #00000050;
+  }
+  #group-panel .gp-head { display: flex; justify-content: space-between; align-items: center; }
+  #group-panel h3 { margin: 0; font-size: .95rem; }
+  #group-panel .gp-chars { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0 .6rem; }
+  #group-panel .gp-char {
+    display: inline-flex; align-items: center; gap: .35rem;
+    background: var(--chip-bg); border: 1px solid var(--border-soft);
+    border-radius: 999px; padding: .15rem .35rem .15rem .7rem;
+    font-size: .82rem; font-weight: 600;
+  }
+  #group-panel .gp-char button {
+    background: none; border: none; color: var(--text-dim); cursor: pointer;
+    font-size: .85rem; padding: 0 .3rem; line-height: 1;
+  }
+  #group-panel .gp-char button:hover { color: var(--bad); }
+  #group-panel .gp-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .4rem 0; }
+  #group-panel input[type="text"] {
+    background: var(--bg-alt); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: .35rem .6rem; font-size: .85rem; min-width: 14rem;
+  }
+  #group-panel .gp-btn {
+    background: var(--chip-bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: .35rem .9rem; cursor: pointer; font-size: .8rem; font-weight: 600;
+    transition: background .15s;
+  }
+  #group-panel .gp-btn:hover { background: #2a3345; }
+  #group-panel .gp-btn.gp-primary { border-color: #4c3d1d; color: var(--accent); }
+  #group-panel .gp-btn.gp-primary:hover { background: #2b2517; }
+  #group-panel .gp-btn:disabled { opacity: .45; cursor: not-allowed; }
+  #group-panel .gp-count { color: var(--text-dim); font-size: .78rem; }
+  #group-panel .gp-note { color: var(--text-dim); font-size: .78rem; }
+  #group-panel .gp-error { color: var(--bad); font-size: .82rem; margin-top: .3rem; }
+  #group-panel .gp-link { color: #7ec2ff; word-break: break-all; }
+  #group-panel .gp-locked { color: var(--text-dim); font-size: .72rem; }
+  #group-wait {
+    margin: 1rem 1.4rem; padding: 1rem 1.2rem; max-width: 640px;
+    background: #1c2331; border: 1px solid var(--border); border-radius: 12px;
+  }
+  #group-wait-text { font-weight: 700; margin-bottom: .5rem; }
+  #group-wait-sub { color: var(--text-dim); font-size: .8rem; margin-top: .45rem; }
+  .gw-bar { height: 6px; background: #12161e; border-radius: 999px; overflow: hidden; }
+  #group-wait-fill, #gp-gen-fill {
+    height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+    transition: width .6s ease;
+  }
+  #group-wait-fill.indeterminate, #gp-gen-fill.indeterminate {
+    width: 30%;
+    animation: job-progress-slide 1.2s ease-in-out infinite alternate;
+  }
   .cap-warning {
     margin: .8rem 1.4rem 0; padding: .6rem .9rem;
     background: #4a3320; border: 1px solid #7a5a2e; border-radius: 10px;
@@ -253,9 +317,17 @@
   <span class="meta" id="meta-stats"></span>
   <span class="spacer"></span>
   <span class="meta" id="meta-job"></span>
+  <span class="meta" id="shared-badge" hidden>👥 Shared group</span>
+  <button id="group-btn" type="button" title="Create or manage a shared group plan">Group</button>
   <button id="resim-btn" type="button" title="Run the simulation job now (re-sims anything that changed since last run)">Resim now</button>
   <button id="refresh-btn" type="button">Reload</button>
 </header>
+<div id="group-panel" hidden></div>
+<div id="group-wait" hidden>
+  <div id="group-wait-text">This group is being generated…</div>
+  <div class="gw-bar"><div id="group-wait-fill"></div></div>
+  <div id="group-wait-sub"></div>
+</div>
 <div id="job-progress" hidden><div id="job-progress-fill"></div></div>
 <div id="cap-warning-slot"></div>
 <nav class="tabs" id="tabs"></nav>
@@ -269,6 +341,13 @@
 const state = {
   data: null, view: 'group', setsGrouping: 'set', expanded: new Set(),
   showRaids: localStorage.getItem('lp-show-raids') === '1',
+  // Shared-group mode: set in boot from /g/<id>/ URLs; null on the main page.
+  group: null,
+  // Group-panel UI state (main page only). added: names typed in the panel
+  // (removable); fresh: 'New group' mode — panel list starts empty.
+  panel: { open: false, fresh: false, added: [], busy: false, error: null,
+           result: null, generating: null },
+  groupWaitTimer: null,
 };
 
 // ---------- helpers ----------
@@ -347,6 +426,18 @@ function raidRequirementsBox(dun) {
   return box;
 }
 
+// ---------- shared groups (/g/<id>/) ----------
+// Job-status endpoint: group pages poll the PUBLIC per-group status endpoint
+// (same shape as /api/status); the main page keeps the relative path as-is.
+function jobStatusUrl() {
+  return state.group ? '/api/group/' + state.group + '/status' : 'api/status';
+}
+
+// POST bodies take bare armory names without region ('eu/' is assumed).
+function bareName(name) {
+  return String(name || '').replace(/^[a-z]{2,3}\//i, '');
+}
+
 // ---------- data load ----------
 async function load() {
   const errBox = document.getElementById('load-error');
@@ -355,10 +446,18 @@ async function load() {
     const res = await fetch('planner.json?ts=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     state.data = await res.json();
+    stopGroupWait();  // a group plan just landed — waiting mode is over
     render();
   } catch (e) {
-    errBox.textContent = 'Could not load planner.json: ' + e.message;
-    errBox.hidden = false;
+    if (state.group) {
+      // /g/<id>/ without planner.json (yet): the group plan is still being
+      // generated — show a waiting state and poll until it exists. The main
+      // page keeps the plain load-error.
+      startGroupWait();
+    } else {
+      errBox.textContent = 'Could not load planner.json: ' + e.message;
+      errBox.hidden = false;
+    }
   }
 }
 
@@ -957,7 +1056,7 @@ function applyJobStatus(status, autoReloadOnFinish) {
 
 async function refreshJobStatus(autoReloadOnFinish) {
   try {
-    const res = await fetch('api/status?ts=' + Date.now(), { cache: 'no-store' });
+    const res = await fetch(jobStatusUrl() + '?ts=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     applyJobStatus(await res.json(), autoReloadOnFinish);
   } catch (e) {
@@ -977,7 +1076,7 @@ async function waitForRunning(prevStartedAt, timeoutMs, intervalMs) {
     await new Promise(r => setTimeout(r, intervalMs));
     let status = null;
     try {
-      const res = await fetch('api/status?ts=' + Date.now(), { cache: 'no-store' });
+      const res = await fetch(jobStatusUrl() + '?ts=' + Date.now(), { cache: 'no-store' });
       if (res.ok) status = await res.json();
     } catch (e) { /* transient fetch failure — keep polling */ }
     if (status && status.running) {
@@ -1006,11 +1105,19 @@ async function triggerResim() {
     // (possibly already finished) run from stale state.
     let prevStartedAt = null;
     try {
-      const pre = await fetch('api/status?ts=' + Date.now(), { cache: 'no-store' });
+      const pre = await fetch(jobStatusUrl() + '?ts=' + Date.now(), { cache: 'no-store' });
       if (pre.ok) prevStartedAt = ((await pre.json()).state || {}).started_at || null;
     } catch (e) { /* best effort — finish-detection just degrades */ }
 
-    const res = await fetch('api/resim', { method: 'POST', cache: 'no-store' });
+    // Group pages resim their own plan via the root API with a group body;
+    // the main page keeps the plain relative POST.
+    const res = state.group
+      ? await fetch('/api/resim', {
+          method: 'POST', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ group: state.group }),
+        })
+      : await fetch('api/resim', { method: 'POST', cache: 'no-store' });
     const body = await res.json().catch(() => ({}));
     if (res.status === 202) {
       const running = await waitForRunning(prevStartedAt, 15000, 2000);
@@ -1026,8 +1133,10 @@ async function triggerResim() {
       document.getElementById('meta-job').textContent =
         'Job: ' + (body.error || ('HTTP ' + res.status));
     } else {
-      document.getElementById('meta-job').textContent =
-        'Job: ' + (body.error || ('HTTP ' + res.status));
+      const msg = res.status === 401
+        ? 'authentication required — resim is only available to the logged-in owner'
+        : (body.error || ('HTTP ' + res.status));
+      document.getElementById('meta-job').textContent = 'Job: ' + msg;
       btn.disabled = false;
     }
   } catch (e) {
@@ -1035,6 +1144,309 @@ async function triggerResim() {
     btn.disabled = false;
   }
   if (!jobState.cooldownTimer) btn.textContent = RESIM_BTN_LABEL;
+}
+
+// ---------- group panel (main page) ----------
+const GROUP_MAX = 5;
+let groupGenTimer = null;
+
+function groupPanelEl() { return document.getElementById('group-panel'); }
+
+function toggleGroupPanel(force) {
+  state.panel.open = force !== undefined ? force : !state.panel.open;
+  groupPanelEl().hidden = !state.panel.open;
+  if (state.panel.open) renderGroupPanel();
+}
+
+// Characters shown in the panel: the current plan's roster (locked — those
+// belong to the main group) plus everything added via the panel this session.
+// 'New group' (fresh mode) starts from an empty pug list instead.
+function groupPanelChars() {
+  const chars = [];
+  if (!state.panel.fresh && state.data && Array.isArray(state.data.characters)) {
+    for (const c of state.data.characters) {
+      if (c && c.name) chars.push({ name: c.name, cls: c.class || c.class_name || '', locked: true });
+    }
+  }
+  for (const name of state.panel.added) {
+    if (!chars.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+      chars.push({ name, cls: '', locked: false });
+    }
+  }
+  return chars;
+}
+
+function groupPanelAdd() {
+  const input = document.getElementById('gp-input');
+  const name = ((input && input.value) || '').trim();
+  if (!name) return;
+  const chars = groupPanelChars();
+  if (chars.length >= GROUP_MAX) {
+    state.panel.error = 'Group is full — max ' + GROUP_MAX + ' characters.';
+  } else if (chars.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+    state.panel.error = name + ' is already in the list.';
+  } else {
+    state.panel.error = null;
+    state.panel.added.push(name);
+  }
+  renderGroupPanel();
+  const freshInput = document.getElementById('gp-input');
+  if (state.panel.error) {
+    if (freshInput) { freshInput.value = name; freshInput.focus(); }
+  } else if (freshInput) {
+    freshInput.focus();
+  }
+}
+
+function groupPanelRemove(name) {
+  state.panel.added = state.panel.added.filter(n => n.toLowerCase() !== name.toLowerCase());
+  state.panel.error = null;
+  renderGroupPanel();
+}
+
+function groupPanelNew() {
+  // 'New group': throw away the panel list and start from an empty pug list.
+  state.panel.fresh = true;
+  state.panel.added = [];
+  state.panel.error = null;
+  state.panel.result = null;
+  renderGroupPanel();
+}
+
+async function groupPanelRun() {
+  const p = state.panel;
+  const chars = groupPanelChars().map(c => bareName(c.name));
+  p.error = null;
+  if (!chars.length) p.error = 'Add at least one character first.';
+  else if (chars.length > GROUP_MAX) p.error = 'Max ' + GROUP_MAX + ' characters per group.';
+  if (p.error) { renderGroupPanel(); return; }
+  p.busy = true;
+  p.result = null;
+  renderGroupPanel();
+  try {
+    const res = await fetch('/api/group/create', {
+      method: 'POST', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chars }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 202 && body && body.id && body.url) {
+      p.result = body;
+      // Adopt the server-confirmed roster (bare names) for further edits.
+      p.fresh = true;
+      p.added = (body.chars || []).map(bareName);
+      pollGroupGeneration(body.id, body.url);
+    } else {
+      p.error = body.error || ('Could not create the group (HTTP ' + res.status + ').');
+    }
+  } catch (e) {
+    p.error = 'Could not create the group: ' + e.message;
+  }
+  p.busy = false;
+  renderGroupPanel();
+}
+
+// Poll the public group-status endpoint while the freshly created plan is
+// generated; shows 'Generating group plan…' + progress until it finishes.
+function pollGroupGeneration(id, url) {
+  const p = state.panel;
+  if (groupGenTimer) clearInterval(groupGenTimer);
+  p.generating = { id, url, running: true, done: false, progress: null };
+  const tick = async () => {
+    let st = null;
+    try {
+      const res = await fetch('/api/group/' + id + '/status?ts=' + Date.now(), { cache: 'no-store' });
+      if (res.ok) st = await res.json();
+    } catch (e) { /* transient — keep polling */ }
+    if (st) {
+      p.generating.running = !!st.running;
+      p.generating.progress = st.progress || null;
+      if (!st.running) {
+        p.generating.done = true;
+        if (groupGenTimer) { clearInterval(groupGenTimer); groupGenTimer = null; }
+      }
+    }
+    renderGroupPanel();
+  };
+  groupGenTimer = setInterval(tick, 5000);
+  tick();
+}
+
+async function copyGroupLink(link, btn) {
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(link);
+    ok = true;
+  } catch (e) { /* insecure context (http) or denied — execCommand fallback */ }
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = link;
+    ta.setAttribute('style', 'position:fixed;opacity:0');
+    document.body.append(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+  }
+  btn.textContent = ok ? 'Copied!' : 'Copy failed';
+  setTimeout(() => { btn.textContent = 'Copy link'; }, 2000);
+}
+
+function renderGroupPanel() {
+  const box = groupPanelEl();
+  box.textContent = '';
+  const p = state.panel;
+  const chars = groupPanelChars();
+
+  const head = el('div', { class: 'gp-head' },
+    el('h3', { text: 'Group' }),
+    el('button', { class: 'gp-btn', type: 'button', title: 'Close', text: '✕',
+      onclick: () => toggleGroupPanel(false) }));
+  box.append(head);
+
+  const list = el('div', { class: 'gp-chars' });
+  if (!chars.length) {
+    list.append(el('span', { class: 'gp-note',
+      text: 'No characters yet — add up to ' + GROUP_MAX + ' armory names.' }));
+  }
+  for (const c of chars) {
+    const chip = el('span', { class: 'gp-char' },
+      el('span', { class: ccClass({ class: c.cls }), text: c.name }));
+    if (c.locked) {
+      chip.title = 'Part of the current plan — locked';
+      chip.append(el('span', { class: 'gp-locked', title: 'Locked', text: '🔒' }));
+    } else {
+      chip.append(el('button', { type: 'button', title: 'Remove ' + c.name,
+        text: '✕', onclick: () => groupPanelRemove(c.name) }));
+    }
+    list.append(chip);
+  }
+  box.append(list);
+
+  const addRow = el('div', { class: 'gp-row' });
+  addRow.append(el('input', {
+    type: 'text', id: 'gp-input',
+    placeholder: 'Add character (armory name)',
+    title: 'Armory name without region — max ' + GROUP_MAX + ' characters total',
+    onkeydown: e => { if (e.key === 'Enter') groupPanelAdd(); },
+  }));
+  addRow.append(el('button', { class: 'gp-btn', type: 'button', text: 'Add',
+    onclick: groupPanelAdd }));
+  addRow.append(el('span', { class: 'gp-count', text: chars.length + '/' + GROUP_MAX }));
+  box.append(addRow);
+
+  const runRow = el('div', { class: 'gp-row' });
+  const runBtn = el('button', { class: 'gp-btn gp-primary', type: 'button',
+    text: p.busy ? 'Creating…' : 'Run for this group',
+    title: 'Create a shared group plan for this roster',
+    onclick: groupPanelRun });
+  runBtn.disabled = p.busy || !chars.length || chars.length > GROUP_MAX;
+  runRow.append(runBtn);
+  runRow.append(el('button', { class: 'gp-btn', type: 'button', text: 'New group',
+    title: 'Start over with an empty pug list', onclick: groupPanelNew }));
+  box.append(runRow);
+
+  if (p.fresh && !chars.length && !p.generating) {
+    box.append(el('div', { class: 'gp-note',
+      text: 'New group: add 1–' + GROUP_MAX + ' character names, then run.' }));
+  }
+
+  if (p.generating) {
+    const g = p.generating;
+    if (g.running) {
+      box.append(el('div', { class: 'gp-row' },
+        el('span', { class: 'gp-note', text: 'Generating group plan…' })));
+      const bar = el('div', { class: 'gw-bar' });
+      const fill = el('div', { id: 'gp-gen-fill' });
+      bar.append(fill);
+      const pr = g.progress;
+      const simulating = pr && pr.phase === 'simulating' && num(pr.sims_total) > 0;
+      if (simulating) {
+        const done = Math.min(num(pr.sims_done) || 0, pr.sims_total);
+        fill.style.width = Math.round(100 * done / pr.sims_total) + '%';
+        box.append(el('div', { class: 'gp-note', text:
+          'Simulating ' + done + '/' + pr.sims_total +
+          (num(pr.eta_seconds) !== null ? ' (≈ ' + fmtEta(pr.eta_seconds) + ' left)' : '') }));
+      } else {
+        fill.classList.add('indeterminate');
+        box.append(el('div', { class: 'gp-note', text:
+          (pr && pr.phase === 'publishing') ? 'Publishing results…' : 'Preparing…' }));
+      }
+      box.append(bar);
+    } else if (g.done) {
+      box.append(el('div', { class: 'gp-row' },
+        el('span', { class: 'gp-note', text: '✓ Group plan generated — ready to share.' })));
+    }
+  }
+
+  if (p.result) {
+    const link = location.origin + p.result.url;
+    const copyBtn = el('button', { class: 'gp-btn', type: 'button', text: 'Copy link',
+      title: 'Copy the shareable link', onclick: () => copyGroupLink(link, copyBtn) });
+    box.append(el('div', { class: 'gp-row' },
+      el('span', { class: 'gp-note', text: 'Share this link:' }),
+      el('a', { class: 'gp-link', href: p.result.url, text: link }),
+      copyBtn));
+  }
+
+  if (p.error) box.append(el('div', { class: 'gp-error', text: p.error }));
+}
+
+// ---------- /g/<id>/ waiting state ----------
+// A group URL whose planner.json does not exist yet: the plan is still being
+// generated. Poll the public group-status endpoint every 10 s; once it is no
+// longer running, try loading the plan again (load() re-enters this state if
+// it is still missing).
+function startGroupWait() {
+  const box = document.getElementById('group-wait');
+  box.hidden = false;
+  document.getElementById('group-wait-text').textContent =
+    'This group is being generated…';
+  document.getElementById('group-wait-sub').textContent =
+    'This page updates automatically — no need to reload.';
+  if (state.groupWaitTimer) return;  // already polling
+  state.groupWaitTimer = setInterval(checkGroupWait, 10000);
+  // No immediate check here: every re-entry goes through load()'s catch, and
+  // an instant re-poll would turn a missing plan into a hot fetch loop. The
+  // 10 s interval paces every check.
+}
+
+function stopGroupWait() {
+  if (state.groupWaitTimer) {
+    clearInterval(state.groupWaitTimer);
+    state.groupWaitTimer = null;
+  }
+  document.getElementById('group-wait').hidden = true;
+}
+
+async function checkGroupWait() {
+  let st = null;
+  try {
+    const res = await fetch('/api/group/' + state.group + '/status?ts=' + Date.now(),
+      { cache: 'no-store' });
+    if (res.ok) st = await res.json();
+  } catch (e) { /* transient — keep waiting */ }
+  const fill = document.getElementById('group-wait-fill');
+  const sub = document.getElementById('group-wait-sub');
+  if (st && st.running) {
+    const pr = st.progress || null;
+    const simulating = pr && pr.phase === 'simulating' && num(pr.sims_total) > 0;
+    fill.classList.toggle('indeterminate', !simulating);
+    if (simulating) {
+      const done = Math.min(num(pr.sims_done) || 0, pr.sims_total);
+      fill.style.width = Math.round(100 * done / pr.sims_total) + '%';
+      sub.textContent = 'Simulating ' + done + '/' + pr.sims_total +
+        (num(pr.eta_seconds) !== null ? ' (≈ ' + fmtEta(pr.eta_seconds) + ' left)' : '');
+    } else {
+      fill.style.width = '';
+      sub.textContent = (pr && pr.phase === 'publishing')
+        ? 'Publishing results…' : 'Preparing…';
+    }
+    return;
+  }
+  if (st && !st.running) stopGroupWait();
+  // Not running (or status unavailable) — the plan may exist now; try to load
+  // it. If it is still missing, load() re-enters the waiting state.
+  await load();
 }
 
 // ---------- item hover tooltips (own data, no Wowhead trip) ----------
@@ -1164,6 +1576,16 @@ window.addEventListener('scroll', () => { itemTipEl.hidden = true; tipTarget = n
 
 document.getElementById('refresh-btn').addEventListener('click', load);
 document.getElementById('resim-btn').addEventListener('click', triggerResim);
+document.getElementById('group-btn').addEventListener('click', () => toggleGroupPanel());
+
+// /g/<id>/ URLs serve a shared group plan; anything else is the main page.
+// Group pages hide the edit button (pugs don't edit) and show a badge instead.
+const groupMatch = location.pathname.match(/^\/g\/([a-z0-9-]+)\/$/);
+if (groupMatch) {
+  state.group = groupMatch[1];
+  document.getElementById('group-btn').hidden = true;
+  document.getElementById('shared-badge').hidden = false;
+}
 refreshJobStatus(false);
 load();
 </script>

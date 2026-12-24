@@ -13,3 +13,7 @@ docs/deploy.md
 www/items.json
 logs/
 scripts/staging_switch.sh
+
+# Dynamiske grupper (runtime-artefakter — pug-configs + per-gruppe planner)
+data/groups/
+www/g/
