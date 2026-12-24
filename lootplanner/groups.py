@@ -75,6 +75,30 @@ SUPPORTED_SPECS: dict[str, dict[str, str]] = {
         "spec": "Fury",
         "tree": "fury",
     },
+    "priest": {
+        "preset_file": "presets/priest_shadow.json",
+        "wowsims_spec": "priest/dps",
+        "spec": "Shadow",
+        "tree": "shadow",
+    },
+    "hunter": {
+        "preset_file": "presets/hunter_bm.json",
+        "wowsims_spec": "hunter/dps",
+        "spec": "Beast Mastery",
+        "tree": "beast mastery",
+    },
+    "paladin": {
+        "preset_file": "presets/paladin_ret.json",
+        "wowsims_spec": "paladin/retribution",
+        "spec": "Retribution",
+        "tree": "retribution",
+    },
+    "rogue": {
+        "preset_file": "presets/rogue_combat.json",
+        "wowsims_spec": "rogue/dps",
+        "spec": "Combat",
+        "tree": "combat",
+    },
 }
 
 

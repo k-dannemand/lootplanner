@@ -1,0 +1,899 @@
+{
+  "apiVersion": 2,
+  "raidBuffs": {
+    "arcaneIntellect": true,
+    "prayerOfSpirit": true,
+    "markOfTheWild": true,
+    "strengthOfEarthTotem": 1,
+    "graceOfAirTotem": 1,
+    "windfuryTotem": true,
+    "battleShout": 1,
+    "leaderOfThePack": true
+  },
+  "partyBuffs": {},
+  "debuffs": {
+    "judgementOfLight": true,
+    "judgementOfWisdom": true,
+    "curseOfElements": true,
+    "curseOfRecklessness": true,
+    "faerieFire": true,
+    "exposeArmor": true,
+    "sunderArmor": true,
+    "giftOfArthas": true,
+    "insectSwarm": true
+  },
+  "player": {
+    "apiVersion": 2,
+    "name": "Player",
+    "race": "RaceOrc",
+    "class": "ClassHunter",
+    "equipment": {},
+    "consumables": {
+      "flaskId": 274274,
+      "foodId": 250072,
+      "conjuredId": 12662,
+      "explosiveId": 18588,
+      "mhImbueId": 20747,
+      "extraIds": [
+        10646,
+        12460,
+        12217,
+        8412
+      ],
+      "elixirIds": [
+        13452,
+        9206,
+        250341
+      ],
+      "resourcePotId": 13444,
+      "offensivePotId": 250943
+    },
+    "buffs": {
+      "greaterBlessingOfKings": true,
+      "greaterBlessingOfMight": 1,
+      "greaterBlessingOfWisdom": 1
+    },
+    "hunter": {
+      "options": {
+        "classOptions": {
+          "quiverBonus": "AncientSinewWrappedLamina",
+          "ammo": "ThoriumHeadedArrow",
+          "petType": "Cat",
+          "petUptime": 1,
+          "petAttackSpeed": "FasterAttackII",
+          "missedWeaves": 0.1
+        }
+      }
+    },
+    "talentsString": "5320001505101251-00530502014",
+    "profession1": "Engineering",
+    "profession2": "Blacksmithing",
+    "rotation": {
+      "type": "TypeAPL",
+      "prepullActions": [
+        {
+          "action": {
+            "groupReference": {
+              "groupName": "Track the target"
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-24s"
+            }
+          }
+        },
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "spellId": 14325,
+                "rank": 4
+              }
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-22s"
+            }
+          }
+        },
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "spellId": 14322,
+                "rank": 6
+              }
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-20s"
+            }
+          }
+        },
+        {
+          "action": {
+            "move": {
+              "rangeFromTarget": {
+                "variableRef": {
+                  "name": "Pull range"
+                }
+              }
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-19s"
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "variableRef": {
+                "name": "Use Sniper Shot"
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 1310786,
+                "rank": 3
+              }
+            }
+          },
+          "doAtValue": {
+            "math": {
+              "op": "OpMul",
+              "lhs": {
+                "spellCastTime": {
+                  "spellId": {
+                    "spellId": 1310786,
+                    "rank": 3
+                  }
+                }
+              },
+              "rhs": {
+                "const": {
+                  "val": "-1"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "priorityList": [
+        {
+          "action": {
+            "condition": {
+              "cmp": {
+                "op": "OpGe",
+                "lhs": {
+                  "currentTime": {}
+                },
+                "rhs": {
+                  "const": {
+                    "val": "5s"
+                  }
+                }
+              }
+            },
+            "autocastOtherCooldowns": {}
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "not": {
+                "val": {
+                  "auraIsActive": {
+                    "sourceUnit": {
+                      "type": "CurrentTarget"
+                    },
+                    "auraId": {
+                      "spellId": 14325
+                    }
+                  }
+                }
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 14325,
+                "rank": 4
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "cmp": {
+                "op": "OpGe",
+                "lhs": {
+                  "numberTargets": {}
+                },
+                "rhs": {
+                  "const": {
+                    "val": "4"
+                  }
+                }
+              }
+            },
+            "channelSpell": {
+              "spellId": {
+                "spellId": 14295,
+                "rank": 3
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "or": {
+                "vals": [
+                  {
+                    "cmp": {
+                      "op": "OpGe",
+                      "lhs": {
+                        "numberTargets": {}
+                      },
+                      "rhs": {
+                        "const": {
+                          "val": "2"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "and": {
+                      "vals": [
+                        {
+                          "variableRef": {
+                            "name": "Use Multi-Shot"
+                          }
+                        },
+                        {
+                          "not": {
+                            "val": {
+                              "variableRef": {
+                                "name": "Use Aimed Shot"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 2643
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "multidot": {
+              "spellId": {
+                "spellId": 13555,
+                "rank": 8
+              },
+              "maxDots": 3,
+              "maxOverlap": {
+                "const": {
+                  "val": "0ms"
+                }
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "not": {
+                "val": {
+                  "or": {
+                    "vals": [
+                      {
+                        "dotIsActive": {
+                          "spellId": {
+                            "spellId": 13555,
+                            "rank": 8
+                          }
+                        }
+                      },
+                      {
+                        "dotIsActive": {
+                          "spellId": {
+                            "spellId": 13551,
+                            "rank": 4
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 13551,
+                "rank": 4
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "and": {
+                "vals": [
+                  {
+                    "and": {
+                      "vals": [
+                        {
+                          "variableRef": {
+                            "name": "Use Summon Hawk"
+                          }
+                        },
+                        {
+                          "variableRef": {
+                            "name": "Use Arcane Shot"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sequenceIsComplete": {
+                      "sequenceName": "HHA"
+                    }
+                  }
+                ]
+              }
+            },
+            "resetSequence": {
+              "sequenceName": "HHA"
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "and": {
+                "vals": [
+                  {
+                    "variableRef": {
+                      "name": "Use Summon Hawk"
+                    }
+                  },
+                  {
+                    "variableRef": {
+                      "name": "Use Arcane Shot"
+                    }
+                  }
+                ]
+              }
+            },
+            "sequence": {
+              "name": "HHA",
+              "actions": [
+                {
+                  "castSpell": {
+                    "spellId": {
+                      "spellId": 1293527,
+                      "rank": 4
+                    }
+                  }
+                },
+                {
+                  "castSpell": {
+                    "spellId": {
+                      "spellId": 1293527,
+                      "rank": 4
+                    }
+                  }
+                },
+                {
+                  "castSpell": {
+                    "spellId": {
+                      "spellId": 14287,
+                      "rank": 8
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "and": {
+                "vals": [
+                  {
+                    "variableRef": {
+                      "name": "Use Summon Hawk"
+                    }
+                  },
+                  {
+                    "not": {
+                      "val": {
+                        "variableRef": {
+                          "name": "Use Arcane Shot"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 1293527,
+                "rank": 4
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "and": {
+                "vals": [
+                  {
+                    "variableRef": {
+                      "name": "Use Arcane Shot"
+                    }
+                  },
+                  {
+                    "not": {
+                      "val": {
+                        "variableRef": {
+                          "name": "Use Summon Hawk"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 14287,
+                "rank": 8
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "and": {
+                "vals": [
+                  {
+                    "variableRef": {
+                      "name": "Use Aimed Shot"
+                    }
+                  },
+                  {
+                    "not": {
+                      "val": {
+                        "cmp": {
+                          "op": "OpLt",
+                          "lhs": {
+                            "currentManaPercent": {}
+                          },
+                          "rhs": {
+                            "math": {
+                              "op": "OpSub",
+                              "lhs": {
+                                "remainingTimePercent": {}
+                              },
+                              "rhs": {
+                                "const": {
+                                  "val": "20%"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 20904,
+                "rank": 6
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "variableRef": {
+                "name": "Use Aimed Shot"
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 19434,
+                "rank": 1
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "variableRef": {
+                "name": "Use Sniper Shot"
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 1310786,
+                "rank": 3
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "cmp": {
+                "op": "OpNe",
+                "lhs": {
+                  "unitDistance": {
+                    "sourceUnit": {
+                      "type": "Self"
+                    }
+                  }
+                },
+                "rhs": {
+                  "variableRef": {
+                    "name": "Shoot spot"
+                  }
+                }
+              }
+            },
+            "groupReference": {
+              "groupName": "Walk in"
+            }
+          }
+        }
+      ],
+      "groups": [
+        {
+          "name": "Walk in",
+          "actions": [
+            {
+              "action": {
+                "condition": {
+                  "not": {
+                    "val": {
+                      "and": {
+                        "vals": [
+                          {
+                            "spellInRange": {
+                              "spellId": {
+                                "spellId": 14287,
+                                "rank": 8
+                              }
+                            }
+                          },
+                          {
+                            "or": {
+                              "vals": [
+                                {
+                                  "variableRef": {
+                                    "name": "Windup close"
+                                  }
+                                },
+                                {
+                                  "variableRef": {
+                                    "name": "Just shot"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "move": {
+                  "rangeFromTarget": {
+                    "variableRef": {
+                      "name": "Shoot spot"
+                    }
+                  },
+                  "recheckWhileMoving": true
+                }
+              }
+            },
+            {
+              "action": {
+                "wait": {
+                  "duration": {
+                    "inputDelay": {}
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Track the target",
+          "actions": [
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 1494
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 19878
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 19879
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 19880
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 19882
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 19883
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 19884
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "valueVariables": [
+        {
+          "name": "Use Aimed Shot",
+          "value": {
+            "const": {
+              "val": "true"
+            }
+          }
+        },
+        {
+          "name": "Use Multi-Shot",
+          "value": {
+            "const": {
+              "val": "false"
+            }
+          }
+        },
+        {
+          "name": "Use Arcane Shot",
+          "value": {
+            "const": {
+              "val": "true"
+            }
+          }
+        },
+        {
+          "name": "Use Sniper Shot",
+          "value": {
+            "const": {
+              "val": "true"
+            }
+          }
+        },
+        {
+          "name": "Use Summon Hawk",
+          "value": {
+            "const": {
+              "val": "true"
+            }
+          }
+        },
+        {
+          "name": "Pull range",
+          "value": {
+            "const": {
+              "val": "25"
+            }
+          }
+        },
+        {
+          "name": "Windup close",
+          "value": {
+            "or": {
+              "vals": [
+                {
+                  "cmp": {
+                    "op": "OpLe",
+                    "lhs": {
+                      "autoTimeToNext": {
+                        "autoType": "RangedAuto"
+                      }
+                    },
+                    "rhs": {
+                      "inputDelay": {}
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "autoTimeToNext": {
+                        "autoType": "RangedAuto"
+                      }
+                    },
+                    "rhs": {
+                      "math": {
+                        "op": "OpSub",
+                        "lhs": {
+                          "autoSwingTime": {
+                            "autoType": "Ranged"
+                          }
+                        },
+                        "rhs": {
+                          "autoTimeSinceLast": {
+                            "autoType": "RangedAuto"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Just shot",
+          "value": {
+            "cmp": {
+              "op": "OpLt",
+              "lhs": {
+                "autoTimeSinceLast": {
+                  "autoType": "RangedAuto"
+                }
+              },
+              "rhs": {
+                "inputDelay": {}
+              }
+            }
+          }
+        },
+        {
+          "name": "Shoot spot",
+          "value": {
+            "const": {
+              "val": "12"
+            }
+          }
+        }
+      ]
+    },
+    "reactionTimeMs": 150,
+    "reactionTimeMaxMs": 350,
+    "distanceFromTarget": 30
+  },
+  "encounter": {
+    "apiVersion": 5,
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "id": 31146,
+        "name": "Raid Target",
+        "level": 63,
+        "mobType": "MobTypeMechanical",
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          320,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          54,
+          0,
+          0,
+          3731,
+          0,
+          1428900,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minBaseDamage": 2601,
+        "damageSpread": 0.5,
+        "swingSpeed": 2,
+        "parryHaste": true,
+        "canCrush": true
+      }
+    ],
+    "areaTypes": [
+      "AreaTypeForestGrassland",
+      "AreaTypeMountainous"
+    ],
+    "zoneId": 16597
+  }
+}

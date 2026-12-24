@@ -15,6 +15,10 @@ SUPPORTED_SPECS = {
     ('druid', 'feral'): 'druid/feralcat',
     ('mage', 'arcane'): 'mage/dps',
     ('warrior', 'fury'): 'warrior/fury',
+    ('priest', 'shadow'): 'priest/dps',
+    ('hunter', 'beast mastery'): 'hunter/dps',
+    ('paladin', 'retribution'): 'paladin/retribution',
+    ('rogue', 'combat'): 'rogue/dps',
 }
 REQUIRED_FIELDS = ('slug', 'name', 'class', 'spec', 'race', 'preset_file')
 

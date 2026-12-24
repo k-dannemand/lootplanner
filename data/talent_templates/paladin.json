@@ -1,0 +1,231 @@
+{
+  "talents": {
+    "holy": {
+      "spiritual_focus": {
+        "id": 20205,
+        "max_rank": 5
+      },
+      "divine_strength": {
+        "id": 20262,
+        "max_rank": 5
+      },
+      "healing_light": {
+        "id": 20237,
+        "max_rank": 3
+      },
+      "reverence": {
+        "id": 1310899,
+        "max_rank": 2
+      },
+      "improved_seals": {
+        "id": 20224,
+        "max_rank": 5
+      },
+      "purifying_power": {
+        "id": 429144,
+        "max_rank": 2
+      },
+      "divine_favor": {
+        "id": 20216,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "illumination": {
+        "id": 20210,
+        "max_rank": 5
+      },
+      "holy_conduit": {
+        "id": 1237268,
+        "max_rank": 2
+      },
+      "divine_precision": {
+        "id": 1310904,
+        "max_rank": 2
+      },
+      "infusion_of_light": {
+        "id": 426065,
+        "max_rank": 2
+      },
+      "oath_of_light": {
+        "id": 1328548,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "consecrated_ground": {
+        "id": 1310905,
+        "max_rank": 2
+      },
+      "holy_shock": {
+        "id": 1311606,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "boundless_light": {
+        "id": 1328550,
+        "max_rank": 2
+      },
+      "holy_power": {
+        "id": 5923,
+        "max_rank": 5
+      },
+      "lights_vigil": {
+        "id": 1310911,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    },
+    "protection": {
+      "divine_intellect": {
+        "id": 20257,
+        "max_rank": 5
+      },
+      "redoubt": {
+        "id": 20127,
+        "max_rank": 5
+      },
+      "precision": {
+        "id": 20189,
+        "max_rank": 3
+      },
+      "guardians_favor": {
+        "id": 20174,
+        "max_rank": 2
+      },
+      "sacred_duty": {
+        "id": 1224697,
+        "max_rank": 2
+      },
+      "templars_bulwark": {
+        "id": 1311015,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "improved_hammer_of_justice": {
+        "id": 20487,
+        "max_rank": 3
+      },
+      "shield_specialization": {
+        "id": 20150,
+        "max_rank": 2
+      },
+      "toughness": {
+        "id": 20143,
+        "max_rank": 5
+      },
+      "swift_judgement": {
+        "id": 1310994,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "improved_righteous_fury": {
+        "id": 20468,
+        "max_rank": 3
+      },
+      "anticipation": {
+        "id": 20096,
+        "max_rank": 5
+      },
+      "stoicism": {
+        "id": 1328546,
+        "max_rank": 2
+      },
+      "holy_shield": {
+        "id": 20925,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "reckoning": {
+        "id": 20177,
+        "max_rank": 5
+      },
+      "iron_creed": {
+        "id": 1311034,
+        "max_rank": 3
+      },
+      "shieldsworn": {
+        "id": 1328544,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    },
+    "retribution": {
+      "deflection": {
+        "id": 20060,
+        "max_rank": 5
+      },
+      "benediction": {
+        "id": 20101,
+        "max_rank": 5
+      },
+      "improved_judgement": {
+        "id": 25956,
+        "max_rank": 2
+      },
+      "conviction": {
+        "id": 20117,
+        "max_rank": 3
+      },
+      "sanctified_judgement": {
+        "id": 1311074,
+        "max_rank": 3
+      },
+      "vindication": {
+        "id": 9452,
+        "max_rank": 3
+      },
+      "unyielding_faith": {
+        "id": 9453,
+        "max_rank": 2
+      },
+      "seal_of_command": {
+        "id": 20375,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "pursuit_of_justice": {
+        "id": 26022,
+        "max_rank": 2
+      },
+      "eye_for_an_eye": {
+        "id": 9799,
+        "max_rank": 2
+      },
+      "sacred_arbiter": {
+        "id": 1311087,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "two_handed_weapon_specialization": {
+        "id": 20111,
+        "max_rank": 3
+      },
+      "turn_evil": {
+        "id": 1328370,
+        "max_rank": 2
+      },
+      "repentance": {
+        "id": 20066,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "vengeance": {
+        "id": 20049,
+        "max_rank": 3
+      },
+      "champion_of_the_light": {
+        "id": 1311084,
+        "max_rank": 5
+      },
+      "unsealed_wrath": {
+        "id": 1310735,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    }
+  },
+  "tree_sizes": [
+    17,
+    17,
+    17
+  ]
+}

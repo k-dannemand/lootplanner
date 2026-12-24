@@ -1,0 +1,235 @@
+{
+  "talents": {
+    "discipline": {
+      "power_in_light": {
+        "id": 1309969,
+        "max_rank": 5
+      },
+      "wand_specialization": {
+        "id": 14524,
+        "max_rank": 2
+      },
+      "twin_disciplines": {
+        "id": 1225132,
+        "max_rank": 5
+      },
+      "silent_resolve": {
+        "id": 14523,
+        "max_rank": 3
+      },
+      "holy_precision": {
+        "id": 1309957,
+        "max_rank": 3
+      },
+      "mental_strength": {
+        "id": 18551,
+        "max_rank": 5
+      },
+      "martyrdom": {
+        "id": 14531,
+        "max_rank": 2
+      },
+      "mental_agility": {
+        "id": 14520,
+        "max_rank": 3
+      },
+      "inner_focus": {
+        "id": 14751,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "improved_power_word_shield": {
+        "id": 14748,
+        "max_rank": 3
+      },
+      "meditation": {
+        "id": 14521,
+        "max_rank": 3
+      },
+      "improved_inner_fire": {
+        "id": 14747,
+        "max_rank": 3
+      },
+      "improved_mana_burn": {
+        "id": 14750,
+        "max_rank": 2
+      },
+      "soul_warding": {
+        "id": 402000,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "penance": {
+        "id": 402174,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "renewed_hope": {
+        "id": 425280,
+        "max_rank": 5
+      },
+      "divine_aegis": {
+        "id": 431622,
+        "max_rank": 3
+      },
+      "power_infusion": {
+        "id": 10060,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    },
+    "holy": {
+      "twilight_focus": {
+        "id": 14913,
+        "max_rank": 3
+      },
+      "improved_renew": {
+        "id": 14908,
+        "max_rank": 3
+      },
+      "holy_specialization": {
+        "id": 14889,
+        "max_rank": 5
+      },
+      "spell_warding": {
+        "id": 27900,
+        "max_rank": 5
+      },
+      "divine_fury": {
+        "id": 18530,
+        "max_rank": 5
+      },
+      "holy_nova": {
+        "id": 15237,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "blessed_recovery": {
+        "id": 27811,
+        "max_rank": 3
+      },
+      "inspiration": {
+        "id": 14892,
+        "max_rank": 3
+      },
+      "holy_reach": {
+        "id": 27789,
+        "max_rank": 2
+      },
+      "improved_healing": {
+        "id": 14912,
+        "max_rank": 3
+      },
+      "searing_light": {
+        "id": 14909,
+        "max_rank": 2
+      },
+      "holy_binding": {
+        "id": 1328569,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "litany_of_light": {
+        "id": 1317006,
+        "max_rank": 2
+      },
+      "spirit_of_redemption": {
+        "id": 20711,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "spiritual_guidance": {
+        "id": 14901,
+        "max_rank": 5
+      },
+      "spiritual_healing": {
+        "id": 14898,
+        "max_rank": 3
+      },
+      "prayer_of_mending": {
+        "id": 401859,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    },
+    "shadow": {
+      "shadow_focus": {
+        "id": 15260,
+        "max_rank": 5
+      },
+      "blackout": {
+        "id": 15326,
+        "max_rank": 5
+      },
+      "spirit_tap": {
+        "id": 15270,
+        "max_rank": 5
+      },
+      "improved_mind_blast": {
+        "id": 15273,
+        "max_rank": 5
+      },
+      "improved_shadow_word_pain": {
+        "id": 15275,
+        "max_rank": 2
+      },
+      "shadow_reach": {
+        "id": 17322,
+        "max_rank": 2
+      },
+      "improved_psychic_scream": {
+        "id": 15392,
+        "max_rank": 2
+      },
+      "mind_flay": {
+        "id": 15407,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "improved_mind_flay": {
+        "id": 1225139,
+        "max_rank": 2
+      },
+      "dark_inspiration": {
+        "id": 1326159,
+        "max_rank": 5
+      },
+      "vampiric_embrace": {
+        "id": 15286,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "shadow_weaving": {
+        "id": 15257,
+        "max_rank": 3
+      },
+      "silence": {
+        "id": 15487,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "devouring_contagion": {
+        "id": 1309950,
+        "max_rank": 2
+      },
+      "early_demise": {
+        "id": 1310076,
+        "max_rank": 2
+      },
+      "darkness": {
+        "id": 15259,
+        "max_rank": 5
+      },
+      "shadowform": {
+        "id": 15473,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    }
+  },
+  "tree_sizes": [
+    18,
+    17,
+    17
+  ]
+}
