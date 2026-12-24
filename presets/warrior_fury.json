@@ -45,7 +45,18 @@
       "greaterBlessingOfKings": true,
       "greaterBlessingOfMight": 1
     },
-    "warrior": {},
+    "warrior": {
+      "options": {
+        "classOptions": {
+          "queueDelay": 250,
+          "startingRage": 50,
+          "useBattleShout": true,
+          "defaultStance": "WarriorStanceBerserker",
+          "hasBsT2": false,
+          "stanceSnapshot": true
+        }
+      }
+    },
     "talentsString": "30303213102-050530035122100231",
     "profession1": "Engineering",
     "profession2": "Blacksmithing",
