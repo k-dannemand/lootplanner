@@ -10,7 +10,7 @@ from pathlib import Path
 import sqlite3
 from typing import Any, Callable
 
-from .cache import gear_hash
+from .cache import gear_hash, preset_hash
 from .evaluate import build_request
 from .sim import SimEngine
 
@@ -38,8 +38,15 @@ STATS_TO_WEIGH = {
 
 
 def weight_cache_key(player_state: dict[str, Any]) -> str:
-    """Weights are invalidated by gear/talents/race and gamedata build."""
-    material = f'{gear_hash(player_state)}:{player_state["build"]}'
+    """Weights are invalidated by gear/talents/race, gamedata build and preset.
+
+    The preset (APL, buffs, pet config) changes the sim behaviour the weights
+    are measured against, so its hash is part of the key.
+    """
+    material = (
+        f'{gear_hash(player_state)}:{player_state["build"]}'
+        f':{preset_hash(player_state)}'
+    )
     return 'stat_weights:' + hashlib.sha256(material.encode()).hexdigest()
 
 
