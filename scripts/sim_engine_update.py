@@ -20,6 +20,7 @@ Fejler ALDRIG natten: alle fejlstier er stille exit 0.
 """
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import re
@@ -29,6 +30,7 @@ import sys
 import tempfile
 import urllib.request
 import zipfile
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -117,6 +119,32 @@ def _run_sim(binary: Path, request: dict, workdir: Path) -> float:
     return float(metrics['dps']['avg'])
 
 
+def _sims_running() -> bool:
+    """Kører der wowsimcli lige nu? (main-regen, gruppe-job eller PawnScale —
+    en swap midt i et løb blander to motorer i samme resultat.)"""
+    proc = subprocess.run(['pgrep', '-c', 'wowsimcli'],
+                          capture_output=True, text=True)
+    return proc.returncode == 0 and int(proc.stdout.strip() or 0) > 0
+
+
+@contextmanager
+def _regen_lock():
+    """Kortvarigt eje af main-regenens globale flock (logs/job.lock).
+
+    Kd-race-reglen (24/12-26): opgraderingen maa ALDRIG overlappe et koerende
+    run. Låsen deleS med resim_run.sh; gruppe-regens har pra. gruppe-låse,
+    derfor tjekkes de (og PawnScale) via pgrep mens laasen holdes.
+    """
+    lock_path = ROOT / 'logs' / 'job.lock'
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    handle = open(lock_path, 'w')
+    try:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield True
+    finally:
+        handle.close()  # frigiver flokken
+
+
 def update() -> int:
     current = _version_of(BINARY)
     if not current:
@@ -185,18 +213,34 @@ def update() -> int:
                  f'({old_dps:.1f} → {new_dps:.1f} DPS) — afbryder')
             return 0
 
-        # Alle gates pass: skift binary, bevar rollback, rydd cache.
-        backup = BINARY.with_name(f'wowsimcli.bak.{current}')
-        shutil.copy2(BINARY, backup)
-        shutil.move(str(new_binary), str(BINARY))
-        BINARY.chmod(0o755)
-        for cache in ROOT.glob('cache*.db*'):
-            cache.unlink()
-        if ALERT_FILE.exists():
-            ALERT_FILE.unlink()
-        _log(f'auto-update: {current} → {new_version} OK — '
-             f'sanity {drift:.1%} drift ({old_dps:.1f} → {new_dps:.1f} DPS), '
-             f'cache ryddet, rollback: {backup.name}')
+        # Race-vagt (kds regel): swap ALDRIG mens et run bruger binaryen.
+        # Sanity-sims er afsluttede her — nu tjekkes der friskt under låsen.
+        try:
+            with _regen_lock():
+                if _sims_running():
+                    _log(f'auto-update: UDskudt — wowsimcli kører lige nu '
+                         f'(main/gruppe/PawnScale); proever igen i nat')
+                    return 0
+                # Gen-tjek igen efter... ingen sleeps imellem — vinduet er
+                # lukket af laasen (nye main-regs afvises af flocken) og
+                # pgrep (koerende gruppe/PawnScale ses ovenfor).
+                backup = BINARY.with_name(f'wowsimcli.bak.{current}')
+                shutil.copy2(BINARY, backup)
+                shutil.move(str(new_binary), str(BINARY))
+                BINARY.chmod(0o755)
+                for cache in ROOT.glob('cache*.db*'):
+                    cache.unlink()
+                if ALERT_FILE.exists():
+                    ALERT_FILE.unlink()
+                _log(f'auto-update: {current} → {new_version} OK — '
+                     f'sanity {drift:.1%} drift ({old_dps:.1f} → '
+                     f'{new_dps:.1f} DPS), cache ryddet, '
+                     f'rollback: {backup.name}')
+        except OSError:
+            # flock optaget = main-regen kører
+            _log(f'auto-update: UDskudt — main-regen holder job.lock '
+                 f'(regen kører); proever igen i nat')
+            return 0
     return 0
 
 
