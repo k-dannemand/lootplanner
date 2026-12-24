@@ -125,8 +125,12 @@ def build_talents_string(
 
 
 def race_proto(race: str) -> str:
-    """Map an armory race to its proto enum; never silently default races."""
+    """Map an armory race to its proto enum; never silently default races.
+
+    Armory-raecenavne indeholder mellemrum ('Night Elf'), tabellen ikke —
+    whitespace strippes foer opslag (24/12: Alliance-raecer i pug-grupper).
+    """
     try:
-        return RACE_MAP[race]
+        return RACE_MAP[race.strip().replace(' ', '')]
     except KeyError as exc:
         raise ValueError(f'Unknown race: {race!r}') from exc
