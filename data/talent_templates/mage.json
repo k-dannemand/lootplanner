@@ -1,0 +1,239 @@
+{
+  "talents": {
+    "arcane": {
+      "wand_specialization": {
+        "id": 6057,
+        "max_rank": 2
+      },
+      "improved_channeling": {
+        "id": 11237,
+        "max_rank": 5
+      },
+      "arcane_resilience": {
+        "id": 28574,
+        "max_rank": 3
+      },
+      "arcane_subtlety": {
+        "id": 11210,
+        "max_rank": 2
+      },
+      "magic_absorption": {
+        "id": 29441,
+        "max_rank": 2
+      },
+      "arcane_concentration": {
+        "id": 11213,
+        "max_rank": 5
+      },
+      "missile_barrage": {
+        "id": 400588,
+        "max_rank": 2
+      },
+      "arcane_geometry": {
+        "id": 11247,
+        "max_rank": 2
+      },
+      "arcane_impact": {
+        "id": 11242,
+        "max_rank": 3
+      },
+      "arcane_blast": {
+        "id": 400574,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "arcane_shielding": {
+        "id": 11252,
+        "max_rank": 2
+      },
+      "improved_counterspell": {
+        "id": 11255,
+        "max_rank": 2
+      },
+      "arcane_meditation": {
+        "id": 18462,
+        "max_rank": 3
+      },
+      "arcane_wrath": {
+        "id": 1326079,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "presence_of_mind": {
+        "id": 12043,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "arcane_mind": {
+        "id": 11232,
+        "max_rank": 5
+      },
+      "arcane_instability": {
+        "id": 15058,
+        "max_rank": 3
+      },
+      "arcane_power": {
+        "id": 12042,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    },
+    "fire": {
+      "incineration": {
+        "id": 18459,
+        "max_rank": 5
+      },
+      "accelerant": {
+        "id": 11069,
+        "max_rank": 5
+      },
+      "ignite": {
+        "id": 11119,
+        "max_rank": 5
+      },
+      "flame_throwing": {
+        "id": 11100,
+        "max_rank": 2
+      },
+      "impact": {
+        "id": 11103,
+        "max_rank": 3
+      },
+      "burning_soul": {
+        "id": 11083,
+        "max_rank": 3
+      },
+      "improved_flamestrike": {
+        "id": 11108,
+        "max_rank": 3
+      },
+      "pyroblast": {
+        "id": 11366,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "improved_fire_blast": {
+        "id": 11078,
+        "max_rank": 2
+      },
+      "improved_scorch": {
+        "id": 11095,
+        "max_rank": 3
+      },
+      "improved_fire_ward": {
+        "id": 11094,
+        "max_rank": 2
+      },
+      "heating_up": {
+        "id": 400624,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "master_of_elements": {
+        "id": 29074,
+        "max_rank": 3
+      },
+      "critical_mass": {
+        "id": 11115,
+        "max_rank": 3
+      },
+      "blast_wave": {
+        "id": 11113,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "fire_power": {
+        "id": 11124,
+        "max_rank": 3
+      },
+      "combustion": {
+        "id": 11129,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    },
+    "frost": {
+      "frost_warding": {
+        "id": 11189,
+        "max_rank": 2
+      },
+      "improved_frostbolt": {
+        "id": 11070,
+        "max_rank": 5
+      },
+      "precision": {
+        "id": 29438,
+        "max_rank": 3
+      },
+      "ice_shards": {
+        "id": 11207,
+        "max_rank": 5
+      },
+      "frostbite": {
+        "id": 11071,
+        "max_rank": 3
+      },
+      "improved_frost_nova": {
+        "id": 11165,
+        "max_rank": 2
+      },
+      "permafrost": {
+        "id": 11175,
+        "max_rank": 3
+      },
+      "frost_channeling": {
+        "id": 11160,
+        "max_rank": 3
+      },
+      "improved_blizzard": {
+        "id": 11185,
+        "max_rank": 3
+      },
+      "ice_lance": {
+        "id": 1312002,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "arctic_reach": {
+        "id": 16757,
+        "max_rank": 2
+      },
+      "ice_block": {
+        "id": 11958,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "shatter": {
+        "id": 11170,
+        "max_rank": 3
+      },
+      "improved_cone_of_cold": {
+        "id": 11190,
+        "max_rank": 3
+      },
+      "cold_snap": {
+        "id": 12472,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "fingers_of_frost": {
+        "id": 400647,
+        "max_rank": 2
+      },
+      "winters_chill": {
+        "id": 11180,
+        "max_rank": 5
+      },
+      "ice_barrier": {
+        "id": 11426,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    }
+  },
+  "tree_sizes": [
+    18,
+    17,
+    18
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "talents": {
+    "arms": {
+      "improved_heroic_strike": {
+        "id": 12282,
+        "max_rank": 3
+      },
+      "deflection": {
+        "id": 16462,
+        "max_rank": 5
+      },
+      "improved_rend": {
+        "id": 12286,
+        "max_rank": 3
+      },
+      "improved_charge": {
+        "id": 12285,
+        "max_rank": 2
+      },
+      "improved_tactical_mastery": {
+        "id": 12295,
+        "max_rank": 3
+      },
+      "improved_overpower": {
+        "id": 12290,
+        "max_rank": 2
+      },
+      "anger_management": {
+        "id": 12296,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "deep_wounds": {
+        "id": 12834,
+        "max_rank": 3
+      },
+      "spearing_strike": {
+        "id": 1310222,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "two_handed_weapon_specialization": {
+        "id": 12163,
+        "max_rank": 3
+      },
+      "impale": {
+        "id": 16493,
+        "max_rank": 2
+      },
+      "bloodthrill": {
+        "id": 1289682,
+        "max_rank": 2
+      },
+      "sweeping_strikes": {
+        "id": 12292,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "weaponmaster": {
+        "id": 1290261,
+        "max_rank": 5
+      },
+      "improved_slam": {
+        "id": 12862,
+        "max_rank": 2
+      },
+      "improved_hamstring": {
+        "id": 12289,
+        "max_rank": 3
+      },
+      "mortal_strike": {
+        "id": 12294,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    },
+    "fury": {
+      "booming_voice": {
+        "id": 12321,
+        "max_rank": 5
+      },
+      "cruelty": {
+        "id": 12320,
+        "max_rank": 5
+      },
+      "lingering_rage": {
+        "id": 1323964,
+        "max_rank": 5
+      },
+      "unbridled_wrath": {
+        "id": 12322,
+        "max_rank": 5
+      },
+      "furious_precision": {
+        "id": 1323963,
+        "max_rank": 3
+      },
+      "piercing_howl": {
+        "id": 12323,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "blood_craze": {
+        "id": 16487,
+        "max_rank": 3
+      },
+      "enrage": {
+        "id": 12317,
+        "max_rank": 5
+      },
+      "dual_wield_specialization": {
+        "id": 23584,
+        "max_rank": 5
+      },
+      "reckless_swings": {
+        "id": 1329555,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "improved_execute": {
+        "id": 20502,
+        "max_rank": 2
+      },
+      "improved_berserker_rage": {
+        "id": 20500,
+        "max_rank": 2
+      },
+      "death_wish": {
+        "id": 12328,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "gore_drinker": {
+        "id": 1323967,
+        "max_rank": 2
+      },
+      "improved_intercept": {
+        "id": 20504,
+        "max_rank": 2
+      },
+      "improved_whirlwind": {
+        "id": 1310315,
+        "max_rank": 2
+      },
+      "flurry": {
+        "id": 12319,
+        "max_rank": 3
+      },
+      "bloodthirst": {
+        "id": 23881,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    },
+    "protection": {
+      "improved_bloodrage": {
+        "id": 12301,
+        "max_rank": 2
+      },
+      "shield_specialization": {
+        "id": 12298,
+        "max_rank": 5
+      },
+      "iron_will": {
+        "id": 12962,
+        "max_rank": 3
+      },
+      "anticipation": {
+        "id": 12297,
+        "max_rank": 5
+      },
+      "improved_revenge": {
+        "id": 12797,
+        "max_rank": 3
+      },
+      "improved_thunder_clap": {
+        "id": 12287,
+        "max_rank": 3
+      },
+      "last_stand": {
+        "id": 12975,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "master_of_defense": {
+        "id": 1310316,
+        "max_rank": 2
+      },
+      "improved_disarm": {
+        "id": 12313,
+        "max_rank": 3
+      },
+      "defiance": {
+        "id": 12792,
+        "max_rank": 3
+      },
+      "improved_sunder_armor": {
+        "id": 12308,
+        "max_rank": 3
+      },
+      "vanguard": {
+        "id": 1310317,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "improved_shield_bash": {
+        "id": 12311,
+        "max_rank": 2
+      },
+      "improved_shield_wall": {
+        "id": 12312,
+        "max_rank": 2
+      },
+      "concussion_blow": {
+        "id": 12809,
+        "max_rank": 1,
+        "is_bool": true
+      },
+      "focused_rage": {
+        "id": 29787,
+        "max_rank": 3
+      },
+      "bastion": {
+        "id": 16538,
+        "max_rank": 5
+      },
+      "shield_slam": {
+        "id": 23922,
+        "max_rank": 1,
+        "is_bool": true
+      }
+    }
+  },
+  "tree_sizes": [
+    17,
+    18,
+    18
+  ]
+}
