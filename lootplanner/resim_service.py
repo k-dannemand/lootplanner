@@ -19,11 +19,34 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 STATE_FILE = ROOT / 'logs' / 'job_state.json'
 WRAPPER = ROOT / 'scripts' / 'resim_run.sh'
+GROUP_WRAPPER = ROOT / 'scripts' / 'group_regen.sh'
+GROUPS_DIR = ROOT / 'data' / 'groups'
+GROUP_RUNS_LOG = ROOT / 'logs' / 'group_regen_daily.log'
 TRIGGER_LOG = ROOT / 'logs' / 'resim-api.log'
 HOST, PORT = '127.0.0.1', 8768
 MIN_TRIGGER_INTERVAL = timedelta(minutes=30)
+# Pug-grupper er on-demand compute: et dagsbudget holder en laeckende
+# share-link (eller en ihardtig gruppe) fra at br(a)ende sims hele natten.
+GROUP_DAILY_BUDGET = 20
 
 LOGGER = logging.getLogger('lootplanner.resim')
+
+
+def group_runs_today() -> int:
+    """Antal gruppe-regens i dag (UTC) — dagsbudget-taeler."""
+    today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    if not GROUP_RUNS_LOG.exists():
+        return 0
+    return sum(1 for line in GROUP_RUNS_LOG.read_text().splitlines()
+               if line.startswith(today))
+
+
+def group_state(group_id: str) -> dict[str, Any] | None:
+    path = GROUPS_DIR / group_id / 'job_state.json'
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
 
 
 def read_state() -> dict[str, Any]:
@@ -111,29 +134,109 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):  # noqa: N802
-        if self.path.split('?')[0] != '/api/status':
-            self._json(404, {'error': 'not found'})
+        path = self.path.split('?')[0]
+        if path == '/api/status':
+            state = read_state()
+            self._json(200, {
+                'running': is_running(state),
+                'progress': describe_progress(state, datetime.now(timezone.utc)),
+                'state': state,
+            })
             return
-        state = read_state()
-        self._json(200, {
-            'running': is_running(state),
-            'progress': describe_progress(state, datetime.now(timezone.utc)),
-            'state': state,
-        })
+        # Offentlig gruppe-status: puggerne poller denne mens deres
+        # gruppe genereres (ingen auth — read-only, ingen compute).
+        parts = path.split('/')
+        if len(parts) == 5 and parts[1] == 'api' and parts[2] == 'group' \
+                and parts[4] == 'status':
+            gid = parts[3]
+            state = group_state(gid)
+            if state is None:
+                self._json(404, {'error': 'unknown group'})
+                return
+            running = state.get('status') in ('starting', 'simulating')
+            self._json(200, {
+                'running': running,
+                'progress': state.get('progress') or {
+                    'phase': state.get('status', 'unknown')},
+                'state': state,
+            })
+            return
+        self._json(404, {'error': 'not found'})
 
     def do_POST(self):  # noqa: N802
-        if self.path.split('?')[0] != '/api/resim':
-            self._json(404, {'error': 'not found'})
+        path = self.path.split('?')[0]
+        if path == '/api/group/create':
+            try:
+                length = int(self.headers.get('Content-Length') or 0)
+                body = json.loads(self.rfile.read(length) or b'{}')
+                chars = body.get('chars') or []
+                if not isinstance(chars, list) or not all(isinstance(c, str) for c in chars):
+                    raise ValueError('chars must be a list of names')
+            except ValueError as exc:
+                self._json(400, {'error': f'bad request: {exc}'})
+                return
+            if group_runs_today() >= GROUP_DAILY_BUDGET:
+                self._json(429, {'error': 'daily group-regen budget reached — try again tomorrow'})
+                return
+            try:
+                import sys
+                if str(ROOT) not in sys.path:
+                    sys.path.insert(0, str(ROOT))
+                from lootplanner.groups import create_group, GroupError
+                meta = create_group(chars)
+            except GroupError as exc:
+                self._json(422, {'error': str(exc)})
+                return
+            except Exception as exc:  # noqa: BLE001 — API-grænseflade
+                LOGGER.exception('group create failed')
+                self._json(502, {'error': f'armory lookup failed: {exc}'})
+                return
+            subprocess.Popen(
+                ['bash', str(GROUP_WRAPPER), meta['id']],
+                cwd=str(ROOT), stdout=open(TRIGGER_LOG, 'ab'),
+                stderr=subprocess.STDOUT, start_new_session=True)
+            LOGGER.info('group regen triggered: %s (%s)', meta['id'], meta['chars'])
+            self._json(202, meta)
             return
-        now = datetime.now(timezone.utc)
-        ok, reason = should_accept(read_state(), now)
-        if not ok:
-            code = 409 if 'in progress' in reason else 429
-            self._json(code, {'error': reason})
+        if path == '/api/resim':
+            try:
+                length = int(self.headers.get('Content-Length') or 0)
+                body = json.loads(self.rfile.read(length) or b'{}')
+            except ValueError:
+                body = {}
+            group_id = (body or {}).get('group')
+            if group_id:
+                # Gruppe-genkoersel: egen wrapper + budget, IKKE main-raten.
+                if not isinstance(group_id, str) or not group_id.isalnum():
+                    self._json(400, {'error': 'invalid group id'})
+                    return
+                if not (GROUPS_DIR / group_id / 'meta.json').exists():
+                    self._json(404, {'error': 'unknown group'})
+                    return
+                if group_runs_today() >= GROUP_DAILY_BUDGET:
+                    self._json(429, {'error': 'daily group-regen budget reached — try again tomorrow'})
+                    return
+                state = group_state(group_id) or {}
+                if state.get('status') in ('starting', 'simulating'):
+                    self._json(409, {'error': 'group regen already in progress'})
+                    return
+                subprocess.Popen(
+                    ['bash', str(GROUP_WRAPPER), group_id],
+                    cwd=str(ROOT), stdout=open(TRIGGER_LOG, 'ab'),
+                    stderr=subprocess.STDOUT, start_new_session=True)
+                self._json(202, {'accepted': True, 'group': group_id})
+                return
+            now = datetime.now(timezone.utc)
+            ok, reason = should_accept(read_state(), now)
+            if not ok:
+                code = 409 if 'in progress' in reason else 429
+                self._json(code, {'error': reason})
+                return
+            trigger('manual')
+            LOGGER.info('manual resim triggered from %s', self.client_address[0])
+            self._json(202, {'accepted': True})
             return
-        trigger('manual')
-        LOGGER.info('manual resim triggered from %s', self.client_address[0])
-        self._json(202, {'accepted': True})
+        self._json(404, {'error': 'not found'})
 
     def log_message(self, format: str, *args):  # noqa: A002,002  # quiet access log
         LOGGER.debug('%s ' + format, self.client_address[0], *args)
