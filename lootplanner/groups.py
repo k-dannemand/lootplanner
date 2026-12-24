@@ -65,7 +65,7 @@ SUPPORTED_SPECS: dict[str, dict[str, str]] = {
     },
     "mage": {
         "preset_file": "presets/mage_arcane.json",
-        "wowsims_spec": "mage/arcane",
+        "wowsims_spec": "mage/dps",
         "spec": "Arcane",
         "tree": "arcane",
     },

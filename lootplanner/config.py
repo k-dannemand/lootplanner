@@ -13,6 +13,8 @@ SUPPORTED_SPECS = {
     ('shaman', 'enhancement'): 'shaman/enhancement',
     ('warlock', 'affliction'): 'warlock/dps',
     ('druid', 'feral'): 'druid/feralcat',
+    ('mage', 'arcane'): 'mage/dps',
+    ('warrior', 'fury'): 'warrior/fury',
 }
 REQUIRED_FIELDS = ('slug', 'name', 'class', 'spec', 'race', 'preset_file')
 
