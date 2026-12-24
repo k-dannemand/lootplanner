@@ -24,8 +24,8 @@
       "race": "Undead",
       "preset_file": "presets/warlock_dps.json",
       "sanity": {
-        "baseline_dps_min": 300,
-        "notes": "Sanity-tal afventer foerste baseline-sim (Task O1) — protokol-feltorden skal verifikeres empirisk."
+        "baseline_dps_min": 200,
+        "notes": "PvE-gear era: reel baseline ~252 (PvP-gear gav 752-777; saenket 300->200 af kd 24/12 efter gear-skift)"
       },
       "notes": "SM/DS-build 35/11/5 (Shadow Mastery 5/5, Demonic Sacrifice 1/1, Improved Shadow Bolt 5/5). Armory bekræftet 2026-12-23."
     },
