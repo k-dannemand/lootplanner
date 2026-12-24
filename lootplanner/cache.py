@@ -43,11 +43,34 @@ def _item_slot(item: dict[str, Any]) -> int:
     return SLOT_MAP[slot]
 
 
+def preset_hash(player_state: dict[str, Any]) -> str:
+    """Hash the sim preset (APL, buffs, pet config, consumables, ...).
+
+    The preset changes sim results but is deliberately NOT part of
+    ``gear_hash`` (whose payload must stay comparable with pawnscale_job.py).
+    Cache keys include this hash so preset/APL edits invalidate stale rows
+    instead of serving pre-fix numbers for identical gear+talents.
+    """
+    source = player_state.get('preset', player_state.get('settings'))
+    if source is None:
+        config = player_state.get('config') or {}
+        source = config.get('preset_path', config.get('preset_file'))
+    if source is None:
+        return 'no-preset'
+    if isinstance(source, (str, Path)):
+        # Parse before hashing so a preset given as a path and the same
+        # preset passed as a dict produce identical hashes.
+        return sha16(json.dumps(json.loads(Path(source).read_text())))
+    return sha16(json.dumps(source))
+
+
 def key_for(player_state: dict[str, Any], item: dict[str, Any]) -> str:
-    """Key = sha256(gear_hash + talents + build + item_id + suffix + slot).
+    """Key = sha256(gear_hash + talents + build + preset + item_id + suffix + slot).
 
     ``_slot`` is an internal, already-resolved replacement slot used for the
     weaker of two rings/trinkets. Empty suffixes are represented by integer 0.
+    The preset hash covers APL/buffs/pet-config changes that alter sim output
+    without changing gear, talents or gamedata build.
     """
     talents = player_state.get('talents', player_state.get('talentsString', ''))
     item_id = item.get('id', item.get('baseItemId'))
@@ -56,6 +79,7 @@ def key_for(player_state: dict[str, Any], item: dict[str, Any]) -> str:
     suffix = item.get('randomSuffix', 0) or 0
     material = (
         f'{gear_hash(player_state)}{talents}{player_state["build"]}'
+        f'{preset_hash(player_state)}'
         f'{int(item_id)}{int(suffix)}{_item_slot(item)}'
     )
     return hashlib.sha256(material.encode()).hexdigest()

@@ -670,6 +670,16 @@
           "action": {
             "castSpell": {
               "spellId": {
+                "spellId": 11661,
+                "rank": 9
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
                 "spellId": 11689,
                 "rank": 6
               }
