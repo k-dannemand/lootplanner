@@ -1313,6 +1313,7 @@ function pollGroupGeneration(id, url) {
     if (st) {
       p.generating.running = !!st.running;
       p.generating.progress = st.progress || null;
+      p.generating.failed = !!st.failed;
       if (!st.running) {
         p.generating.done = true;
         if (groupGenTimer) { clearInterval(groupGenTimer); groupGenTimer = null; }
@@ -1439,6 +1440,11 @@ function renderGroupPanel() {
           (pr && pr.phase === 'publishing') ? 'Publishing results…' : 'Preparing…' }));
       }
       box.append(bar);
+    } else if (g.done && g.failed) {
+      box.append(el('div', { class: 'gp-row' },
+        el('span', { class: 'gp-error',
+          text: '✗ Generation failed — check the names and try again. ' +
+                'If it keeps failing, the server log has the reason.' })));
     } else if (g.done) {
       box.append(el('div', { class: 'gp-row' },
         el('span', { class: 'gp-note', text: '✓ Group plan generated — ready to share.' })));
@@ -1508,6 +1514,18 @@ async function checkGroupWait() {
       sub.textContent = (pr && pr.phase === 'publishing')
         ? 'Publishing results…' : 'Preparing…';
     }
+    return;
+  }
+  if (st && st.failed) {
+    // The run FAILED: waiting forever would be a lie — say so clearly.
+    stopGroupWait();
+    fill.classList.remove('indeterminate');
+    fill.style.width = '100%';
+    document.getElementById('group-wait-text').textContent =
+      'This group could not be generated.';
+    sub.textContent = 'The simulation failed — the person who created the ' +
+      'group can retry from the main page. If it keeps failing, the group ' +
+      'owner should check the server logs.';
     return;
   }
   if (st && !st.running) stopGroupWait();

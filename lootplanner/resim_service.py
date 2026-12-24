@@ -145,6 +145,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         # Offentlig gruppe-status: puggerne poller denne mens deres
         # gruppe genereres (ingen auth — read-only, ingen compute).
+        # Samme lifecycle-semantik som main: started_at uden finished_at.
         parts = path.split('/')
         if len(parts) == 5 and parts[1] == 'api' and parts[2] == 'group' \
                 and parts[4] == 'status':
@@ -153,10 +154,13 @@ class Handler(BaseHTTPRequestHandler):
             if state is None:
                 self._json(404, {'error': 'unknown group'})
                 return
-            running = state.get('status') in ('starting', 'simulating')
+            finished = bool(state.get('finished_at')) or \
+                state.get('status') in ('done', 'failed')
+            running = bool(state.get('started_at')) and not finished
             self._json(200, {
                 'running': running,
-                'progress': state.get('progress') or {
+                'failed': state.get('status') == 'failed',
+                'progress': describe_progress(state, datetime.now(timezone.utc)) or {
                     'phase': state.get('status', 'unknown')},
                 'state': state,
             })
@@ -208,6 +212,12 @@ class Handler(BaseHTTPRequestHandler):
                 LOGGER.exception('group create failed')
                 self._json(502, {'error': f'armory lookup failed: {exc}'})
                 return
+            # Initial job-state SKRIVES SYNKRON foer wrapperen spawnes: den
+            # foerste poll maa se running=true (ellers tror panelet 'færdig').
+            (GROUPS_DIR / meta['id'] / 'job_state.json').write_text(json.dumps({
+                'status': 'starting',
+                'started_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+            }), encoding='utf-8')
             subprocess.Popen(
                 ['bash', str(GROUP_WRAPPER), meta['id']],
                 cwd=str(ROOT), stdout=open(TRIGGER_LOG, 'ab'),

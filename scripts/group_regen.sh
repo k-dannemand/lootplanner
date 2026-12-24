@@ -24,31 +24,22 @@ flock -n 9 || { echo "group $ID: koerer allerede" >&2; exit 99; }
 echo "[$(date -u +%FT%TZ)] group $ID regen starter" >>"$LOG"
 cd "$ROOT"
 
-# Job-state pr. gruppe — UI-polling laeser denne (samme skema som main)
+# Foerste status: 'starting' + started_at. cli skriver SELV live-progress
+# (phase + sims-tael + sim_started_at for ETA) via --progress-file naar
+# koerselsen er i gang — wrapperen rører kun lifecycle-felter.
 python3 - "$ID" "$GDIR" >>"$LOG" 2>&1 <<'PY' || true
 import json, sys, datetime
 from pathlib import Path
 gid, gdir = sys.argv[1], Path(sys.argv[2])
-state = {"status": "starting", "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+state = {"status": "starting",
+         "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
 (gdir / "job_state.json").write_text(json.dumps(state), encoding="utf-8")
-PY
-
-# Foerste status-opdatering: 'simulating' (cli skriver selv videre via job_state?
-# Nej — vi wrapper med egen progress: opdater state foer/efter og laeser cli-log.)
-python3 - "$ID" "$GDIR" >>"$LOG" 2>&1 <<'PY' || true
-import json, sys, datetime
-from pathlib import Path
-gid, gdir = sys.argv[1], Path(sys.argv[2])
-p = gdir / "job_state.json"
-s = json.loads(p.read_text())
-s["status"] = "simulating"
-s["progress"] = {"phase": "simulating", "sims_done": 0, "sims_total": None}
-p.write_text(json.dumps(s), encoding="utf-8")
 PY
 
 if python3 lootplanner_job.py \
     --config "$GDIR/config.json" \
-    --output "$OUT_DIR/planner.json" >>"$LOG" 2>&1; then
+    --output "$OUT_DIR/planner.json" \
+    --progress-file "$GDIR/job_state.json" >>"$LOG" 2>&1; then
   echo "[$(date -u +%FT%TZ)] group $ID regen OK" >>"$LOG"
 else
   rc=$?

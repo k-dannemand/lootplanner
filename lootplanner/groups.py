@@ -53,13 +53,13 @@ SUPPORTED_SPECS: dict[str, dict[str, str]] = {
     },
     "warlock": {
         "preset_file": "presets/warlock_dps.json",
-        "wowsims_spec": "warlock/affliction",
+        "wowsims_spec": "warlock/dps",
         "spec": "Affliction",
         "tree": "affliction",
     },
     "druid": {
         "preset_file": "presets/druid_feralcat.json",
-        "wowsims_spec": "druid/feral",
+        "wowsims_spec": "druid/feralcat",
         "spec": "Feral",
         "tree": "feral",
     },

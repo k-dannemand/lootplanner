@@ -281,6 +281,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     parser.add_argument('--loot', type=Path, default=DEFAULT_LOOT)
     parser.add_argument('--output', type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument('--progress-file', type=Path, default=None,
+                        help='alternativ job_state-fil (gruppe-regens skriver '
+                             'pr. gruppe saa /g/<id>-siden kan polle den)')
     return parser
 
 
@@ -305,7 +308,7 @@ def run(args: argparse.Namespace) -> Path:
                   else ROOT / f'cache-iterations-{iterations}.db')
     sim_cache = Cache(cache_path)
     weight_cache = WeightCache(cache_path)
-    progress = JobProgress()
+    progress = JobProgress(args.progress_file) if getattr(args, 'progress_file', None) else JobProgress()
     progress.update('preparing')
     build = current_gamedata_build()
     sync_build(cache_path, build)
