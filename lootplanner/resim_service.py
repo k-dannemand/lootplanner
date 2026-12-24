@@ -36,6 +36,8 @@ HISTORY_LEN = 10
 # Wrapper-flock optaget (nightly/deploy koerer): job'et gaar tilbage i koen
 # og proeves igen. Retry for evigt men med stigende pause.
 FLOCK_RETRY_SLEEP_S = 60
+# Tom-koen-pause: workeren skal samle nye job hurtigt (ikke flock-retry-takten).
+IDLE_SLEEP_S = 5
 
 LOGGER = logging.getLogger('lootplanner.resim')
 
@@ -180,7 +182,7 @@ def queue_worker() -> None:
                 queue['current'] = job
                 save_queue(queue)
             elif current is None:
-                time.sleep(FLOCK_RETRY_SLEEP_S)
+                time.sleep(IDLE_SLEEP_S)
                 continue
             else:
                 job = current
@@ -419,13 +421,13 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 LOGGER.info('group job queued: %s from %s', group_id,
                             self.client_address[0])
-                position = queue_position('group', group_id)
+                position = max(queue_position('group', group_id), 1)
                 summary = queue_summary()
                 mine = next((j for j in summary['pending']
                              if j.get('group') == group_id), None)
                 self._json(202, {
                     'accepted': True, 'queued': True, 'group': group_id,
-                    'position': position + 1,
+                    'position': position,
                     'est_start_seconds': (mine or {}).get('est_start_seconds'),
                     'est_finish_seconds': (mine or {}).get('est_finish_seconds'),
                 })
@@ -436,13 +438,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(409, {'error': reason})
                 return
             LOGGER.info('main job queued from %s', self.client_address[0])
-            position = queue_position('main')
+            position = max(queue_position('main'), 1)
             summary = queue_summary()
             mine = next((j for j in summary['pending']
                          if j['kind'] == 'main'), None)
             self._json(202, {
                 'accepted': True, 'queued': True,
-                'position': position + 1,
+                'position': position,
                 'est_start_seconds': (mine or {}).get('est_start_seconds'),
                 'est_finish_seconds': (mine or {}).get('est_finish_seconds'),
             })
