@@ -6,46 +6,62 @@
 <title>LootPlanner — WoW Forever group dungeon planner</title>
 <style>
   :root {
-    --bg: #12151c;
-    --bg-alt: #1a1f29;
-    --bg-panel: #20263380;
-    --border: #2e3646;
-    --text: #d7dce5;
-    --text-dim: #8a93a5;
+    --bg: #0f1218;
+    --bg-alt: #161b24;
+    --bg-panel: #1a2030cc;
+    --bg-card: #171d28;
+    --border: #262e3f;
+    --border-soft: #202736;
+    --text: #dde3ee;
+    --text-dim: #8b95a8;
     --accent: #f0b232;
+    --accent-dim: #b98a25;
     --good: #4caf6e;
     --good-strong: #7ee2a0;
     --ok: #8fbc6a;
     --bad: #d05c5c;
     --est: #a8b0bf;
+    --chip-bg: #1f2735;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; padding: 0 0 3rem;
-    background: var(--bg);
+    background:
+      radial-gradient(1100px 400px at 70% -10%, #1c2331 0%, transparent 60%),
+      var(--bg);
     color: var(--text);
-    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
   header {
-    padding: 1rem 1.2rem;
-    background: var(--bg-alt);
+    position: sticky; top: 0; z-index: 50;
+    padding: .8rem 1.4rem;
+    background: #141924f2;
+    backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
     display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; align-items: baseline;
   }
-  header h1 { font-size: 1.15rem; margin: 0; color: var(--accent); }
+  header h1 {
+    font-size: 1.2rem; margin: 0; font-weight: 800; letter-spacing: .02em;
+    background: linear-gradient(120deg, #f6c453, #d9982f 70%, #f6c453);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
   header .meta { color: var(--text-dim); font-size: .8rem; }
   header .spacer { flex: 1; }
   #refresh-btn, #resim-btn {
-    background: #2a3345; color: var(--text);
-    border: 1px solid var(--border); border-radius: 6px;
-    padding: .35rem .8rem; cursor: pointer; font-size: .8rem;
+    background: var(--chip-bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: .4rem 1rem; cursor: pointer; font-size: .82rem; font-weight: 600;
+    transition: background .15s, border-color .15s;
   }
-  #refresh-btn:hover, #resim-btn:hover { background: #35415a; }
-  #resim-btn:disabled { opacity: .45; cursor: not-allowed; }
+  #refresh-btn:hover, #resim-btn:hover { background: #2a3345; border-color: #3a465c; }
+  #resim-btn { border-color: #4c3d1d; color: var(--accent); }
+  #resim-btn:hover { background: #2b2517; }
+  #resim-btn:disabled { opacity: .45; cursor: not-allowed; color: var(--text-dim); border-color: var(--border); }
   #meta-job.job-running { color: var(--accent); }
-  #job-progress { height: 4px; background: #1a2029; }
+  #job-progress { height: 3px; background: #1a2029; }
   #job-progress-fill {
-    height: 100%; width: 0; background: var(--accent);
+    height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-dim), var(--accent));
     transition: width .6s ease;
   }
   #job-progress-fill.indeterminate {
@@ -54,78 +70,99 @@
   }
   @keyframes job-progress-slide { from { margin-left: 0; } to { margin-left: 70%; } }
   .cap-warning {
-    margin: .8rem 1.2rem 0; padding: .6rem .9rem;
-    background: #4a3320; border: 1px solid #7a5a2e; border-radius: 6px;
+    margin: .8rem 1.4rem 0; padding: .6rem .9rem;
+    background: #4a3320; border: 1px solid #7a5a2e; border-radius: 10px;
     color: #ffd58a; font-size: .85rem;
   }
-  nav.tabs { display: flex; flex-wrap: wrap; gap: .3rem; padding: .9rem 1.2rem 0; }
+  nav.tabs { display: flex; flex-wrap: wrap; gap: .4rem; padding: 1rem 1.4rem .4rem; }
   nav.tabs button {
     background: var(--bg-alt); color: var(--text-dim);
-    border: 1px solid var(--border); border-bottom: none;
-    border-radius: 6px 6px 0 0;
-    padding: .5rem .9rem; cursor: pointer; font-size: .85rem;
+    border: 1px solid var(--border-soft); border-radius: 999px;
+    padding: .45rem 1rem; cursor: pointer; font-size: .85rem; font-weight: 600;
+    transition: color .15s, background .15s, border-color .15s;
   }
-  nav.tabs button.active { color: var(--accent); background: #242c3b; border-color: #3d485c; }
-  main { padding: 0 1.2rem; }
+  nav.tabs button:hover { color: var(--text); border-color: var(--border); }
+  nav.tabs button.active {
+    color: var(--accent); background: #2a2416; border-color: #574417;
+  }
+  nav.tabs button.active.cc-shaman { color: #4d84f0; background: #16233a; border-color: #24406e; }
+  nav.tabs button.active.cc-warlock { color: #a583d8; background: #221a33; border-color: #463273; }
+  nav.tabs button.active.cc-druid { color: #ff8c42; background: #2b1d12; border-color: #6e4524; }
+  main { padding: 0 1.4rem; }
 
   table { width: 100%; border-collapse: collapse; }
   thead th {
     text-align: left; font-size: .72rem; text-transform: uppercase;
-    letter-spacing: .05em; color: var(--text-dim);
-    padding: .55rem .6rem; border-bottom: 1px solid var(--border);
+    letter-spacing: .08em; color: var(--text-dim); font-weight: 700;
+    padding: .6rem .7rem; border-bottom: 2px solid var(--border);
   }
-  tbody td { padding: .6rem; border-bottom: 1px solid #232a38; vertical-align: top; }
-  tr.row { cursor: pointer; }
-  tr.row:hover td { background: #1c222e; }
-  .dungeon-name { font-weight: 600; color: var(--text); }
+  tbody td { padding: .7rem; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+  tr.row { cursor: pointer; transition: background .12s; }
+  tr.row:hover td { background: #1b222f; }
+  tr.row.open td { background: #1e2532; }
+  .dungeon-name { font-weight: 700; color: var(--text); font-size: 1.02rem; }
   .dungeon-name .chev { display: inline-block; width: 1em; color: var(--text-dim); transition: transform .15s; }
   tr.row.open .chev { transform: rotate(90deg); }
   .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-  .gain-good { color: var(--good-strong); font-weight: 700; }
+  td.num.gain-good, td.num.gain-ok, td.num.gain-bad {
+    font-weight: 800; font-size: 1.05rem;
+    border-radius: 8px;
+  }
+  .gain-good { color: var(--good-strong); }
   .gain-ok { color: var(--ok); }
   .gain-bad { color: var(--bad); }
-  .per-player { display: inline-flex; flex-direction: column; gap: .1rem; margin-right: .9rem; }
-  .per-player .who { font-size: .68rem; color: var(--text-dim); }
+  .per-player { display: inline-flex; flex-direction: column; gap: .15rem; margin-right: 1rem; }
+  .per-player .who { font-size: .7rem; font-weight: 700; }
+  td:last-child .per-player .num, td:last-child .per-player .who {
+    display: inline; font-size: .78rem; font-weight: 700;
+    background: var(--chip-bg); border: 1px solid var(--border-soft);
+    border-radius: 999px; padding: .12rem .55rem; margin-right: .25rem;
+  }
   .est { color: var(--est); font-style: italic; font-weight: 400; }
   .simmed-val { font-weight: 700; }
 
-  tr.detail-row td { background: var(--bg-panel); padding: .8rem 1rem; cursor: default; }
-  .detail-grid { display: flex; flex-wrap: wrap; gap: 1rem; }
+  tr.detail-row td { background: var(--bg-panel); padding: 1rem; cursor: default; border-bottom: 1px solid var(--border); }
+  .detail-grid { display: flex; flex-wrap: wrap; gap: .9rem; }
   .player-panel {
-    flex: 1 1 260px; min-width: 240px;
-    background: #1a2029; border: 1px solid var(--border); border-radius: 8px;
-    padding: .6rem .8rem;
+    flex: 1 1 280px; min-width: 250px;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+    padding: .7rem .9rem .8rem;
+    box-shadow: 0 2px 10px #00000040;
+    border-top: 2px solid var(--border);
   }
-  .player-panel h4 { margin: 0 0 .2rem; font-size: .9rem; }
+  .player-panel.cc-shaman { border-top-color: #4d84f0; }
+  .player-panel.cc-warlock { border-top-color: #a583d8; }
+  .player-panel.cc-druid { border-top-color: #ff8c42; }
+  .player-panel h4 { margin: 0 0 .2rem; font-size: .92rem; font-weight: 800; }
   .player-panel .pgain { font-size: .8rem; color: var(--text-dim); margin-bottom: .5rem; }
   ul.items { list-style: none; margin: 0; padding: 0; }
   ul.items li {
-    display: flex; gap: .5rem; align-items: baseline;
-    padding: .2rem 0; border-top: 1px solid #232a38; font-size: .82rem;
+    display: flex; gap: .55rem; align-items: baseline;
+    padding: .28rem 0; border-top: 1px solid var(--border-soft); font-size: .84rem;
   }
   ul.items li:first-child { border-top: none; }
   ul.items .iname { flex: 1; }
   ul.items .iname a { color: #b9a3e3; text-decoration: none; }
   ul.items .iname a:hover { text-decoration: underline; }
-  ul.items .islot, ul.items .iboss { color: var(--text-dim); font-size: .72rem; }
-  .ireplaces { font-size: .72rem; color: var(--text-dim); margin-top: .1rem; }
+  ul.items .islot, ul.items .iboss { color: var(--text-dim); font-size: .73rem; }
+  .ireplaces { font-size: .73rem; color: var(--text-dim); margin-top: .1rem; }
   .ireplaces a { color: #8f97a8; text-decoration: none; }
   .ireplaces a:hover { text-decoration: underline; }
-  .iset { font-size: .72rem; color: #6f7889; margin-top: .1rem; }
+  .iset { font-size: .73rem; color: #6f7889; margin-top: .1rem; }
   .iset-pending { color: #d8a03e; }
   .iset-lost { color: #c96a6a; }
   .iset-worn { color: #7fae7f; }
   td .iset, td .iset-pending, td .iset-lost, td .iset-worn { margin: 0 0 0 .35rem; font-size: .72rem; white-space: nowrap; }
   tr.set-section td {
-    background: var(--bg-alt); color: var(--text); font-weight: 600;
-    font-size: .85rem; padding: .45rem .6rem;
+    background: var(--bg-alt); color: var(--text); font-weight: 700;
+    font-size: .85rem; padding: .5rem .7rem;
     border-top: 2px solid var(--border); border-bottom: 1px solid var(--border);
   }
   .itemtip {
     position: fixed; z-index: 60; max-width: 330px;
-    background: #0d1016f2; border: 1px solid #3d485c; border-radius: 8px;
+    background: #0d1016f8; border: 1px solid #3d485c; border-radius: 10px;
     padding: .65rem .85rem; font-size: .78rem; line-height: 1.45;
-    box-shadow: 0 6px 22px #000000cc; pointer-events: none;
+    box-shadow: 0 8px 28px #000000e0; pointer-events: none;
   }
   .itemtip .tname { font-weight: 700; font-size: .85rem; }
   .itemtip .tmeta { color: var(--text-dim); }
@@ -149,32 +186,42 @@
   .itemtip a { color: #7ec2ff; }
   .itemtip .wh-our-drop { color: #e6c98a; padding-top: .35rem;
                           border-top: 1px solid #2e3646; margin-top: .3rem; }
-  ul.items .idelta { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+  ul.items .idelta { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+  a.sd-item { color: #c2aef4; text-decoration: none; font-weight: 600; }
+  a.sd-item:hover { text-decoration: underline; color: #d6c6fa; }
   .no-items { color: var(--text-dim); font-style: italic; font-size: .8rem; }
 
+  /* WoW-klassefarver paa spillernavne — stoe5rste usability-gevinst i gruppe-view */
+  .cc-shaman { color: #4d84f0; }
+  .cc-warlock { color: #a583d8; }
+  .cc-druid { color: #ff8c42; }
+  header .cc-shaman, header .cc-warlock, header .cc-druid { font-weight: 700; }
+
   footer {
-    margin-top: 1.4rem; padding: .9rem 1.2rem;
+    margin-top: 1.6rem; padding: 1rem 1.4rem;
     border-top: 1px solid var(--border); background: var(--bg-alt);
     color: var(--text-dim); font-size: .78rem;
     display: flex; flex-wrap: wrap; gap: .3rem 1.4rem;
   }
-  footer .charinfo { color: var(--text); }
-  #load-error { color: var(--bad); padding: 1rem 1.2rem; }
+  footer .charinfo { color: var(--text); font-weight: 600; }
+  #load-error { color: var(--bad); padding: 1rem 1.4rem; }
 
   /* Mobile: columns collapse to cards */
   @media (max-width: 700px) {
     thead { display: none; }
     table, tbody, tr, td { display: block; width: 100%; }
     tr.row { border-bottom: 1px solid var(--border); padding: .3rem 0; }
-    tr.row td { border: none; padding: .25rem .4rem; }
+    tr.row td { border: none; padding: .3rem .5rem; }
     tr.row td[data-label]::before {
       content: attr(data-label);
       display: block; font-size: .65rem; text-transform: uppercase;
       color: var(--text-dim); letter-spacing: .05em; margin-bottom: .1rem;
     }
     .num { text-align: left; }
+    header { position: static; }
+    td:last-child .per-player .num, td:last-child .per-player .who { display: inline-block; margin: .1rem .25rem .1rem 0; }
   }
-</style>
+  </style>
 </head>
 <body>
 <header>
@@ -244,6 +291,15 @@ function playerLabel(c) {
   return c.name + ' (' + (c.spec || '?') + ' ' + (c.class || '?') + ')';
 }
 
+// WoW class color helper — instantly recognizable player identity.
+function ccClass(c) {
+  const cls = String((c && (c.class || c.class_name)) || '').toLowerCase();
+  if (cls.includes('shaman')) return 'cc-shaman';
+  if (cls.includes('warlock')) return 'cc-warlock';
+  if (cls.includes('druid')) return 'cc-druid';
+  return '';
+}
+
 // ---------- data load ----------
 async function load() {
   const errBox = document.getElementById('load-error');
@@ -287,7 +343,7 @@ function renderTabs() {
     .concat(playersOf(d).map(c => ({ id: c.slug, label: playerLabel(c) })));
   for (const t of tabs) {
     nav.append(el('button', {
-      class: t.id === state.view ? 'active' : '',
+      class: (t.id === state.view ? 'active ' : '') + (t.id.includes('/') ? ccClass(playerBySlug(d, t.id)) : ''),
       type: 'button',
       text: t.label,
       onclick: () => { state.view = t.id; render(); },
@@ -302,7 +358,7 @@ function renderFooter() {
   for (const c of playersOf(d)) {
     const base = num(c.baseline_dps);
     foot.append(el('span', {},
-      el('span', { class: 'charinfo', text: playerLabel(c) }),
+      el('span', { class: 'charinfo ' + ccClass(c), text: playerLabel(c) }),
       document.createTextNode(' baseline ' + (base === null ? '–' : base.toFixed(1) + ' dps')),
     ));
   }
@@ -408,8 +464,8 @@ function playerPanels(dun, slugs) {
   for (const slug of slugs) {
     const c = playerBySlug(state.data, slug);
     const p = (dun.players || []).find(p => p && p.slug === slug);
-    const panel = el('div', { class: 'player-panel' },
-      el('h4', { text: playerLabel(c) }),
+    const panel = el('div', { class: 'player-panel ' + ccClass(c) },
+      el('h4', { class: ccClass(c), text: playerLabel(c) }),
       el('div', { class: 'pgain' },
         'Dungeon gain: ', el('span', { class: gainClass(p && p.gain), text: fmt(p && p.gain) })),
     );
@@ -504,6 +560,7 @@ function setDropRow(r) {
   const it = r.item;
   const nameCell = el('td', { 'data-label': 'Item' },
     el('a', {
+      class: 'sd-item',
       href: it.wowhead_url || ('https://www.wowhead.com/forever/item=' + (it.id != null ? it.id : '')),
       target: '_blank', rel: 'noopener',
       text: it.name || ('item #' + (it.id != null ? it.id : '?')),
@@ -612,7 +669,7 @@ function renderTable() {
       for (const c of playersOf(state.data)) {
         const p = (dun.players || []).find(p => p && p.slug === c.slug);
         cell.append(el('span', { class: 'per-player' },
-          el('span', { class: 'who', text: c.name || c.slug }),
+          el('span', { class: 'who ' + ccClass(c), text: c.name || c.slug }),
           el('span', { class: 'num ' + gainClass(p && p.gain), text: fmt(p && p.gain) }),
         ));
       }
@@ -648,7 +705,7 @@ function renderTable() {
         for (const c of players) {
           const n = counts[c.slug] || 0;
           cell.append(el('span', { class: 'per-player' },
-            el('span', { class: 'who', text: (c.name || c.slug) }),
+            el('span', { class: 'who ' + ccClass(c), text: (c.name || c.slug) }),
             el('span', { class: 'num', text: n ? n + '🧩' : '–' }),
           ));
         }
