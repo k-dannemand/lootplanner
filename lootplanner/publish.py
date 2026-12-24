@@ -115,6 +115,7 @@ def build_planner(
     build: str,
     stats: dict[str, Any],
     generated: str | None = None,
+    set_drops: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Build the stable W1 schema without changing ranking or numeric values."""
     dungeons = copy.deepcopy(scored['dungeons'])
@@ -126,6 +127,9 @@ def build_planner(
         'build': build,
         'characters': [_character(state) for state in characters],
         'dungeons': dungeons,
+        # Additive (#8): full set-piece catalogue incl. slot losers and worn
+        # pieces — the dungeons block stays winner-compressed and untouched.
+        'set_drops': copy.deepcopy(list(set_drops or [])),
         'stats': {
             'cached': int(stats.get('cached', 0)),
             'remaining': int(stats.get('remaining', 0)),
@@ -142,9 +146,11 @@ def publish_planner(
     stats: dict[str, Any],
     generated: str | None = None,
     alert_threshold: float = DEFAULT_THRESHOLD_DPS,
+    set_drops: list[dict[str, Any]] | None = None,
 ) -> Path:
     destination = Path(path)
-    payload = build_planner(characters, scored, build, stats, generated)
+    payload = build_planner(characters, scored, build, stats, generated,
+                            set_drops=set_drops)
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Snapshot the previous publication BEFORE overwriting, so the alert step
     # can diff new full-sim knowledge against what was already known.

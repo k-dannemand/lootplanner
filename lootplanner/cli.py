@@ -22,6 +22,7 @@ from .prefilter import GameDataItems, prefilter_item
 from .progress import JobProgress
 from .publish import DEFAULT_OUTPUT, notify_discord, publish_planner
 from .score import score_results
+from .set_drops import build_set_drops
 from .sets import equipped_set_counts, set_annotation
 from .sim import SimEngine
 from .tooltips import write_tooltips
@@ -380,16 +381,27 @@ def run(args: argparse.Namespace) -> Path:
         progress=progress,
     )
     progress.update('publishing')
+    player_classes = {
+        state['config']['slug']: state['config']['class_name']
+        for state in states
+    }
     scored = score_results(
         rows, float(group.get('badge_threshold_dps', 15)),
-        player_classes={
-            state['config']['slug']: state['config']['class_name']
-            for state in states
-        },
+        player_classes=player_classes,
+    )
+    # #8: full set-piece catalogue (slot losers + worn pieces included) —
+    # built from the same rows the scorer compressed, statuses mirror it.
+    set_drops = build_set_drops(
+        rows,
+        {state['config']['slug']: state for state in states},
+        player_classes=player_classes,
+        items=item_data,
+        candidates=candidates,
     )
     destination = publish_planner(
         args.output, states, scored, build, stats,
         alert_threshold=float(group.get('alert_threshold_dps', 15)),
+        set_drops=set_drops,
     )
     # Hover-tooltip database: alle kandidater + alles equipped gear,
     # saadan viser 'replaces'-items ogsaa tooltips.
