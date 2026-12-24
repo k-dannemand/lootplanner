@@ -22,6 +22,14 @@ _ARMOR_TYPES = {
     # Warrior 24/12: Leather/Mail/Plate — Cloth ekskluderes i samme aand
     # (aldrig fornuftigt for DPS-krigeren; sim-optimum-goer ikke adgangen).
     'warrior': {'Leather', 'Mail', 'Plate'},
+    # Priest 24/12: Cloth (shadow-caster, samme policy som mage).
+    'priest': {'Cloth'},
+    # Hunter 24/12: Leather/Mail (klassisk hunter-progression; Cloth spildt).
+    'hunter': {'Leather', 'Mail'},
+    # Paladin 24/12: Leather/Mail/Plate (Ret-DPS; Cloth aldrig fornuftigt).
+    'paladin': {'Leather', 'Mail', 'Plate'},
+    # Rogue 24/12: Leather (klassisk; Cloth ekskluderes som altid her).
+    'rogue': {'Leather'},
 }
 _ONE_HAND_WEAPONS = {
     'shaman': {'Axe', 'Dagger', 'Fist Weapon', 'Mace'},
@@ -29,6 +37,10 @@ _ONE_HAND_WEAPONS = {
     'druid': {'Dagger', 'Mace'},
     'mage': {'Dagger', 'Sword'},
     'warrior': {'Axe', 'Dagger', 'Fist Weapon', 'Mace', 'Sword'},
+    'priest': {'Dagger', 'Mace'},
+    'hunter': {'Axe', 'Dagger', 'Fist Weapon', 'Mace', 'Sword'},
+    'paladin': {'Axe', 'Mace', 'Sword'},
+    'rogue': {'Axe', 'Dagger', 'Fist Weapon', 'Mace', 'Sword'},
 }
 _TWO_HAND_WEAPONS = {
     # This planner's Enhancement configuration is strictly MH+OH dual wield.
@@ -38,14 +50,24 @@ _TWO_HAND_WEAPONS = {
     'mage': {'Staff'},
     # Fury-Warrior er strengt 1H dual wield (samme policy som Enhancement).
     'warrior': set(),
+    'priest': {'Staff'},
+    # Hunter: 2H melee-stats-sticks er lovende sidegevalg (bue er i ranged).
+    'hunter': {'Axe', 'Polearm', 'Staff', 'Sword'},
+    # Ret-Paladin: 2H er klassens vaaben.
+    'paladin': {'Axe', 'Mace', 'Sword'},
+    # Rogue kan ikke 2H.
+    'rogue': set(),
 }
 _RANGED_TYPES = {
     'shaman': {'Totem'}, 'warlock': {'Wand'}, 'druid': {'Idol'},
-    'mage': {'Wand'},
+    'mage': {'Wand'}, 'priest': {'Wand'},
     # Warrior bruger alle tre ranged-typer (stats-stick for Fury).
     'warrior': {'Bow', 'Crossbow', 'Gun'},
+    'hunter': {'Bow', 'Crossbow', 'Gun'},
+    'paladin': {'Libram'},
+    'rogue': {'Bow', 'Crossbow', 'Gun'},
 }
-_DUAL_WIELD = {'shaman', 'warrior'}
+_DUAL_WIELD = {'shaman', 'warrior', 'rogue'}
 _HAND_SLOTS = {'main hand', 'one-hand', 'two-hand', 'off hand'}
 
 

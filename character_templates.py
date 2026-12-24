@@ -145,7 +145,7 @@ CLASS_TALENTS = {
 # tree_sizes-raekkefoelge (dict-indsaettelsesorden i fragmentet ER proto-orden,
 # det var saadan subagenten kunne reproducere reference-talentsString'ene).
 _FRAGMENT_DIR = Path(__file__).resolve().parent / 'data' / 'talent_templates'
-for _cls in ('mage', 'warrior'):
+for _cls in ('mage', 'warrior', 'priest', 'hunter', 'paladin', 'rogue'):
     _frag = _FRAGMENT_DIR / f'{_cls}.json'
     if _frag.exists():
         _data = json.loads(_frag.read_text(encoding='utf-8'))
