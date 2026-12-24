@@ -45,7 +45,7 @@
       "greaterBlessingOfKings": true,
       "greaterBlessingOfMight": 1
     },
-    "warrior": {
+    "dpsWarrior": {
       "options": {
         "classOptions": {
           "queueDelay": 250,
