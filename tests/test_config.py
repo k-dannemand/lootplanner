@@ -86,8 +86,10 @@ def test_talent_builder_accepts_character_config_and_rejects_unknown_class():
     muerta = json.loads((ROOT / 'tests/fixtures/dr-muerta.armory.json').read_text())
     character = load_characters()[1]
     assert build_talents_string(character, muerta['talents']).endswith('-05')
+    # Mage er understoettet siden 24/12-26 — negative-case bruger en klasse
+    # der stadig mangler talentsString-tabel.
     with pytest.raises(ValueError, match='Unknown class'):
-        build_talents_string('mage', [])
+        build_talents_string('hunter', [])
     with pytest.raises(ValueError, match='Unknown race'):
         race_proto('Vulpera')
 
