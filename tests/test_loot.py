@@ -54,10 +54,21 @@ def all_items(loot_data: list[dict]):
                 yield dungeon, boss, item
 
 
-def test_all_twelve_dungeon_views_are_present(loot_data):
-    actual = {dungeon["dungeon"]: dungeon["map_id"] for dungeon in loot_data}
+def test_all_fifteen_instance_views_are_present(loot_data):
+    dungeons = [d for d in loot_data if not d.get("raid")]
+    actual = {dungeon["dungeon"]: dungeon["map_id"] for dungeon in dungeons}
     assert actual == EXPECTED_DUNGEONS
-    assert len(loot_data) == len(EXPECTED_DUNGEONS)
+    # 12 dungeons + 3 raids (Barrow Deeps, Hyjal Summit, Onyxia's Lair)
+    assert len(loot_data) == len(EXPECTED_DUNGEONS) + 3
+
+
+def test_three_raids_are_present_with_flags(loot_data):
+    raids = {d["dungeon"]: d for d in loot_data if d.get("raid")}
+    assert set(raids) == {"Barrow Deeps", "Hyjal Summit", "Onyxia's Lair"}
+    assert raids["Barrow Deeps"]["players"] == 10
+    assert raids["Hyjal Summit"]["players"] == 20
+    assert raids["Onyxia's Lair"]["players"] == 40
+    assert not any(d.get("raid") for d in loot_data if d["dungeon"] not in raids)
 
 
 def test_no_duplicate_dungeon_boss_item_rows(loot_data):
@@ -91,7 +102,8 @@ def test_item_ids_are_positive_and_not_stale(loot_data):
 
 def test_distinct_item_pool_is_bounded(loot_data):
     distinct_ids = {item["id"] for _, _, item in all_items(loot_data)}
-    assert 0 < len(distinct_ids) < 1000
+    # Raids tilføjede ~350 items; loftet spejler loot.py's sanity guard (<1600).
+    assert 500 < len(distinct_ids) < 1600
 
 
 def test_suffixes_match_the_pawnscale_suffix_table(loot_data):

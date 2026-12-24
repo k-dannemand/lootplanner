@@ -36,6 +36,7 @@ WOWTBC_BASE = (
     "https://wowtbc.gg/page-data/warcraftforever/loot-tables/dungeons"
 )
 FOREVERCHANGES_BASE = "https://foreverchanges.pro/dungeons"
+FOREVERCHANGES_RAID_BASE = "https://foreverchanges.pro/raids"
 NETHER_BASE = "https://nether.wowhead.com/forever/tooltip/item"
 USER_AGENT = "LootPlanner/1.0 (+https://github.com/wowsims/gamedata)"
 
@@ -100,6 +101,8 @@ class DungeonSpec:
     map_id: int
     wowtbc_slug: str
     foreverchanges_slug: str
+    raid: bool = False
+    players: int = 0
 
 
 DUNGEONS = (
@@ -326,6 +329,24 @@ def load_gamedata(cache_dir: Path, refresh: bool) -> tuple[dict, dict, dict, lis
     return state, maps, items, encounters
 
 
+# Raids (siden tier-open 9/12-2026): samme WOWTBC-format (loot[0].bosses),
+# men ingen ForeverChanges-supplement og ingen encounter-metadata —
+# WOWTBC leverer boss-navnene direkte, og raid-loot er opdagelsesbaseret
+# (Forever skjuler item-stats til første drop), saa partielle tabeller er
+# forventede. foreverchanges_slug=None springer supplement-kilden over.
+RAIDS = (
+    DungeonSpec("Barrow Deeps", 0, "barrow-deeps", "barrow-deeps", raid=True, players=10),
+    DungeonSpec("Hyjal Summit", 0, "hyjal-summit", "hyjal-summit", raid=True, players=20),
+    DungeonSpec("Onyxia's Lair", 0, "onyxia-s-lair", None, raid=True, players=40),
+)
+
+ALL_INSTANCES = DUNGEONS + RAIDS
+
+WOWTBC_RAID_BASE = (
+    "https://wowtbc.gg/page-data/warcraftforever/loot-tables/raids"
+)
+
+
 def parse_wowtbc(text: str) -> dict[str, set[int]]:
     context = json.loads(text)["result"]["pageContext"]
     loot = context["loot"]
@@ -407,23 +428,35 @@ def load_sources(
 ) -> dict:
     sources = {"wowtbc": {}, "foreverchanges": {}}
     encounter_metadata = {}
-    for spec in DUNGEONS:
+    for spec in ALL_INSTANCES:
+        base = WOWTBC_RAID_BASE if spec.raid else WOWTBC_BASE
         wowtbc_text = fetch_text(
-            f"{WOWTBC_BASE}/{spec.wowtbc_slug}/page-data.json",
-            cache_dir / "wowtbc" / f"{spec.wowtbc_slug}.json",
-            refresh,
-        )
-        foreverchanges_text = fetch_text(
-            f"{FOREVERCHANGES_BASE}/{spec.foreverchanges_slug}",
-            cache_dir / "foreverchanges" / f"{spec.foreverchanges_slug}.html",
+            f"{base}/{spec.wowtbc_slug}/page-data.json",
+            cache_dir / ("wowtbc-raids" if spec.raid else "wowtbc") / f"{spec.wowtbc_slug}.json",
             refresh,
         )
         sources["wowtbc"][spec.name] = select_wowtbc_rows(
             spec, parse_wowtbc(wowtbc_text),
         )
-        sources["foreverchanges"][spec.name] = normalized_rows(
-            parse_foreverchanges(foreverchanges_text),
-        )
+        if spec.foreverchanges_slug is None:
+            sources["foreverchanges"][spec.name] = {}
+        else:
+            fc_base = FOREVERCHANGES_RAID_BASE if spec.raid else FOREVERCHANGES_BASE
+            foreverchanges_text = fetch_text(
+                f"{fc_base}/{spec.foreverchanges_slug}",
+                cache_dir / ("foreverchanges-raids" if spec.raid else "foreverchanges") / f"{spec.foreverchanges_slug}.html",
+                refresh,
+            )
+            sources["foreverchanges"][spec.name] = normalized_rows(
+                parse_foreverchanges(foreverchanges_text),
+            )
+            if spec.raid:
+                # FC markerer u-attribuerede raid-drops under en pseudo-boss;
+                # WOWTBC har allerede attribueret dem til konkrete bosser.
+                sources["foreverchanges"][spec.name].pop("Boss not known yet", None)
+        if spec.raid:
+            encounter_metadata[spec.name] = {"names": set(), "unassigned": []}
+            continue
         names, unassigned = encounter_names(spec, encounters)
         encounter_metadata[spec.name] = {
             "names": names, "unassigned": unassigned,
@@ -443,7 +476,7 @@ def filter_rows(
     filtered = {"wowtbc": {}, "foreverchanges": {}}
     excluded = {}
     for source in ("wowtbc", "foreverchanges"):
-        for spec in DUNGEONS:
+        for spec in ALL_INSTANCES:
             filtered[source][spec.name] = {}
             for boss, item_ids in sources[source][spec.name].items():
                 valid = set()
@@ -540,7 +573,7 @@ def audit_conflicts(
 
 def emit_loot(filtered: dict, encounters: dict, items: dict[int, dict]) -> list[dict]:
     output = []
-    for spec in DUNGEONS:
+    for spec in ALL_INSTANCES:
         wowtbc = filtered["wowtbc"][spec.name]
         foreverchanges = filtered["foreverchanges"][spec.name]
         sourced_bosses = {
@@ -564,7 +597,11 @@ def emit_loot(filtered: dict, encounters: dict, items: dict[int, dict]) -> list[
                     for item_id in item_ids
                 ],
             })
-        output.append({"dungeon": spec.name, "map_id": spec.map_id, "bosses": bosses})
+        entry = {"dungeon": spec.name, "map_id": spec.map_id, "bosses": bosses}
+        if spec.raid:
+            entry["raid"] = True
+            entry["players"] = spec.players
+        output.append(entry)
     return output
 
 
@@ -586,9 +623,9 @@ def build_loot(cache_dir: Path = CACHE_DIR, refresh: bool = False) -> list[dict]
         item["id"] for dungeon in output for boss in dungeon["bosses"]
         for item in boss["items"]
     }
-    if len(output) != len(DUNGEONS) or not 500 <= len(distinct_items) < 1000:
+    if len(output) != len(ALL_INSTANCES) or not 500 <= len(distinct_items) < 1600:
         raise ValueError(
-            f"loot sanity guard failed: {len(output)} dungeons, "
+            f"loot sanity guard failed: {len(output)} instances, "
             f"{len(distinct_items)} distinct items",
         )
     audit = audit_conflicts(filtered, cache_dir, refresh)

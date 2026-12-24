@@ -88,6 +88,13 @@
   nav.tabs button.active.cc-shaman { color: #4d84f0; background: #16233a; border-color: #24406e; }
   nav.tabs button.active.cc-warlock { color: #a583d8; background: #221a33; border-color: #463273; }
   nav.tabs button.active.cc-druid { color: #ff8c42; background: #2b1d12; border-color: #6e4524; }
+  nav.tabs button.tab-toggle {
+    border-style: dashed; opacity: .8;
+  }
+  nav.tabs button.tab-toggle.active {
+    border-style: solid; opacity: 1;
+    color: var(--accent); background: #2a2416; border-color: #574417;
+  }
   main { padding: 0 1.4rem; }
 
   table { width: 100%; border-collapse: collapse; }
@@ -189,6 +196,21 @@
   ul.items .idelta { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
   a.sd-item { color: #c2aef4; text-decoration: none; font-weight: 600; }
   a.sd-item:hover { text-decoration: underline; color: #d6c6fa; }
+  .raid-pill {
+    display: inline-block; margin-left: .55rem; padding: .1rem .55rem;
+    border-radius: 999px; font-size: .68rem; font-weight: 800;
+    letter-spacing: .05em; vertical-align: middle;
+    background: #33230f; border: 1px solid #574417; color: var(--accent);
+  }
+  .raid-req {
+    display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; align-items: baseline;
+    background: #20180c; border: 1px solid #4c3d1d; border-radius: 10px;
+    padding: .5rem .8rem; margin-bottom: .8rem; font-size: .8rem;
+  }
+  .raid-req .raid-req-fact { color: var(--text-dim); }
+  .raid-req .req-no { color: var(--good-strong); font-weight: 700; }
+  .raid-req .req-yes { color: var(--accent); }
+  .raid-req .raid-req-note { flex-basis: 100%; color: var(--text-dim); font-size: .72rem; }
   .no-items { color: var(--text-dim); font-style: italic; font-size: .8rem; }
 
   /* WoW-klassefarver paa spillernavne — stoe5rste usability-gevinst i gruppe-view */
@@ -244,7 +266,10 @@
 <script>
 'use strict';
 
-const state = { data: null, view: 'group', setsGrouping: 'set', expanded: new Set() };
+const state = {
+  data: null, view: 'group', setsGrouping: 'set', expanded: new Set(),
+  showRaids: localStorage.getItem('lp-show-raids') === '1',
+};
 
 // ---------- helpers ----------
 function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
@@ -300,6 +325,28 @@ function ccClass(c) {
   return '';
 }
 
+// Raid entry requirements (from planner.json raid_requirements, curated data).
+function raidRequirementsBox(dun) {
+  const req = ((state.data || {}).raid_requirements || {});
+  const raid = (req.raids || []).find(r => r.name === dun.dungeon);
+  const box = el('div', { class: 'raid-req' });
+  if (!raid) return box;
+  const att = raid.attunement || {};
+  const attLine = att.required
+    ? el('span', { class: 'raid-att req-yes' }, 'Attunement: ', el('strong', { text: att.item || 'required' }),
+        att.detail ? document.createTextNode(' — ' + att.detail) : null)
+    : el('span', { class: 'req-no' }, 'Attunement: none');
+  box.append(
+    el('span', { class: 'raid-req-fact' }, 'Requires level ' + (req.level || 60)),
+    el('span', { class: 'raid-req-fact' }, (raid.players || '?') + ' players'),
+    attLine,
+    raid.entrances ? el('span', { class: 'raid-req-fact' }, 'Entrances: ' + raid.entrances) : null,
+    el('span', { class: 'raid-req-fact' }, 'Lockout: ' + (req.lockout || 'weekly')),
+  );
+  if (raid.note) box.append(el('div', { class: 'raid-req-note', text: raid.note }));
+  return box;
+}
+
 // ---------- data load ----------
 async function load() {
   const errBox = document.getElementById('load-error');
@@ -335,6 +382,12 @@ function renderHeader() {
   }
 }
 
+function toggleRaids() {
+  state.showRaids = !state.showRaids;
+  localStorage.setItem('lp-show-raids', state.showRaids ? '1' : '0');
+  render();
+}
+
 function renderTabs() {
   const nav = document.getElementById('tabs');
   nav.textContent = '';
@@ -348,6 +401,16 @@ function renderTabs() {
       text: t.label,
       onclick: () => { state.view = t.id; render(); },
     }));
+    // Raid-toggle placeres lige efter Group, foer Set drops og spillertabs.
+    if (t.id === 'group' && (d.dungeons || []).some(dun => dun.raid)) {
+      nav.append(el('button', {
+        class: 'tab-toggle' + (state.showRaids ? ' active' : ''),
+        type: 'button',
+        title: 'Vis/skjul raids (Barrow Deeps, Hyjal Summit, Onyxia\u2019s Lair)',
+        text: '\u2694 Raids' + (state.showRaids ? ' \u2713' : ''),
+        onclick: toggleRaids,
+      }));
+    }
   }
 }
 
@@ -371,7 +434,9 @@ function renderFooter() {
 // ---------- render: table ----------
 function currentDungeons() {
   const d = state.data || {};
-  const dungeons = Array.isArray(d.dungeons) ? d.dungeons.slice() : [];
+  let dungeons = Array.isArray(d.dungeons) ? d.dungeons.slice() : [];
+  // Raid-toggle (default off): raids only appear when explicitly enabled.
+  if (!state.showRaids) dungeons = dungeons.filter(dun => !dun.raid);
   if (state.view === 'group') {
     dungeons.sort((a, b) => (num(b.group_gain) ?? -Infinity) - (num(a.group_gain) ?? -Infinity));
   } else {
@@ -484,8 +549,12 @@ function collectSetRows() {
     // #8: additive catalogue — every set piece, including slot losers and
     // already-worn pieces (the winner-compressed dungeons block hides those).
     const rows = [];
+    const raidDungeons = new Set(
+      ((state.data && state.data.dungeons) || []).filter(dun => dun.raid).map(dun => dun.dungeon),
+    );
     for (const d of drops) {
       if (!d || !d.set) continue;
+      if (raidDungeons.has(d.dungeon) && !state.showRaids) continue;
       rows.push({ set: d.set, dungeon: d.dungeon || '–', boss: d.boss || '',
                   slug: d.player, item: d, status: d.status || 'won' });
     }
@@ -663,7 +732,8 @@ function renderTable() {
     const tr = el('tr', { class: 'row' + (isOpen ? ' open' : ''), 'data-key': key });
     tr.append(el('td', {},
       el('span', { class: 'chev', text: '▸' }), ' ',
-      el('span', { class: 'dungeon-name', text: dun.dungeon || ('map ' + (dun.map_id ?? '?')) })));
+      el('span', { class: 'dungeon-name', text: dun.dungeon || ('map ' + (dun.map_id ?? '?')) }),
+      dun.raid ? el('span', { class: 'raid-pill', text: (dun.raid_players ?? (typeof dun.players === 'number' ? dun.players : '?')) + '-man' }) : null));
     if (isGroup) {
       const cell = el('td', {});
       for (const c of playersOf(state.data)) {
@@ -715,6 +785,7 @@ function renderTable() {
 
     const detailTr = el('tr', { class: 'detail-row', hidden: !isOpen });
     const detailTd = el('td', { colspan: isGroup ? '4' : '2' });
+    if (dun.raid) detailTd.append(raidRequirementsBox(dun));
     if (isGroup) {
       detailTd.append(playerPanels(dun, playersOf(state.data).map(c => c.slug)));
     } else {

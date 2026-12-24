@@ -1,0 +1,2749 @@
+[
+  {
+    "dungeon": "Barrow Deeps",
+    "map_id": 0,
+    "bosses": [
+      {
+        "boss": "Chillhowl",
+        "items": [
+          {
+            "id": 18204,
+            "name": "Eskhandar's Pelt",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278555,
+            "name": "Deepscar Knucklebreaker",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278607,
+            "name": "Auroral Epaulets",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278611,
+            "name": "Legguards of Bitter Cold",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278615,
+            "name": "Crown of the Hollow Queen",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278616,
+            "name": "Winterhide Cinch",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278656,
+            "name": "Snowrunners",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278657,
+            "name": "Deepwell Armguards",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278666,
+            "name": "Crystalstring Hornbow",
+            "slot": "ranged",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279493,
+            "name": "Chillhowl's Dominion",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Khalith the Dreadspinner",
+        "items": [
+          {
+            "id": 278659,
+            "name": "Webwoven Sash",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278660,
+            "name": "Twin Fang Mantle",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278664,
+            "name": "Gallowsbough",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278934,
+            "name": "Dreadspun Legwraps",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278935,
+            "name": "Scarletfang Vest",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278936,
+            "name": "Mask of the Dreadmother",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278938,
+            "name": "Venomclasp Gauntlets",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278939,
+            "name": "The Hanging Thread",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278942,
+            "name": "Gravesilk Mantle",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279496,
+            "name": "Broodweaver's Sabatons",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Elder Tangleclaw",
+        "items": [
+          {
+            "id": 278668,
+            "name": "The Tangleclaw",
+            "slot": "main hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278669,
+            "name": "Blackmaw Chopper",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278947,
+            "name": "Hands of the Ancestors",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278958,
+            "name": "Greatbear Legguards",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278959,
+            "name": "Skyhowl Spaulder",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278960,
+            "name": "Crown of the Blackmaw",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278961,
+            "name": "Earthshaker Sabatons",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278962,
+            "name": "Omenfur Pelt",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279497,
+            "name": "Warbelt of the Wildlord",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Well of Sorrow",
+        "items": [
+          {
+            "id": 278661,
+            "name": "Hexcalibur",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278667,
+            "name": "Sorrow's Reflection",
+            "slot": "ranged",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278927,
+            "name": "Purified Loop",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278928,
+            "name": "Manaflow Bracers",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278929,
+            "name": "Moonmist Mask",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278930,
+            "name": "Stillwater Striders",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278931,
+            "name": "Breastplate of the Drowned Moon",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278932,
+            "name": "Undertow Legplates",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278933,
+            "name": "Riptide Pendant",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279495,
+            "name": "Leggings of Overwhelming Power",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Amethrax",
+        "items": [
+          {
+            "id": 278614,
+            "name": "Strataspike",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278658,
+            "name": "Crystalline Rampart",
+            "slot": "shield",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278662,
+            "name": "Garb of Endless Gleam",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278663,
+            "name": "Cabochon-Stitched Leggings",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278914,
+            "name": "Crystalheart Skullcap",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278918,
+            "name": "Gemcutter's Grips",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278919,
+            "name": "Pulsewalker Boots",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278920,
+            "name": "Talusguard Legplates",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278921,
+            "name": "Ring of Violet Diamonds",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279494,
+            "name": "Vambraces of Echoing Stone",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Del'lynar Songwood",
+        "items": [
+          {
+            "id": 278665,
+            "name": "Riftbite",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278671,
+            "name": "Parallax",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278937,
+            "name": "Flickerstep Treads",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278940,
+            "name": "Circlet of Preserved Moments",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278941,
+            "name": "Songwood Grasps",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278943,
+            "name": "Bracers of Elsewhere",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278945,
+            "name": "The Uncertain Circle",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278971,
+            "name": "Gloves of Distant Self",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278975,
+            "name": "Inverted Stopwatch",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279499,
+            "name": "Paradox Band",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Ravus and Darlissa",
+        "items": [
+          {
+            "id": 278556,
+            "name": "Sayaadstep Sandals",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278670,
+            "name": "Edge of Obsession",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278916,
+            "name": "Waistguard of Hidden Splendor",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278964,
+            "name": "Darlissa's Embrace",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278965,
+            "name": "Lover's Guile",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278966,
+            "name": "Footpads of Secret Trysts",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278967,
+            "name": "Kilt of Eternal Devotion",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278968,
+            "name": "Mantle of Desire",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279498,
+            "name": "Locket of Forbidden Love",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Sonya Darkhallow",
+        "items": [
+          {
+            "id": 269027,
+            "name": "Sonya's Darkened Glaive",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 276786,
+            "name": "Quel'Shalla, the Perfect Darkness",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278944,
+            "name": "Waistguard of the Inexorable",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278957,
+            "name": "Buriza-Do Kyanon",
+            "slot": "ranged",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278976,
+            "name": "Footpads of Final Judgment",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278977,
+            "name": "Nightwarden Bindings",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278978,
+            "name": "Bracers of Unending Watch",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278979,
+            "name": "Warden's Resolve",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278980,
+            "name": "Hunter's Trophy",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278981,
+            "name": "Signet of Darkhallow",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279503,
+            "name": "Talons of the Iron Raven",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Umbrinoth",
+        "items": [
+          {
+            "id": 278608,
+            "name": "Demonhide Harness",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278613,
+            "name": "Pit Lord Pauldrons",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278655,
+            "name": "Felclaw Gauntlets",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278678,
+            "name": "Drazhuul, Harvester of Empires",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278685,
+            "name": "Armplates of Dominion",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278913,
+            "name": "Umbrinoth's Heart",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278915,
+            "name": "Pauldrons of Shattered Summits",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278917,
+            "name": "Drape of the Black March",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278922,
+            "name": "Legion Commander Mantle",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278923,
+            "name": "Grips of Tortured Worlds",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278924,
+            "name": "Mooncrusher Handguards",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278925,
+            "name": "Skullforged Pauldrons",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278926,
+            "name": "Fallen World Girdle",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278946,
+            "name": "Deepburn Mantle",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278948,
+            "name": "Destructive Bindings",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278951,
+            "name": "Darklash Girdle",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278956,
+            "name": "Doomseer Breastplate",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278970,
+            "name": "Legwraps of Gathering Flame",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278972,
+            "name": "Hood of Fractured Halls",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278973,
+            "name": "Warhide Vest",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278974,
+            "name": "Dreadbound Sabatons",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278985,
+            "name": "Felbrand",
+            "slot": "main hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278986,
+            "name": "Defiance Waistcord",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278987,
+            "name": "Doomwarden Spaulders",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278988,
+            "name": "Legionmaster's Handgrips",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278989,
+            "name": "Worldbreaker Belt",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278990,
+            "name": "Left Tusk of Umbrinoth",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280573,
+            "name": "Right Tusk of Umbrinoth",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Trash mobs",
+        "items": [
+          {
+            "id": 278966,
+            "name": "Footpads of Secret Trysts",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278968,
+            "name": "Mantle of Desire",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278991,
+            "name": "Ancient Verdict",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278992,
+            "name": "Barrow Bastion",
+            "slot": "shield",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279498,
+            "name": "Locket of Forbidden Love",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279511,
+            "name": "Rootsilk Cuffs",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279512,
+            "name": "Ring of Feral Hunger",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "dungeon": "Hyjal Summit",
+    "map_id": 0,
+    "bosses": [
+      {
+        "boss": "Bandalar",
+        "items": [
+          {
+            "id": 18202,
+            "name": "Eskhandar's Left Claw",
+            "slot": "off hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278202,
+            "name": "Dreampiercer",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278203,
+            "name": "Moonwoven Leggings",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278204,
+            "name": "Wildkeeper's Cord",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278205,
+            "name": "Longwatch Handguards",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278206,
+            "name": "Dreamcaller's Visage",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278207,
+            "name": "Ironoak Breastplate",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278208,
+            "name": "Seed of Eternity",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278209,
+            "name": "Bandalar's Grasp",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278210,
+            "name": "Moonwake Bands",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278211,
+            "name": "Grovewalker Treads",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278212,
+            "name": "Mantle of the Greatstag",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278213,
+            "name": "Stormroot Bindings",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278214,
+            "name": "Rootbreaker Boots",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278215,
+            "name": "Drape of the Black Thorn",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278496,
+            "name": "Starbreaker Gauntlets",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278509,
+            "name": "Vest of the Lightless Sky",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278513,
+            "name": "Belt of Fallen Kingdoms",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278519,
+            "name": "Votive Ring",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Ancient of Decay",
+        "items": [
+          {
+            "id": 278216,
+            "name": "Bulwark of Lost Seasons",
+            "slot": "shield",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278217,
+            "name": "Wyr'raendor, the Rotcleaver",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278236,
+            "name": "Robe of Withered Boughs",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278237,
+            "name": "Mask of Festering Madness",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278238,
+            "name": "Thornrot Treads",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278239,
+            "name": "Grips of Fading Life",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278240,
+            "name": "Rootbound Girdle",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278247,
+            "name": "Hood of Twisted Renewal",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278248,
+            "name": "Leggings of Forgotten Duty",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278250,
+            "name": "Sporebloom Bracers",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278251,
+            "name": "Blightbark Hauberk",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278253,
+            "name": "Fallen Grove Sabatons",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278270,
+            "name": "Decayer's Drape",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278271,
+            "name": "Seed of Unreason",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278497,
+            "name": "Cord of Ancient Burden",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278511,
+            "name": "Kaldorei Resistance Leggings",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279484,
+            "name": "Shawl of the Seventh Vision",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279485,
+            "name": "Gloves of Unbound Thought",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279486,
+            "name": "Dynastic Breastplate",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Time-Lost Battalion",
+        "items": [
+          {
+            "id": 278218,
+            "name": "Rumination",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278254,
+            "name": "Footwraps of the Fallen Watch",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278255,
+            "name": "Echoesworn Brigandine",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278256,
+            "name": "Belt of Endless Marches",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278257,
+            "name": "Spiritbound Wristguards",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278258,
+            "name": "Greathelm of the Colossus",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278259,
+            "name": "Phantom Commander Cloak",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278260,
+            "name": "Wraithfang Knives",
+            "slot": "thrown",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278263,
+            "name": "Spritewing Mantle",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278264,
+            "name": "Vaelorian's Clutches",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278266,
+            "name": "Legionstriders",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278267,
+            "name": "Legguards of the Last Stand",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278268,
+            "name": "Girdle of Living Granite",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278269,
+            "name": "Basaltus' Seal",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278498,
+            "name": "Astraea's Promise",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278520,
+            "name": "Moonscribe Trousers",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278526,
+            "name": "Pauldrons of Zin-Azshari",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278539,
+            "name": "Astral Veil",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279489,
+            "name": "Starcaller Cord",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Sylvestris Dusksong",
+        "items": [
+          {
+            "id": 18203,
+            "name": "Eskhandar's Right Claw",
+            "slot": "main hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278219,
+            "name": "Featherstorm Longbow",
+            "slot": "ranged",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278220,
+            "name": "Stormwraith's Talon",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278272,
+            "name": "Belt of Restorative Gales",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278273,
+            "name": "Roostkeeper's Visage",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278274,
+            "name": "Summitrider Footpads",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278275,
+            "name": "Cuirass of the Broken Oath",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278277,
+            "name": "Huntmaster's Gauntlets",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278280,
+            "name": "Tempestwing Circlet",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278294,
+            "name": "Dusksong Dungarees",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278295,
+            "name": "Girdle of Soothing Winds",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278296,
+            "name": "Aerieguard Breastplate",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278297,
+            "name": "Thundercrest Pauldrons",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278298,
+            "name": "Skywarden Pendant",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278499,
+            "name": "Kindred Bands",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278537,
+            "name": "Great-Horn Gauntlets",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278546,
+            "name": "Shockseed Amulet",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278547,
+            "name": "Nighthunt Signet",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Old Gloomlurker",
+        "items": [
+          {
+            "id": 278226,
+            "name": "Wand of Forgotten Wails",
+            "slot": "ranged",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278227,
+            "name": "Dreadmire Hatchet",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278413,
+            "name": "Mirewoven Mitts",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278414,
+            "name": "Miststalker Leggings",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278416,
+            "name": "Belt of Faded Steps",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278417,
+            "name": "Helm of the Murkwatch",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278418,
+            "name": "Suffocating Gauntlets",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278419,
+            "name": "Old Gloomlurker Eye",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278420,
+            "name": "Robe of Unseen Whispers",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278421,
+            "name": "Spaulders of Lost Paths",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278422,
+            "name": "Gloomhide Chestguard",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278424,
+            "name": "Girdle of the Drowned",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278425,
+            "name": "Patient Terror Pauldrons",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278426,
+            "name": "Gloomrunner's Ring",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278503,
+            "name": "Boots of Hidden Tracks",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278508,
+            "name": "Last Seer's Handwraps",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278510,
+            "name": "Thunderwake Handguards",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278514,
+            "name": "Shroud of Bygone Thrones",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Gharalis the Abyssal",
+        "items": [
+          {
+            "id": 278228,
+            "name": "Halberd of Regret",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278428,
+            "name": "Cincture of Possession",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278430,
+            "name": "Rothide Handguards",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278431,
+            "name": "Pauldrons of the Hollow God",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278432,
+            "name": "Helm of the Empty Vessel",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278433,
+            "name": "Loop of Lingering Echoes",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278434,
+            "name": "Specterskin Bracers",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278435,
+            "name": "Bands of the Abyss",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278436,
+            "name": "Leggings of Borrowed Flesh",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278438,
+            "name": "Soulwake Gauntlets",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278439,
+            "name": "Monolith Sabatons",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278442,
+            "name": "Sunken Spaulders",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278504,
+            "name": "Gharalis' Nightmare",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278545,
+            "name": "Dawnbloom Bracers",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279491,
+            "name": "Stagspeaker Sash",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279492,
+            "name": "Boots of Gentle Rain",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280206,
+            "name": "Abysswalker Greathammer",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Kathris the Haunted",
+        "items": [
+          {
+            "id": 278229,
+            "name": "Soulrip Staff",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278445,
+            "name": "Vambraces of Bound Spirit",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278449,
+            "name": "Tunic of the Restless",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278450,
+            "name": "Phantomspeaker Mask",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278453,
+            "name": "Whisperchain Amulet",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278463,
+            "name": "Shriekstep Slippers",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278474,
+            "name": "Legplates of Mourning",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278505,
+            "name": "Shackles of Lost Sisters",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Elder Minderel",
+        "items": [
+          {
+            "id": 278222,
+            "name": "Beastbreaker",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278223,
+            "name": "Fang of the Forlorn",
+            "slot": "main hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278312,
+            "name": "Frozen Shoulderpads",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278313,
+            "name": "Cowl of Winter's Grace",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278314,
+            "name": "Chain of the Dark Elder",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278315,
+            "name": "Helm of the Unbreakable",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278316,
+            "name": "Froststride Sabatons",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278317,
+            "name": "Shroud of Vitality",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278318,
+            "name": "Headdress of Enduring Faith",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278319,
+            "name": "Leggings of the White Summit",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278320,
+            "name": "Waistband of Ala'ro",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278321,
+            "name": "Snowdrift Bindings",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278322,
+            "name": "Bearclaw Bracers",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278323,
+            "name": "Great Bear's Mark",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278480,
+            "name": "Foreststalker Treads",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278501,
+            "name": "Blackthorne Boots",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278541,
+            "name": "Vest of Unshackled Beasts",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278542,
+            "name": "Dreamsap Wristguards",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278544,
+            "name": "Wildfang Chainmail",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Anara Chillwind",
+        "items": [
+          {
+            "id": 278221,
+            "name": "Eventide Blade",
+            "slot": "main hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278299,
+            "name": "Robe of Veiled Stars",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278300,
+            "name": "Astral Bindings",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278301,
+            "name": "Phasewalkers",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278302,
+            "name": "Crown of the Crescent Hunt",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278303,
+            "name": "Shattering Star Girdle",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278304,
+            "name": "Prism of Duality",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278305,
+            "name": "Wand of Pale Light",
+            "slot": "ranged",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278306,
+            "name": "Moonstep Slippers",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278307,
+            "name": "Starshaper Vestments",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278308,
+            "name": "Moonsplitter Cord",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278309,
+            "name": "Starfall Leggings",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278310,
+            "name": "Gauntlets of Lunar Resolve",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278311,
+            "name": "Ring of Last Light",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278500,
+            "name": "Convergence Plate",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278524,
+            "name": "Moon Guard Warhelm",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278538,
+            "name": "Oath of Elune",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278540,
+            "name": "Starlight Throwing Knives",
+            "slot": "thrown",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279487,
+            "name": "Shoulders of the First Priestess",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Tracker Stillwind",
+        "items": [
+          {
+            "id": 278224,
+            "name": "Yjn'raathma, Sword of the Still Wind",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278389,
+            "name": "Wildweave Pants",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278390,
+            "name": "Godhunter Grips",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278393,
+            "name": "Primeval Beast Girdle",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278410,
+            "name": "Spaulders of the King's Hunt",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278412,
+            "name": "Cloak of the Unerring",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278451,
+            "name": "Crown of Vigilance",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278502,
+            "name": "Stillwind's Bindings",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Council of Thorns",
+        "items": [
+          {
+            "id": 278259,
+            "name": "Phantom Commander Cloak",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278269,
+            "name": "Basaltus' Seal",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278392,
+            "name": "Grovemender's Cinch",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278407,
+            "name": "Gloves of Flourishing Grace",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278408,
+            "name": "Chaps of Faded Reverie",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278409,
+            "name": "Ashleaf Treads",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278411,
+            "name": "Legplates of Predatory Instinct",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278443,
+            "name": "Leggings of Ancient Council",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278446,
+            "name": "Cloak of the Verdant Conclave",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278447,
+            "name": "Sacred Glade Talwar",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278454,
+            "name": "Astralthorn Dagger",
+            "slot": "main hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278455,
+            "name": "Footwraps of Serenity",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278456,
+            "name": "Rootbinder's Boots",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278457,
+            "name": "Starsong Circlet",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278458,
+            "name": "Bracers of Natural Order",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278459,
+            "name": "Direclaw Greaves",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278506,
+            "name": "Ring of Root and Star",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278522,
+            "name": "Footpads of the Sisterhood",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279488,
+            "name": "Nightsaber Leggings",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279490,
+            "name": "Vanguard Greathelm",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "The Wild King",
+        "items": [
+          {
+            "id": 278427,
+            "name": "Worldspine Maul",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278477,
+            "name": "Sorlandris, Branch of a Thousand Shapes",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278478,
+            "name": "Temerabor, Greatsword of Reckoning",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278481,
+            "name": "Final Bloom Spaulders",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278486,
+            "name": "Mortal King Legguards",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278487,
+            "name": "Wild God's Favor",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278488,
+            "name": "Thaloruun, Crown of the Wild King",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278495,
+            "name": "King's Covenant",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279482,
+            "name": "Mantle of Malignant Ascension",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280205,
+            "name": "Cloak of Wild Majesty",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280207,
+            "name": "Amalgamation Splitter",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280208,
+            "name": "Bracers of the Unmade King",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280209,
+            "name": "Gloves of Stolen Divinity",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280210,
+            "name": "Ritualforged Breastplate",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280211,
+            "name": "Bracers of Borrowed Power",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280212,
+            "name": "Band of Fallen Ambition",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280213,
+            "name": "Darkened Apotheosis Signet",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 291869,
+            "name": "Wild God's Blessing",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Nythus the Dreambound",
+        "items": [
+          {
+            "id": 266151,
+            "name": "Twisted Bough of the World Tree",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 266152,
+            "name": "Bough of the World Tree",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278394,
+            "name": "Drake Root Pauldrons",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278395,
+            "name": "Band of the Bound Wyrm",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278405,
+            "name": "Despair's End",
+            "slot": "held in off hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278429,
+            "name": "Dreambound Husk",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278441,
+            "name": "Dreamless Sky Epaulets",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278444,
+            "name": "Boots of Emerald Lightning",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278448,
+            "name": "Lucid Slumber Leggings",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278452,
+            "name": "Warplate of Burden",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278461,
+            "name": "Secare'alas, Edge of Shattering Skies",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278464,
+            "name": "Gloves of Bitter Service",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278473,
+            "name": "Sky-Shorn Bracers",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278475,
+            "name": "Gorget of Remorse",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278476,
+            "name": "Bark of the Scale",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278507,
+            "name": "Dream Prison Shackles",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      },
+      {
+        "boss": "Trash mobs",
+        "items": [
+          {
+            "id": 278392,
+            "name": "Grovemender's Cinch",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278409,
+            "name": "Ashleaf Treads",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278411,
+            "name": "Legplates of Predatory Instinct",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278427,
+            "name": "Worldspine Maul",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278459,
+            "name": "Direclaw Greaves",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278478,
+            "name": "Temerabor, Greatsword of Reckoning",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278486,
+            "name": "Mortal King Legguards",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278487,
+            "name": "Wild God's Favor",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278522,
+            "name": "Footpads of the Sisterhood",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279490,
+            "name": "Vanguard Greathelm",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279513,
+            "name": "Dream's Divide",
+            "slot": "main hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279514,
+            "name": "Springtide Sash",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279515,
+            "name": "Howling Peak Helm",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279516,
+            "name": "Overgrowth Leggings",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279517,
+            "name": "Frost Giant Belt",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279518,
+            "name": "Nordrassil's Ward",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280205,
+            "name": "Cloak of Wild Majesty",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280207,
+            "name": "Amalgamation Splitter",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280208,
+            "name": "Bracers of the Unmade King",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280210,
+            "name": "Ritualforged Breastplate",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280211,
+            "name": "Bracers of Borrowed Power",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280212,
+            "name": "Band of Fallen Ambition",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 291869,
+            "name": "Wild God's Blessing",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "dungeon": "Onyxia's Lair",
+    "map_id": 0,
+    "bosses": [
+      {
+        "boss": "Onyxia",
+        "items": [
+          {
+            "id": 17064,
+            "name": "Shard of the Scale",
+            "slot": "trinket",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 17067,
+            "name": "Ancient Cornerstone Grimoire",
+            "slot": "held in off hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 17068,
+            "name": "Deathbringer",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 17075,
+            "name": "Vis'kag the Bloodletter",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 17078,
+            "name": "Sapphiron Drape",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 18205,
+            "name": "Eskhandar's Collar",
+            "slot": "neck",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 18813,
+            "name": "Ring of Binding",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 228162,
+            "name": "Deceit",
+            "slot": "main hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 228165,
+            "name": "Dragonslayer's Javelin",
+            "slot": "thrown",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 228166,
+            "name": "Key to the Kingdom",
+            "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278548,
+            "name": "Sash of the Broodmother",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278549,
+            "name": "Bracers of Royal Authority",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278550,
+            "name": "Regent's Veil",
+            "slot": "back",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278551,
+            "name": "Matron's Call",
+            "slot": "main hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278552,
+            "name": "Grips of Influence",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278553,
+            "name": "Prestor's Stride",
+            "slot": "legs",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279047,
+            "name": "Black Court Bindings",
+            "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          }
+        ]
+      }
+    ]
+  }
+]
