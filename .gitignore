@@ -17,3 +17,4 @@ scripts/staging_switch.sh
 # Dynamiske grupper (runtime-artefakter — pug-configs + per-gruppe planner)
 data/groups/
 www/g/
+data/queue.json
