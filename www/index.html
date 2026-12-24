@@ -88,6 +88,13 @@
   nav.tabs button.active.cc-shaman { color: #4d84f0; background: #16233a; border-color: #24406e; }
   nav.tabs button.active.cc-warlock { color: #a583d8; background: #221a33; border-color: #463273; }
   nav.tabs button.active.cc-druid { color: #ff8c42; background: #2b1d12; border-color: #6e4524; }
+  nav.tabs button.tab-toggle {
+    border-style: dashed; opacity: .8;
+  }
+  nav.tabs button.tab-toggle.active {
+    border-style: solid; opacity: 1;
+    color: var(--accent); background: #2a2416; border-color: #574417;
+  }
   main { padding: 0 1.4rem; }
 
   table { width: 100%; border-collapse: collapse; }
@@ -259,7 +266,10 @@
 <script>
 'use strict';
 
-const state = { data: null, view: 'group', setsGrouping: 'set', expanded: new Set() };
+const state = {
+  data: null, view: 'group', setsGrouping: 'set', expanded: new Set(),
+  showRaids: localStorage.getItem('lp-show-raids') === '1',
+};
 
 // ---------- helpers ----------
 function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
@@ -372,6 +382,12 @@ function renderHeader() {
   }
 }
 
+function toggleRaids() {
+  state.showRaids = !state.showRaids;
+  localStorage.setItem('lp-show-raids', state.showRaids ? '1' : '0');
+  render();
+}
+
 function renderTabs() {
   const nav = document.getElementById('tabs');
   nav.textContent = '';
@@ -384,6 +400,16 @@ function renderTabs() {
       type: 'button',
       text: t.label,
       onclick: () => { state.view = t.id; render(); },
+    }));
+  }
+  const hasRaids = (d.dungeons || []).some(dun => dun.raid);
+  if (hasRaids) {
+    nav.append(el('button', {
+      class: 'tab-toggle' + (state.showRaids ? ' active' : ''),
+      type: 'button',
+      title: 'Vis/skjul raids (Barrow Deeps, Hyjal Summit, Onyxia\u2019s Lair)',
+      text: '\u2694 Raids' + (state.showRaids ? ' \u2713' : ''),
+      onclick: toggleRaids,
     }));
   }
 }
@@ -408,7 +434,9 @@ function renderFooter() {
 // ---------- render: table ----------
 function currentDungeons() {
   const d = state.data || {};
-  const dungeons = Array.isArray(d.dungeons) ? d.dungeons.slice() : [];
+  let dungeons = Array.isArray(d.dungeons) ? d.dungeons.slice() : [];
+  // Raid-toggle (default off): raids only appear when explicitly enabled.
+  if (!state.showRaids) dungeons = dungeons.filter(dun => !dun.raid);
   if (state.view === 'group') {
     dungeons.sort((a, b) => (num(b.group_gain) ?? -Infinity) - (num(a.group_gain) ?? -Infinity));
   } else {
@@ -521,8 +549,12 @@ function collectSetRows() {
     // #8: additive catalogue — every set piece, including slot losers and
     // already-worn pieces (the winner-compressed dungeons block hides those).
     const rows = [];
+    const raidDungeons = new Set(
+      ((state.data && state.data.dungeons) || []).filter(dun => dun.raid).map(dun => dun.dungeon),
+    );
     for (const d of drops) {
       if (!d || !d.set) continue;
+      if (raidDungeons.has(d.dungeon) && !state.showRaids) continue;
       rows.push({ set: d.set, dungeon: d.dungeon || '–', boss: d.boss || '',
                   slug: d.player, item: d, status: d.status || 'won' });
     }
