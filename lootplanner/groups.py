@@ -96,6 +96,61 @@ def _primary_tree(talents: list[dict[str, Any]]) -> str:
     return best_name
 
 
+def preview_character(name: str) -> dict[str, Any]:
+    """Navne-opslag uden sideeffekter: vis kandidaten FOER gruppen bygges.
+
+    Bruges af UI'ets Add character-flow: 'ramte jeg det rigtige navn?'
+    Returnerer klasse/race/level/spec + understøttelses-status — samme
+    regler som resolve_character, men intet skrives.
+    """
+    name = (name or "").strip()
+    if not name:
+        raise GroupError("Empty character name")
+    if "/" in name:
+        raise GroupError("Use the character name only, without region")
+    slug = f"eu/{_armory_slug(name)}"
+
+    main = _main_characters()
+    main_entry = main.get(name.lower()) or main.get(slug.lower())
+    if main_entry is not None:
+        return {
+            "slug": slug, "name": main_entry["name"], "class": main_entry["class"],
+            "race": main_entry.get("race", ""), "level": 60,
+            "spec": main_entry.get("spec", ""),
+            "supported": True, "main": True,
+        }
+
+    try:
+        data = fetch_character("eu", _armory_slug(name))
+    except HTTPError as exc:
+        if exc.code in (404, 502):
+            raise GroupError(f"Character {name!r} not found on the armory") from exc
+        raise GroupError("The armory is unavailable right now — try again shortly") from exc
+    except URLError as exc:
+        raise GroupError("The armory is unreachable — try again shortly") from exc
+    if not data or not data.get("equipment"):
+        raise GroupError(f"Character {name!r} not found on the armory")
+
+    class_name = str(data.get("className", "")).strip()
+    key = class_name.lower()
+    spec_def = SUPPORTED_SPECS.get(key)
+    tree = _primary_tree(data.get("talents") or []).lower()
+    return {
+        "slug": slug,
+        "name": str(data.get("name", name)),
+        "class": class_name,
+        "race": str(data.get("race", "")),
+        "level": int(data.get("level") or 60),
+        "spec": tree.title() or "Unknown",
+        "supported": bool(spec_def and spec_def["tree"] in tree),
+        "main": False,
+        "reason": "" if (spec_def and spec_def["tree"] in tree) else (
+            f"Only {spec_def['spec']} {class_name} is supported"
+            if spec_def else
+            f"Only {', '.join(s.title() for s in SUPPORTED_SPECS)} are supported so far"),
+    }
+
+
 def resolve_character(name: str) -> dict[str, Any]:
     """Armory-navn → pipeline-karakter-entry (main-preset genbruges hvis muligt)."""
     name = (name or "").strip()

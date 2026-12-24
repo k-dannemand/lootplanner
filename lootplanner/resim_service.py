@@ -161,6 +161,23 @@ class Handler(BaseHTTPRequestHandler):
                 'state': state,
             })
             return
+        # Offentligt navne-opslag: preview FOER en karakter foejes til en
+        # gruppe (read-only armory-kald — ingen compute, ingen tilstand).
+        if path == '/api/lookup':
+            from urllib.parse import parse_qs, urlparse
+            name = (parse_qs(urlparse(self.path).query).get('name') or [''])[0]
+            try:
+                import sys
+                if str(ROOT) not in sys.path:
+                    sys.path.insert(0, str(ROOT))
+                from lootplanner.groups import preview_character, GroupError
+                self._json(200, preview_character(name))
+            except GroupError as exc:
+                self._json(422, {'error': str(exc)})
+            except Exception:  # noqa: BLE001
+                LOGGER.exception('lookup failed')
+                self._json(502, {'error': 'armory lookup failed'})
+            return
         self._json(404, {'error': 'not found'})
 
     def do_POST(self):  # noqa: N802

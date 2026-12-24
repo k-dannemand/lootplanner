@@ -117,6 +117,11 @@
   #group-panel .gp-error { color: var(--bad); font-size: .82rem; margin-top: .3rem; }
   #group-panel .gp-link { color: #7ec2ff; word-break: break-all; }
   #group-panel .gp-locked { color: var(--text-dim); font-size: .72rem; }
+  #group-panel .gp-preview {
+    margin-top: .45rem; font-size: .84rem; padding: .35rem .6rem;
+    background: #1a2b1e; border: 1px solid #2e5238; border-radius: 8px;
+  }
+  #group-panel .gp-preview-meta { color: var(--text-dim); }
   #group-wait {
     margin: 1rem 1.4rem; padding: 1rem 1.2rem; max-width: 640px;
     background: #1c2331; border: 1px solid var(--border); border-radius: 12px;
@@ -346,7 +351,7 @@ const state = {
   // Group-panel UI state (main page only). added: names typed in the panel
   // (removable); fresh: 'New group' mode — panel list starts empty.
   panel: { open: false, fresh: false, added: [], busy: false, error: null,
-           result: null, generating: null },
+           result: null, generating: null, meta: {}, preview: null, adding: false },
   groupWaitTimer: null,
 };
 
@@ -1170,32 +1175,55 @@ function groupPanelChars() {
   }
   for (const name of state.panel.added) {
     if (!chars.some(c => c.name.toLowerCase() === name.toLowerCase())) {
-      chars.push({ name, cls: '', locked: false });
+      const m = state.panel.meta[name.toLowerCase()] || {};
+      chars.push({ name, cls: m.class || '', locked: false });
     }
   }
   return chars;
 }
 
-function groupPanelAdd() {
+async function groupPanelAdd() {
   const input = document.getElementById('gp-input');
   const name = ((input && input.value) || '').trim();
-  if (!name) return;
+  if (!name || state.panel.adding) return;
   const chars = groupPanelChars();
   if (chars.length >= GROUP_MAX) {
     state.panel.error = 'Group is full — max ' + GROUP_MAX + ' characters.';
-  } else if (chars.some(c => c.name.toLowerCase() === name.toLowerCase())) {
-    state.panel.error = name + ' is already in the list.';
-  } else {
-    state.panel.error = null;
-    state.panel.added.push(name);
+    renderGroupPanel();
+    return;
   }
+  if (chars.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+    state.panel.error = name + ' is already in the list.';
+    renderGroupPanel();
+    return;
+  }
+  // Armory-opslag FOER tilføjelse: bekræft at navnet rammer den rigtige
+  // karakter (klasse/race/level/spec) og at klassen er understøttet.
+  state.panel.adding = true;
+  state.panel.error = null;
+  state.panel.preview = null;
+  renderGroupPanel();
+  try {
+    const res = await fetch((state.group ? '/api/lookup' : 'api/lookup')
+      + '?name=' + encodeURIComponent(name));
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      state.panel.error = body.error || ('Lookup failed (HTTP ' + res.status + ')');
+    } else if (!body.supported) {
+      state.panel.error = body.name + ' — ' + (body.reason || 'not supported');
+    } else {
+      state.panel.added.push(body.name || name);
+      state.panel.meta[(body.name || name).toLowerCase()] = body;
+      state.panel.preview = body;
+      if (input) input.value = '';
+    }
+  } catch (err) {
+    state.panel.error = 'Lookup failed — is the server reachable?';
+  }
+  state.panel.adding = false;
   renderGroupPanel();
   const freshInput = document.getElementById('gp-input');
-  if (state.panel.error) {
-    if (freshInput) { freshInput.value = name; freshInput.focus(); }
-  } else if (freshInput) {
-    freshInput.focus();
-  }
+  if (freshInput) { freshInput.focus(); }
 }
 
 function groupPanelRemove(name) {
@@ -1329,10 +1357,25 @@ function renderGroupPanel() {
     title: 'Armory name without region — max ' + GROUP_MAX + ' characters total',
     onkeydown: e => { if (e.key === 'Enter') groupPanelAdd(); },
   }));
-  addRow.append(el('button', { class: 'gp-btn', type: 'button', text: 'Add',
+  addRow.append(el('button', { class: 'gp-btn', type: 'button',
+    text: p.adding ? '…' : 'Add',
     onclick: groupPanelAdd }));
   addRow.append(el('span', { class: 'gp-count', text: chars.length + '/' + GROUP_MAX }));
   box.append(addRow);
+
+  // Bekræftelses-preview: 'ramte jeg det rigtige navn?' — klassefarvet chip
+  // med race/spec/level fra armory-opslaget, lige under inputfeltet.
+  if (p.preview) {
+    const pv = p.preview;
+    box.append(el('div', { class: 'gp-preview' },
+      el('span', { text: '✓ ' }),
+      el('span', { class: ccClass({ class: pv.class }), text: pv.name }),
+      el('span', { class: 'gp-preview-meta',
+        text: ' — ' + (pv.race || '?') + ' ' + (pv.class || '?')
+              + (pv.spec ? ' (' + pv.spec + ')' : '') + ', level ' + (pv.level || '?')
+              + (pv.main ? ' · main group preset' : '') }),
+    ));
+  }
 
   const runRow = el('div', { class: 'gp-row' });
   const runBtn = el('button', { class: 'gp-btn gp-primary', type: 'button',
