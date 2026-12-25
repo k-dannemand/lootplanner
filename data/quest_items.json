@@ -1,0 +1,2450 @@
+[
+ {
+  "id": 21994,
+  "name": "Belt of Heroism",
+  "slot": "waist",
+  "set": "Battlegear of Heroism",
+  "classes": null
+ },
+ {
+  "id": 21995,
+  "name": "Boots of Heroism",
+  "slot": "feet",
+  "set": "Battlegear of Heroism",
+  "classes": null
+ },
+ {
+  "id": 21996,
+  "name": "Bracers of Heroism",
+  "slot": "wrists",
+  "set": "Battlegear of Heroism",
+  "classes": null
+ },
+ {
+  "id": 21997,
+  "name": "Breastplate of Heroism",
+  "slot": "chest",
+  "set": "Battlegear of Heroism",
+  "classes": null
+ },
+ {
+  "id": 21998,
+  "name": "Gauntlets of Heroism",
+  "slot": "hands",
+  "set": "Battlegear of Heroism",
+  "classes": null
+ },
+ {
+  "id": 21999,
+  "name": "Helm of Heroism",
+  "slot": "head",
+  "set": "Battlegear of Heroism",
+  "classes": null
+ },
+ {
+  "id": 22000,
+  "name": "Legplates of Heroism",
+  "slot": "legs",
+  "set": "Battlegear of Heroism",
+  "classes": null
+ },
+ {
+  "id": 22001,
+  "name": "Spaulders of Heroism",
+  "slot": "shoulders",
+  "set": "Battlegear of Heroism",
+  "classes": null
+ },
+ {
+  "id": 22002,
+  "name": "Darkmantle Belt",
+  "slot": "waist",
+  "set": "Darkmantle Armor",
+  "classes": null
+ },
+ {
+  "id": 22003,
+  "name": "Darkmantle Boots",
+  "slot": "feet",
+  "set": "Darkmantle Armor",
+  "classes": null
+ },
+ {
+  "id": 22004,
+  "name": "Darkmantle Bracers",
+  "slot": "wrists",
+  "set": "Darkmantle Armor",
+  "classes": null
+ },
+ {
+  "id": 22005,
+  "name": "Darkmantle Cap",
+  "slot": "head",
+  "set": "Darkmantle Armor",
+  "classes": null
+ },
+ {
+  "id": 22006,
+  "name": "Darkmantle Gloves",
+  "slot": "hands",
+  "set": "Darkmantle Armor",
+  "classes": null
+ },
+ {
+  "id": 22007,
+  "name": "Darkmantle Pants",
+  "slot": "legs",
+  "set": "Darkmantle Armor",
+  "classes": null
+ },
+ {
+  "id": 22008,
+  "name": "Darkmantle Spaulders",
+  "slot": "shoulders",
+  "set": "Darkmantle Armor",
+  "classes": null
+ },
+ {
+  "id": 22009,
+  "name": "Darkmantle Tunic",
+  "slot": "chest",
+  "set": "Darkmantle Armor",
+  "classes": null
+ },
+ {
+  "id": 22010,
+  "name": "Beastmaster's Belt",
+  "slot": "waist",
+  "set": "Beastmaster Armor",
+  "classes": null
+ },
+ {
+  "id": 22011,
+  "name": "Beastmaster's Bindings",
+  "slot": "wrists",
+  "set": "Beastmaster Armor",
+  "classes": null
+ },
+ {
+  "id": 22013,
+  "name": "Beastmaster's Cap",
+  "slot": "head",
+  "set": "Beastmaster Armor",
+  "classes": null
+ },
+ {
+  "id": 22015,
+  "name": "Beastmaster's Gloves",
+  "slot": "hands",
+  "set": "Beastmaster Armor",
+  "classes": null
+ },
+ {
+  "id": 22016,
+  "name": "Beastmaster's Mantle",
+  "slot": "shoulders",
+  "set": "Beastmaster Armor",
+  "classes": null
+ },
+ {
+  "id": 22017,
+  "name": "Beastmaster's Pants",
+  "slot": "legs",
+  "set": "Beastmaster Armor",
+  "classes": null
+ },
+ {
+  "id": 22060,
+  "name": "Beastmaster's Tunic",
+  "slot": "chest",
+  "set": "Beastmaster Armor",
+  "classes": null
+ },
+ {
+  "id": 22061,
+  "name": "Beastmaster's Boots",
+  "slot": "feet",
+  "set": "Beastmaster Armor",
+  "classes": null
+ },
+ {
+  "id": 22062,
+  "name": "Sorcerer's Belt",
+  "slot": "waist",
+  "set": "Sorcerer's Regalia",
+  "classes": null
+ },
+ {
+  "id": 22063,
+  "name": "Sorcerer's Bindings",
+  "slot": "wrists",
+  "set": "Sorcerer's Regalia",
+  "classes": null
+ },
+ {
+  "id": 22064,
+  "name": "Sorcerer's Boots",
+  "slot": "feet",
+  "set": "Sorcerer's Regalia",
+  "classes": null
+ },
+ {
+  "id": 22065,
+  "name": "Sorcerer's Crown",
+  "slot": "head",
+  "set": "Sorcerer's Regalia",
+  "classes": null
+ },
+ {
+  "id": 22066,
+  "name": "Sorcerer's Gloves",
+  "slot": "hands",
+  "set": "Sorcerer's Regalia",
+  "classes": null
+ },
+ {
+  "id": 22067,
+  "name": "Sorcerer's Leggings",
+  "slot": "legs",
+  "set": "Sorcerer's Regalia",
+  "classes": null
+ },
+ {
+  "id": 22068,
+  "name": "Sorcerer's Mantle",
+  "slot": "shoulders",
+  "set": "Sorcerer's Regalia",
+  "classes": null
+ },
+ {
+  "id": 22069,
+  "name": "Sorcerer's Robes",
+  "slot": "chest",
+  "set": "Sorcerer's Regalia",
+  "classes": null
+ },
+ {
+  "id": 22070,
+  "name": "Deathmist Belt",
+  "slot": "waist",
+  "set": "Deathmist Raiment",
+  "classes": null
+ },
+ {
+  "id": 22071,
+  "name": "Deathmist Bracers",
+  "slot": "wrists",
+  "set": "Deathmist Raiment",
+  "classes": null
+ },
+ {
+  "id": 22072,
+  "name": "Deathmist Leggings",
+  "slot": "legs",
+  "set": "Deathmist Raiment",
+  "classes": null
+ },
+ {
+  "id": 22073,
+  "name": "Deathmist Mantle",
+  "slot": "shoulders",
+  "set": "Deathmist Raiment",
+  "classes": null
+ },
+ {
+  "id": 22074,
+  "name": "Deathmist Mask",
+  "slot": "head",
+  "set": "Deathmist Raiment",
+  "classes": null
+ },
+ {
+  "id": 22075,
+  "name": "Deathmist Robe",
+  "slot": "chest",
+  "set": "Deathmist Raiment",
+  "classes": null
+ },
+ {
+  "id": 22076,
+  "name": "Deathmist Sandals",
+  "slot": "feet",
+  "set": "Deathmist Raiment",
+  "classes": null
+ },
+ {
+  "id": 22077,
+  "name": "Deathmist Wraps",
+  "slot": "hands",
+  "set": "Deathmist Raiment",
+  "classes": null
+ },
+ {
+  "id": 22078,
+  "name": "Virtuous Belt",
+  "slot": "waist",
+  "set": "Vestments of the Virtuous",
+  "classes": null
+ },
+ {
+  "id": 22079,
+  "name": "Virtuous Bracers",
+  "slot": "wrists",
+  "set": "Vestments of the Virtuous",
+  "classes": null
+ },
+ {
+  "id": 22080,
+  "name": "Virtuous Crown",
+  "slot": "head",
+  "set": "Vestments of the Virtuous",
+  "classes": null
+ },
+ {
+  "id": 22081,
+  "name": "Virtuous Gloves",
+  "slot": "hands",
+  "set": "Vestments of the Virtuous",
+  "classes": null
+ },
+ {
+  "id": 22082,
+  "name": "Virtuous Mantle",
+  "slot": "shoulders",
+  "set": "Vestments of the Virtuous",
+  "classes": null
+ },
+ {
+  "id": 22083,
+  "name": "Virtuous Robe",
+  "slot": "chest",
+  "set": "Vestments of the Virtuous",
+  "classes": null
+ },
+ {
+  "id": 22084,
+  "name": "Virtuous Sandals",
+  "slot": "feet",
+  "set": "Vestments of the Virtuous",
+  "classes": null
+ },
+ {
+  "id": 22085,
+  "name": "Virtuous Skirt",
+  "slot": "legs",
+  "set": "Vestments of the Virtuous",
+  "classes": null
+ },
+ {
+  "id": 22086,
+  "name": "Soulforge Belt",
+  "slot": "waist",
+  "set": "Soulforge Armor",
+  "classes": null
+ },
+ {
+  "id": 22087,
+  "name": "Soulforge Boots",
+  "slot": "feet",
+  "set": "Soulforge Armor",
+  "classes": null
+ },
+ {
+  "id": 22088,
+  "name": "Soulforge Bracers",
+  "slot": "wrists",
+  "set": "Soulforge Armor",
+  "classes": null
+ },
+ {
+  "id": 22089,
+  "name": "Soulforge Breastplate",
+  "slot": "chest",
+  "set": "Soulforge Armor",
+  "classes": null
+ },
+ {
+  "id": 22090,
+  "name": "Soulforge Gauntlets",
+  "slot": "hands",
+  "set": "Soulforge Armor",
+  "classes": null
+ },
+ {
+  "id": 22091,
+  "name": "Soulforge Helm",
+  "slot": "head",
+  "set": "Soulforge Armor",
+  "classes": null
+ },
+ {
+  "id": 22092,
+  "name": "Soulforge Legplates",
+  "slot": "legs",
+  "set": "Soulforge Armor",
+  "classes": null
+ },
+ {
+  "id": 22093,
+  "name": "Soulforge Spaulders",
+  "slot": "shoulders",
+  "set": "Soulforge Armor",
+  "classes": null
+ },
+ {
+  "id": 22095,
+  "name": "Bindings of The Five Thunders",
+  "slot": "wrists",
+  "set": "The Five Thunders",
+  "classes": null
+ },
+ {
+  "id": 22096,
+  "name": "Boots of The Five Thunders",
+  "slot": "feet",
+  "set": "The Five Thunders",
+  "classes": null
+ },
+ {
+  "id": 22097,
+  "name": "Coif of The Five Thunders",
+  "slot": "head",
+  "set": "The Five Thunders",
+  "classes": null
+ },
+ {
+  "id": 22098,
+  "name": "Cord of The Five Thunders",
+  "slot": "waist",
+  "set": "The Five Thunders",
+  "classes": null
+ },
+ {
+  "id": 22099,
+  "name": "Gauntlets of The Five Thunders",
+  "slot": "hands",
+  "set": "The Five Thunders",
+  "classes": null
+ },
+ {
+  "id": 22100,
+  "name": "Kilt of The Five Thunders",
+  "slot": "legs",
+  "set": "The Five Thunders",
+  "classes": null
+ },
+ {
+  "id": 22101,
+  "name": "Pauldrons of The Five Thunders",
+  "slot": "shoulders",
+  "set": "The Five Thunders",
+  "classes": null
+ },
+ {
+  "id": 22102,
+  "name": "Vest of The Five Thunders",
+  "slot": "chest",
+  "set": "The Five Thunders",
+  "classes": null
+ },
+ {
+  "id": 22106,
+  "name": "Feralheart Belt",
+  "slot": "waist",
+  "set": "Feralheart Raiment",
+  "classes": null
+ },
+ {
+  "id": 22107,
+  "name": "Feralheart Boots",
+  "slot": "feet",
+  "set": "Feralheart Raiment",
+  "classes": null
+ },
+ {
+  "id": 22108,
+  "name": "Feralheart Bracers",
+  "slot": "wrists",
+  "set": "Feralheart Raiment",
+  "classes": null
+ },
+ {
+  "id": 22109,
+  "name": "Feralheart Cowl",
+  "slot": "head",
+  "set": "Feralheart Raiment",
+  "classes": null
+ },
+ {
+  "id": 22110,
+  "name": "Feralheart Gloves",
+  "slot": "hands",
+  "set": "Feralheart Raiment",
+  "classes": null
+ },
+ {
+  "id": 22111,
+  "name": "Feralheart Kilt",
+  "slot": "legs",
+  "set": "Feralheart Raiment",
+  "classes": null
+ },
+ {
+  "id": 22112,
+  "name": "Feralheart Spaulders",
+  "slot": "shoulders",
+  "set": "Feralheart Raiment",
+  "classes": null
+ },
+ {
+  "id": 22113,
+  "name": "Feralheart Vest",
+  "slot": "chest",
+  "set": "Feralheart Raiment",
+  "classes": null
+ },
+ {
+  "id": 226772,
+  "name": "Feralheart Sash",
+  "slot": "waist",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226773,
+  "name": "Feralheart Cowl",
+  "slot": "head",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226774,
+  "name": "Feralheart Galoshes",
+  "slot": "feet",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226775,
+  "name": "Feralheart Wraps",
+  "slot": "wrists",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226776,
+  "name": "Feralheart Vest",
+  "slot": "chest",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226777,
+  "name": "Feralheart Hands",
+  "slot": "hands",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226778,
+  "name": "Feralheart Spaulders",
+  "slot": "shoulders",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226779,
+  "name": "Feralheart Kilt",
+  "slot": "legs",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226780,
+  "name": "Feralheart Cord",
+  "slot": "waist",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226781,
+  "name": "Feralheart Sandals",
+  "slot": "feet",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226782,
+  "name": "Feralheart Bindings",
+  "slot": "wrists",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226783,
+  "name": "Feralheart Embrace",
+  "slot": "chest",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226784,
+  "name": "Feralheart Gauntlets",
+  "slot": "hands",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226785,
+  "name": "Feralheart Mantle",
+  "slot": "shoulders",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226786,
+  "name": "Feralheart Headdress",
+  "slot": "head",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226787,
+  "name": "Feralheart Pants",
+  "slot": "legs",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226788,
+  "name": "Feralheart Bands",
+  "slot": "wrists",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226789,
+  "name": "Feralheart Girdle",
+  "slot": "waist",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226790,
+  "name": "Feralheart Epaulets",
+  "slot": "shoulders",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226791,
+  "name": "Feralheart Trousers",
+  "slot": "legs",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226792,
+  "name": "Feralheart Cap",
+  "slot": "head",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226793,
+  "name": "Feralheart Fists",
+  "slot": "hands",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226794,
+  "name": "Feralheart Walkers",
+  "slot": "feet",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226795,
+  "name": "Feralheart Tunic",
+  "slot": "chest",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226796,
+  "name": "Feralheart Wristguards",
+  "slot": "wrists",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226797,
+  "name": "Feralheart Waistguard",
+  "slot": "waist",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226798,
+  "name": "Feralheart Pauldrons",
+  "slot": "shoulders",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226799,
+  "name": "Feralheart Legguards",
+  "slot": "legs",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226801,
+  "name": "Feralheart Faceguard",
+  "slot": "head",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226802,
+  "name": "Feralheart Grips",
+  "slot": "hands",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226803,
+  "name": "Feralheart Treads",
+  "slot": "feet",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226804,
+  "name": "Feralheart Armor",
+  "slot": "chest",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226815,
+  "name": "Feralheart Wrists",
+  "slot": "wrists",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226816,
+  "name": "Feralheart Waist",
+  "slot": "waist",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226817,
+  "name": "Feralheart Shoulders",
+  "slot": "shoulders",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226818,
+  "name": "Feralheart Legs",
+  "slot": "legs",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226819,
+  "name": "Feralheart Helm",
+  "slot": "head",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226820,
+  "name": "Feralheart Gloves",
+  "slot": "hands",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226821,
+  "name": "Feralheart Boots",
+  "slot": "feet",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226822,
+  "name": "Feralheart Chest",
+  "slot": "chest",
+  "set": "Feralheart Raiment",
+  "classes": [
+   "druid"
+  ]
+ },
+ {
+  "id": 226825,
+  "name": "Darkmantle Tunic",
+  "slot": "chest",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226826,
+  "name": "Darkmantle Spaulders",
+  "slot": "shoulders",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226827,
+  "name": "Darkmantle Pants",
+  "slot": "legs",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226828,
+  "name": "Darkmantle Grips",
+  "slot": "hands",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226829,
+  "name": "Darkmantle Cap",
+  "slot": "head",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226830,
+  "name": "Darkmantle Bracers",
+  "slot": "wrists",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226831,
+  "name": "Darkmantle Footpads",
+  "slot": "feet",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226832,
+  "name": "Darkmantle Belt",
+  "slot": "waist",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226845,
+  "name": "Darkmantle Wrists",
+  "slot": "wrists",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226846,
+  "name": "Darkmantle Waist",
+  "slot": "waist",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226847,
+  "name": "Darkmantle Shoulders",
+  "slot": "shoulders",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226848,
+  "name": "Darkmantle Legs",
+  "slot": "legs",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226849,
+  "name": "Darkmantle Helm",
+  "slot": "head",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226850,
+  "name": "Darkmantle Gloves",
+  "slot": "hands",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226851,
+  "name": "Darkmantle Boots",
+  "slot": "feet",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226852,
+  "name": "Darkmantle Chest",
+  "slot": "chest",
+  "set": "Darkmantle Armor",
+  "classes": [
+   "rogue"
+  ]
+ },
+ {
+  "id": 226857,
+  "name": "Battleboots of Heroism",
+  "slot": "feet",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226858,
+  "name": "Spaulders of Heroism",
+  "slot": "shoulders",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226859,
+  "name": "Legplates of Heroism",
+  "slot": "legs",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226860,
+  "name": "Crown of Heroism",
+  "slot": "head",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226861,
+  "name": "Gauntlets of Heroism",
+  "slot": "hands",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226862,
+  "name": "Breastplate of Heroism",
+  "slot": "chest",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226863,
+  "name": "Bracers of Heroism",
+  "slot": "wrists",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226864,
+  "name": "Belt of Heroism",
+  "slot": "waist",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226865,
+  "name": "Wristguards of Heroism",
+  "slot": "wrists",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226866,
+  "name": "Waistguard of Heroism",
+  "slot": "waist",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226867,
+  "name": "Pauldrons of Heroism",
+  "slot": "shoulders",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226868,
+  "name": "Legguards of Heroism",
+  "slot": "legs",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226869,
+  "name": "Faceguard of Heroism",
+  "slot": "head",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226870,
+  "name": "Handguards of Heroism",
+  "slot": "hands",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226871,
+  "name": "Sabatons of Heroism",
+  "slot": "feet",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226872,
+  "name": "Chestguard of Heroism",
+  "slot": "chest",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226873,
+  "name": "Wrists of Heroism",
+  "slot": "wrists",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226874,
+  "name": "Waist of Heroism",
+  "slot": "waist",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226875,
+  "name": "Shoulders of Heroism",
+  "slot": "shoulders",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226876,
+  "name": "Legs of Heroism",
+  "slot": "legs",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226877,
+  "name": "Helm of Heroism",
+  "slot": "head",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226878,
+  "name": "Gloves of Heroism",
+  "slot": "hands",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226879,
+  "name": "Boots of Heroism",
+  "slot": "feet",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226880,
+  "name": "Chest of Heroism",
+  "slot": "chest",
+  "set": "Battlegear of Heroism",
+  "classes": [
+   "warrior"
+  ]
+ },
+ {
+  "id": 226881,
+  "name": "Beastmaster's Treads",
+  "slot": "feet",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226882,
+  "name": "Beastmaster's Pants",
+  "slot": "legs",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226883,
+  "name": "Beastmaster's Gauntlets",
+  "slot": "hands",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226884,
+  "name": "Beastmaster's Mantle",
+  "slot": "shoulders",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226885,
+  "name": "Beastmaster's Bindings",
+  "slot": "wrists",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226886,
+  "name": "Beastmaster's Tunic",
+  "slot": "chest",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226887,
+  "name": "Beastmaster's Cap",
+  "slot": "head",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226888,
+  "name": "Beastmaster's Belt",
+  "slot": "waist",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226897,
+  "name": "Beastmaster's Wrists",
+  "slot": "wrists",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226898,
+  "name": "Beastmaster's Waist",
+  "slot": "waist",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226899,
+  "name": "Beastmaster's Shoulders",
+  "slot": "shoulders",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226900,
+  "name": "Beastmaster's Legs",
+  "slot": "legs",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226901,
+  "name": "Beastmaster's Helm",
+  "slot": "head",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226902,
+  "name": "Beastmaster's Gloves",
+  "slot": "hands",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226903,
+  "name": "Beastmaster's Boots",
+  "slot": "feet",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226904,
+  "name": "Beastmaster's Chest",
+  "slot": "chest",
+  "set": "Beastmaster Armor",
+  "classes": [
+   "hunter"
+  ]
+ },
+ {
+  "id": 226905,
+  "name": "Deathmist Belt",
+  "slot": "waist",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226906,
+  "name": "Deathmist Robe",
+  "slot": "chest",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226907,
+  "name": "Deathmist Bracers",
+  "slot": "wrists",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226908,
+  "name": "Deathmist Sandals",
+  "slot": "feet",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226909,
+  "name": "Deathmist Mask",
+  "slot": "head",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226910,
+  "name": "Deathmist Leggings",
+  "slot": "legs",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226911,
+  "name": "Deathmist Wraps",
+  "slot": "hands",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226912,
+  "name": "Deathmist Mantle",
+  "slot": "shoulders",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226921,
+  "name": "Deathmist Wrists",
+  "slot": "wrists",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226922,
+  "name": "Deathmist Waist",
+  "slot": "waist",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226923,
+  "name": "Deathmist Shoulders",
+  "slot": "shoulders",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226924,
+  "name": "Deathmist Legs",
+  "slot": "legs",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226925,
+  "name": "Deathmist Helm",
+  "slot": "head",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226926,
+  "name": "Deathmist Gloves",
+  "slot": "hands",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226927,
+  "name": "Deathmist Boots",
+  "slot": "feet",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226928,
+  "name": "Deathmist Chest",
+  "slot": "chest",
+  "set": "Deathmist Raiment",
+  "classes": [
+   "warlock"
+  ]
+ },
+ {
+  "id": 226929,
+  "name": "Sorcerer's Bindings",
+  "slot": "wrists",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226930,
+  "name": "Sorcerer's Gauntlets",
+  "slot": "hands",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226931,
+  "name": "Sorcerer's Sandals",
+  "slot": "feet",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226932,
+  "name": "Sorcerer's Robes",
+  "slot": "chest",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226933,
+  "name": "Sorcerer's Leggings",
+  "slot": "legs",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226934,
+  "name": "Sorcerer's Belt",
+  "slot": "waist",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226935,
+  "name": "Sorcerer's Crown",
+  "slot": "head",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226936,
+  "name": "Sorcerer's Mantle",
+  "slot": "shoulders",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226937,
+  "name": "Sorcerer's Wrists",
+  "slot": "wrists",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226938,
+  "name": "Sorcerer's Waist",
+  "slot": "waist",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226939,
+  "name": "Sorcerer's Shoulders",
+  "slot": "shoulders",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226940,
+  "name": "Sorcerer's Legs",
+  "slot": "legs",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226941,
+  "name": "Sorcerer's Helm",
+  "slot": "head",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226942,
+  "name": "Sorcerer's Gloves",
+  "slot": "hands",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226943,
+  "name": "Sorcerer's Boots",
+  "slot": "feet",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226944,
+  "name": "Sorcerer's Chest",
+  "slot": "chest",
+  "set": "Sorcerer's Regalia",
+  "classes": [
+   "mage"
+  ]
+ },
+ {
+  "id": 226945,
+  "name": "Virtuous Robe",
+  "slot": "chest",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226946,
+  "name": "Virtuous Skirt",
+  "slot": "legs",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226947,
+  "name": "Virtuous Crown",
+  "slot": "head",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226948,
+  "name": "Virtuous Belt",
+  "slot": "waist",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226949,
+  "name": "Virtuous Bracers",
+  "slot": "wrists",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226950,
+  "name": "Virtuous Mitts",
+  "slot": "hands",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226951,
+  "name": "Virtuous Mantle",
+  "slot": "shoulders",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226952,
+  "name": "Virtuous Sandals",
+  "slot": "feet",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226953,
+  "name": "Virtuous Wraps",
+  "slot": "wrists",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226954,
+  "name": "Virtuous Cord",
+  "slot": "waist",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226955,
+  "name": "Virtuous Epaulets",
+  "slot": "shoulders",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226956,
+  "name": "Virtuous Leggings",
+  "slot": "legs",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226957,
+  "name": "Virtuous Cowl",
+  "slot": "head",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226958,
+  "name": "Virtuous Hands",
+  "slot": "hands",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226959,
+  "name": "Virtuous Slippers",
+  "slot": "feet",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226960,
+  "name": "Virtuous Gown",
+  "slot": "chest",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226961,
+  "name": "Virtuous Wrists",
+  "slot": "wrists",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226962,
+  "name": "Virtuous Waist",
+  "slot": "waist",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226963,
+  "name": "Virtuous Shoulders",
+  "slot": "shoulders",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226964,
+  "name": "Virtuous Legs",
+  "slot": "legs",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226965,
+  "name": "Virtuous Helm",
+  "slot": "head",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226966,
+  "name": "Virtuous Gloves",
+  "slot": "hands",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226967,
+  "name": "Virtuous Boots",
+  "slot": "feet",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226968,
+  "name": "Virtuous Chest",
+  "slot": "chest",
+  "set": "Vestments of the Virtuous",
+  "classes": [
+   "priest"
+  ]
+ },
+ {
+  "id": 226969,
+  "name": "Soulforge Spaulders",
+  "slot": "shoulders",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226970,
+  "name": "Soulforge Bracers",
+  "slot": "wrists",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226971,
+  "name": "Soulforge Belt",
+  "slot": "waist",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226972,
+  "name": "Soulforge Legplates",
+  "slot": "legs",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226973,
+  "name": "Soulforge Breastplate",
+  "slot": "chest",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226974,
+  "name": "Soulforge Warboots",
+  "slot": "feet",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226975,
+  "name": "Soulforge Gauntlets",
+  "slot": "hands",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226976,
+  "name": "Soulforge Greathelm",
+  "slot": "head",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226977,
+  "name": "Soulforge Bindings",
+  "slot": "wrists",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226978,
+  "name": "Soulforge Cord",
+  "slot": "waist",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226979,
+  "name": "Soulforge Epaulets",
+  "slot": "shoulders",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226980,
+  "name": "Soulforge Leggings",
+  "slot": "legs",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226981,
+  "name": "Soulforge Crown",
+  "slot": "head",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226982,
+  "name": "Soulforge Fists",
+  "slot": "hands",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226983,
+  "name": "Soulforge Treads",
+  "slot": "feet",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226984,
+  "name": "Soulforge Embrace",
+  "slot": "chest",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226985,
+  "name": "Soulforge Wristguards",
+  "slot": "wrists",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226986,
+  "name": "Soulforge Waistguard",
+  "slot": "waist",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226987,
+  "name": "Soulforge Pauldrons",
+  "slot": "shoulders",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226988,
+  "name": "Soulforge Legguards",
+  "slot": "legs",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226989,
+  "name": "Soulforge Faceguard",
+  "slot": "head",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226990,
+  "name": "Soulforge Handguards",
+  "slot": "hands",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226991,
+  "name": "Soulforge Sabatons",
+  "slot": "feet",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226992,
+  "name": "Soulforge Chestguards",
+  "slot": "chest",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226993,
+  "name": "Soulforge Wrists",
+  "slot": "wrists",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226994,
+  "name": "Soulforge Waist",
+  "slot": "waist",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226995,
+  "name": "Soulforge Shoulders",
+  "slot": "shoulders",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226996,
+  "name": "Soulforge Legs",
+  "slot": "legs",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226997,
+  "name": "Soulforge Helm",
+  "slot": "head",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226998,
+  "name": "Soulforge Gloves",
+  "slot": "hands",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 226999,
+  "name": "Soulforge Boots",
+  "slot": "feet",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 227000,
+  "name": "Soulforge Chest",
+  "slot": "chest",
+  "set": "Soulforge Armor",
+  "classes": [
+   "paladin"
+  ]
+ },
+ {
+  "id": 227001,
+  "name": "Bindings of The Five Thunders",
+  "slot": "wrists",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227002,
+  "name": "Coif of The Five Thunders",
+  "slot": "head",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227003,
+  "name": "Pauldrons of The Five Thunders",
+  "slot": "shoulders",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227004,
+  "name": "Vest of The Five Thunders",
+  "slot": "chest",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227005,
+  "name": "Kilt of The Five Thunders",
+  "slot": "legs",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227006,
+  "name": "Gauntlets of The Five Thunders",
+  "slot": "hands",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227007,
+  "name": "Slippers of The Five Thunders",
+  "slot": "feet",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227008,
+  "name": "Cord of The Five Thunders",
+  "slot": "waist",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227009,
+  "name": "Bracers of The Five Thunders",
+  "slot": "wrists",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227010,
+  "name": "Sash of The Five Thunders",
+  "slot": "waist",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227011,
+  "name": "Mantle of The Five Thunders",
+  "slot": "shoulders",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227012,
+  "name": "Leggings of The Five Thunders",
+  "slot": "legs",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227013,
+  "name": "Crown of The Five Thunders",
+  "slot": "head",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227014,
+  "name": "Grasp of The Five Thunders",
+  "slot": "hands",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227015,
+  "name": "Greaves of The Five Thunders",
+  "slot": "feet",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227016,
+  "name": "Tunic of The Five Thunders",
+  "slot": "chest",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227017,
+  "name": "Bands of The Five Thunders",
+  "slot": "wrists",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227018,
+  "name": "Girdle of The Five Thunders",
+  "slot": "waist",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227019,
+  "name": "Spaulders of The Five Thunders",
+  "slot": "shoulders",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227020,
+  "name": "Legplates of The Five Thunders",
+  "slot": "legs",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227021,
+  "name": "Face of The Five Thunders",
+  "slot": "head",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227022,
+  "name": "Fists of The Five Thunders",
+  "slot": "hands",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227023,
+  "name": "Treads of The Five Thunders",
+  "slot": "feet",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227024,
+  "name": "Chain of The Five Thunders",
+  "slot": "chest",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227033,
+  "name": "Wrists of The Five Thunders",
+  "slot": "wrists",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227034,
+  "name": "Waist of The Five Thunders",
+  "slot": "waist",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227035,
+  "name": "Shoulders of The Five Thunders",
+  "slot": "shoulders",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227036,
+  "name": "Legs of The Five Thunders",
+  "slot": "legs",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227037,
+  "name": "Helm of The Five Thunders",
+  "slot": "head",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227038,
+  "name": "Gloves of The Five Thunders",
+  "slot": "hands",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227039,
+  "name": "Boots of The Five Thunders",
+  "slot": "feet",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ },
+ {
+  "id": 227040,
+  "name": "Chest of The Five Thunders",
+  "slot": "chest",
+  "set": "The Five Thunders",
+  "classes": [
+   "shaman"
+  ]
+ }
+]

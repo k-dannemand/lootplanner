@@ -102,6 +102,10 @@ def _item(item: dict[str, Any]) -> dict[str, Any]:
         'suffix': item.get('suffix', 0) or 0,
         'wowhead_url': WOWHEAD_ITEM.format(id=int(item['id'])),
     }
+    if item.get('source'):
+        # 'pvp' (Rank 14-våben) eller 'quest' (0.5-sæt-opgraderinger,
+        # kd 25/12-26: Five Thunders m.fl.) — UI'et badger rækken derefter.
+        public['source'] = item['source']
     if item.get('set'):
         public['set'] = item['set']
         public['set_equipped'] = int(item.get('set_equipped', 0))
