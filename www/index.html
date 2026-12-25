@@ -424,6 +424,9 @@ const state = {
   // PvP-våben i solo (kds toggle-oenske 25/12-26): default TIL — det er
   // pointen med solo-visningen; skiftet huskes som raid-togglen.
   showPvp: localStorage.getItem('lp-show-pvp') !== '0',
+  // 📜 Quest (kd 25/12-26): 0.5-opgraderingssæt m.fl. — egen toggle som
+  // raids/pvp, default TIL i solo.
+  showQuest: localStorage.getItem('lp-show-quest') !== '0',
   // Shared-group mode: set in boot from /g/<id>/ URLs; null on the main page.
   group: null,
   // Group-panel UI state (main page only). added: names typed in the panel
@@ -717,6 +720,25 @@ function pvpToggleButton() {
   });
 }
 
+function toggleQuest() {
+  state.showQuest = !state.showQuest;
+  localStorage.setItem('lp-show-quest', state.showQuest ? '1' : '0');
+  render();
+}
+
+function questToggleButton() {
+  const hasQuest = ((state.data && state.data.pvp) || [])
+    .some(entry => (entry.items || []).some(it => it && it.source === 'quest'));
+  if (!hasQuest) return null;
+  return el('button', {
+    class: 'tab-toggle' + (state.showQuest ? ' active' : ''),
+    type: 'button',
+    title: 'Vis/skjul quest-belønninger (0.5-sæt-opgraderinger) i solo',
+    text: '\uD83D\uDCDC Quest' + (state.showQuest ? ' \u2713' : ''),
+    onclick: toggleQuest,
+  });
+}
+
 function raidToggleButton(d) {
   if (!(d.dungeons || []).some(dun => dun.raid)) return null;
   return el('button', {
@@ -750,6 +772,8 @@ function renderTabs() {
   if (state.mode === 'solo') {
     const pvpToggle = pvpToggleButton();
     if (pvpToggle) nav.append(pvpToggle);
+    const questToggle = questToggleButton();
+    if (questToggle) nav.append(questToggle);
   }
   // 'Group'-taben er FJERNET: forsiden ER gruppevisningen, og banneret
   // (LootPlanner-logoet) er hjem-knappen. Set drops er det eneste tilbageværende
@@ -896,11 +920,17 @@ function soloTopUpgrades(data, slug, limit = 10) {
   const rows = [];
   // PvP-våben konkurrerer med på lige vilkår (kds BiS-våben-fund 25/12-26)
   // — men respekterer ⚔ PvP-togglen (kd: som raids, bare i solo).
-  if (state.showPvp) for (const pvpEntry of (data && data.pvp) || []) {
+  for (const pvpEntry of (data && data.pvp) || []) {
     if (pvpEntry.player !== slug) continue;
     for (const it of pvpEntry.items || []) {
       if (!it || !it.simmed || num(it.delta) === null) continue;
-      rows.push(Object.assign({}, it, { dungeon: 'PvP vendor', boss: 'Rank 14 · Honor vendor', pvp: true }));
+      if (it.source === 'quest') {
+        // 📜 Quest-rækker: egen toggle (kd 25/12-26)
+        if (!state.showQuest) continue;
+        rows.push(Object.assign({}, it, { dungeon: 'Quest upgrade', boss: '0.5 quest chain' }));
+      } else if (state.showPvp) {
+        rows.push(Object.assign({}, it, { dungeon: 'PvP vendor', boss: 'Rank 14 · Honor vendor', pvp: true }));
+      }
     }
   }
   for (const dun of (data && data.dungeons) || []) {
@@ -1191,13 +1221,13 @@ function renderSolo() {
   }
 
   // PvP upgrades (kd 25/12-26): Premier GM/HWL-våben — samme sim, anden kilde.
-  const pvpPanel = soloPanel('PvP & Quest upgrades',
-    'Rank 14 honor weapons and 0.5 quest set upgrades · simmed against your current gear');
+  const pvpPanel = soloPanel('PvP upgrades',
+    'Rank 14 honor weapons · simmed against your current gear');
   const pvpItems = [];
   for (const pvpEntry of ((state.data && state.data.pvp) || [])) {
     if (pvpEntry.player !== state.soloPlayer) continue;
     for (const it of pvpEntry.items || []) {
-      if (it && it.simmed) pvpItems.push(it);
+      if (it && it.simmed && it.source !== 'quest') pvpItems.push(it);
     }
   }
   pvpItems.sort((a, b) => (num(b.delta) ?? -Infinity) - (num(a.delta) ?? -Infinity));
@@ -1225,8 +1255,45 @@ function renderSolo() {
     pvpPanel.append(pvpTable);
   }
 
+  // 📜 Quest-panel (kd 25/12-26): alt der skaffes via quests og er en
+  // upgrade — pt. 0.5-sæt-opgraderingerne; kataloget udvides let.
+  const questPanel = soloPanel('Quest upgrades',
+    'Quest-obtained upgrades (0.5 set chains) · simmed against your current gear');
+  const questItems = [];
+  for (const pvpEntry of ((state.data && state.data.pvp) || [])) {
+    if (pvpEntry.player !== state.soloPlayer) continue;
+    for (const it of pvpEntry.items || []) {
+      if (it && it.simmed && it.source === 'quest') questItems.push(it);
+    }
+  }
+  questItems.sort((a, b) => (num(b.delta) ?? -Infinity) - (num(a.delta) ?? -Infinity));
+  if (!questItems.length) {
+    questPanel.append(el('div', { class: 'solo-empty',
+      text: 'No quest-obtained upgrades for this character.' }));
+  } else {
+    const qTable = el('table');
+    qTable.append(el('thead', {}, el('tr', {},
+      el('th', { text: 'Item' }), el('th', { text: 'Delta', class: 'num' }),
+      el('th', { text: 'Source' }))));
+    const qBody = el('tbody');
+    for (const it of questItems) {
+      const link = el('a', {
+        href: it.wowhead_url || ('https://www.wowhead.com/forever/item=' + (it.id != null ? it.id : '')),
+        target: '_blank', rel: 'noopener',
+        text: it.name || ('item #' + it.id),
+      });
+      qBody.append(el('tr', { class: 'row' },
+        el('td', {}, link, ' ', questBadge(), ' ', boeBadge(it)),
+        el('td', { class: 'num' }, deltaSpan(it)),
+        el('td', { text: '0.5 quest chain' + (it.set ? ' · ' + it.set : '') })));
+    }
+    qTable.append(qBody);
+    questPanel.append(qTable);
+  }
+
   panels.append(upgradePanel, placePanel, buyPanel);
   if (state.showPvp) panels.append(pvpPanel);
+  if (state.showQuest) panels.append(questPanel);
   panels.append(tierPanel);
   box.append(panels);
 }
@@ -1279,7 +1346,8 @@ function collectSetRows() {
     }
     // 0.5-quest-opgraderingerne (planner['pvp'] med source 'quest') er ikke
     // instans-drops — men de ER tier-progress og hører hjemme i panelet.
-    for (const entry of ((state.data && state.data.pvp) || [])) {
+    // 📜-togglen (kd 25/12-26) gælder også her.
+    if (state.showQuest) for (const entry of ((state.data && state.data.pvp) || [])) {
       if (entry.player !== state.soloPlayer) continue;
       for (const it of entry.items || []) {
         if (!it || !it.set || it.source !== 'quest') continue;
