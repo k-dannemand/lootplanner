@@ -514,8 +514,24 @@ function boeBadge(item) {
 function pvpBadge() {
   return el('span', {
     class: 'pvp-badge', title: 'PvP vendor item — Rank 14 · Honor vendor',
-    text: '⚔ PvP',
+    text: '\u2694 PvP',
   });
+}
+
+// 📜 Quest (kd 25/12-26): 0.5-opgraderingssættene — Five Thunders m.fl.
+function questBadge() {
+  return el('span', {
+    class: 'quest-badge',
+    title: '0.5 quest chain — upgrade of your class dungeon set (base piece + materials)',
+    text: '\uD83D\uDCDC Quest',
+  });
+}
+
+function sourceBadge(it) {
+  if (!it) return null;
+  if (it.source === 'quest') return questBadge();
+  if (it.pvp || it.source === 'pvp') return pvpBadge();
+  return null;
 }
 
 function playersOf(data) { return (data && data.characters) || []; }
