@@ -413,7 +413,9 @@ const state = {
   data: null, view: 'group', setsGrouping: 'set', expanded: new Set(),
   mode: localStorage.getItem('lp-mode') === 'solo' ? 'solo' : 'group',
   groupView: 'group', soloPlayer: localStorage.getItem('lp-solo-player'),
-  showRaids: localStorage.getItem('lp-show-raids') === '1',
+  // Raids-synlighed er MODE-SCOPED (kd 25/12-26): solo default TIL (som PvP —
+  // 'hvad kan jeg faa'), gruppe default FRA (dungeon-fokus). Egen toggle pr. mode.
+
   // PvP-våben i solo (kds toggle-oenske 25/12-26): default TIL — det er
   // pointen med solo-visningen; skiftet huskes som raid-togglen.
   showPvp: localStorage.getItem('lp-show-pvp') !== '0',
@@ -659,9 +661,20 @@ function selectSoloPlayer(slug) {
   render();
 }
 
+function raidsShown() {
+  const key = 'lp-show-raids-' + (state.mode || 'group');
+  const stored = localStorage.getItem(key);
+  if (stored !== null) return stored === '1';
+  return state.mode === 'solo';  // default: TIL i solo, FRA i gruppe
+}
+
 function toggleRaids() {
-  state.showRaids = !state.showRaids;
-  localStorage.setItem('lp-show-raids', state.showRaids ? '1' : '0');
+  const key = 'lp-show-raids-' + (state.mode || 'group');
+  const stored = localStorage.getItem(key);
+  const next = stored === null
+    ? state.mode !== 'solo'   // fra default → mod den anden retning
+    : stored !== '1';
+  localStorage.setItem(key, next ? '1' : '0');
   render();
 }
 
@@ -686,10 +699,10 @@ function pvpToggleButton() {
 function raidToggleButton(d) {
   if (!(d.dungeons || []).some(dun => dun.raid)) return null;
   return el('button', {
-    class: 'tab-toggle' + (state.showRaids ? ' active' : ''),
+    class: 'tab-toggle' + (raidsShown() ? ' active' : ''),
     type: 'button',
     title: 'Vis/skjul raids (Barrow Deeps, Hyjal Summit, Onyxia\u2019s Lair)',
-    text: '\u2694 Raids' + (state.showRaids ? ' \u2713' : ''),
+    text: '\u2694 Raids' + (raidsShown() ? ' \u2713' : ''),
     onclick: toggleRaids,
   });
 }
@@ -751,7 +764,7 @@ function currentDungeons() {
   const d = state.data || {};
   let dungeons = Array.isArray(d.dungeons) ? d.dungeons.slice() : [];
   // Raid-toggle (default off): raids only appear when explicitly enabled.
-  if (!state.showRaids) dungeons = dungeons.filter(dun => !dun.raid);
+  if (!raidsShown()) dungeons = dungeons.filter(dun => !dun.raid);
   if (state.view === 'group') {
     dungeons.sort((a, b) => (num(b.group_gain) ?? -Infinity) - (num(a.group_gain) ?? -Infinity));
   } else {
@@ -870,7 +883,7 @@ function soloTopUpgrades(data, slug, limit = 10) {
     }
   }
   for (const dun of (data && data.dungeons) || []) {
-    if (dun.raid && !state.showRaids) continue;  // ⚔-togglen gælder også i solo
+    if (dun.raid && !raidsShown()) continue;  // ⚔-togglen gælder også i solo
     const player = (dun.players || []).find(p => p && p.slug === slug);
     for (const item of (player && Array.isArray(player.items) && player.items) || []) {
       if (!item || !item.simmed || num(item.delta) === null) continue;
@@ -889,7 +902,7 @@ function soloTopUpgrades(data, slug, limit = 10) {
 
 function soloDungeonRank(data, slug) {
   const rows = ((data && data.dungeons) || []).filter(
-    dun => !dun.raid || state.showRaids,  // ⚔-togglen gælder også i solo
+    dun => !dun.raid || raidsShown(),  // ⚔-togglen gælder også i solo
   ).map(dun => {
     const player = (dun.players || []).find(p => p && p.slug === slug);
     const items = (player && Array.isArray(player.items) && player.items) || [];
@@ -912,9 +925,8 @@ function soloRaidPill(dun) {
 }
 
 function openSoloDungeon(dun) {
-  if (dun.raid && !state.showRaids) {
-    state.showRaids = true;
-    localStorage.setItem('lp-show-raids', '1');
+  if (dun.raid && !raidsShown()) {
+    localStorage.setItem('lp-show-raids-' + (state.mode || 'group'), '1');
   }
   state.view = state.soloPlayer;
   const key = state.soloPlayer + '|' + (dun.dungeon || dun.map_id);
@@ -1109,7 +1121,7 @@ function renderSolo() {
     + 'sorted by gold per DPS');
   const buyRows = [];
   for (const dun of ((state.data && state.data.dungeons) || [])) {
-    if (dun.raid && !state.showRaids) continue;
+    if (dun.raid && !raidsShown()) continue;
     const player = (dun.players || []).find(p => p && p.slug === state.soloPlayer);
     for (const it of (player && player.items) || []) {
       if (it && it.boe && (num(it.delta) ?? -Infinity) > 0 && it.simmed) {
@@ -1223,7 +1235,7 @@ function collectSetRows() {
     );
     for (const d of drops) {
       if (!d || !d.set) continue;
-      if (raidDungeons.has(d.dungeon) && !state.showRaids) continue;
+      if (raidDungeons.has(d.dungeon) && !raidsShown()) continue;
       rows.push({ set: d.set, dungeon: d.dungeon || '–', boss: d.boss || '',
                   slug: d.player, item: d, status: d.status || 'won' });
     }
