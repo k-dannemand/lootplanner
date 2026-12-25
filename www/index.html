@@ -1107,18 +1107,25 @@ function renderSolo() {
   // by set, worn-count, and every pool piece with its drop source + sim delta.
   const tierPanel = soloPanel('Tier sets',
     'Your set progress · pieces grouped by set, drop source and sim value');
-  const tierRows = ((state.data && state.data.set_drops) || [])
-    .filter(r => r && r.player === state.soloPlayer && r.set)
-    // Kun RELEVANTE sæt: karakterens klasse-tier + sæt der faktisk bæres.
-    // (set_drops rummer alle sæt for alle spillere — Beaststalker til en
-    // shaman er støj, ikke information.)
+  // Rækker via collectSetRows(): pool-sætene PLUS quest-opgraderingerne
+  // (Five Thunders m.fl.) — quest-rækkerne bærer source 'quest' og badge'cs
+  // med 📜 (kd 25/12-26). Fladgøres: forbrugeren læser rækken direkte.
+  const tierRows = collectSetRows()
+    .filter(r => r && r.slug === state.soloPlayer && r.set)
+    // Kun RELEVANTE sæt: karakterens klasse-tier + quest-opgradering + sæt
+    // der faktisk bæres. (set_drops rummer alle sæt for alle spillere —
+    // Beaststalker til en shaman er støj, ikke information.)
     .filter(r => {
       const soloChar = playersOf(state.data).find(c => c.slug === state.soloPlayer);
       const tier = classTierSet(soloChar);
       const upg = classUpgradeSet(soloChar);  // 0.5-opgraderingen hører med
       return (tier && r.set === tier) || (upg && r.set === upg)
-        || (num(r.set_equipped) ?? 0) > 0;
-    });
+        || (num(r.item.set_equipped) ?? 0) > 0;
+    })
+    .map(r => Object.assign({}, r.item, {
+      set: r.set, dungeon: r.dungeon, boss: r.boss,
+      set_equipped: r.item.set_equipped ?? 0,
+    }));
   if (!tierRows.length) {
     tierPanel.append(el('div', { class: 'solo-empty', text: 'No set pieces in the pool for this character.' }));
   } else {
@@ -1154,7 +1161,7 @@ function renderSolo() {
           text: piece.name || ('item #' + piece.id),
         });
         tierBody.append(el('tr', { class: 'row' },
-          el('td', {}, link, boeBadge(piece),
+          el('td', {}, link, sourceBadge(piece), boeBadge(piece),
             piece.set_bonus_pending ? el('span', { class: 'set-bonus-warn', title: 'Set bonus activates — the shown number is understated', text: ' ⚠' }) : null),
           el('td', { class: 'num' }, deltaSpan(piece)),
           el('td', {}, el('span', { class: 'solo-dungeon-badge', text: piece.dungeon || '–' }),
