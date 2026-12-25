@@ -329,10 +329,14 @@
   }
   @media (max-width: 900px) { .sheet-wrap { grid-template-columns: 1fr; } }
   .sheet-id { display: flex; flex-direction: column; gap: .3rem; }
+  /* CDN'en leverer KUN 84x84-avatarer (main/inset = 403, verificeret) —
+  billedet vises i NATIV stoerrelse, aldrig opskalet (kd 25/12-26). */
   .sheet-avatar {
-    width: 180px; height: auto; border-radius: 8px;
-    border: 1px solid var(--border-soft); image-rendering: auto;
+    width: 84px; height: 84px; border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    box-shadow: 0 0 0 3px rgba(255,255,255,.06);
   }
+  .sheet-name { margin-top: .4rem; }
   .sheet-name { font-size: 1.3rem; font-weight: 700; }
   .sheet-sub { font-size: .85rem; opacity: .9; }
   .sheet-talents, .sheet-prof { font-size: .85rem; margin-top: .4rem; }
