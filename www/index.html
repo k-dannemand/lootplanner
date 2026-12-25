@@ -362,7 +362,7 @@
 </head>
 <body>
 <header>
-  <h1 id="brand-home" title="Tilbage til forsiden" role="button" tabindex="0">LootPlanner</h1>
+  <h1 id="brand-home" title="Back to the front page" role="button" tabindex="0">LootPlanner</h1>
   <span class="meta" id="meta-build"></span>
   <span class="meta" id="meta-generated"></span>
   <span class="meta" id="meta-stats"></span>
@@ -604,7 +604,7 @@ function renderTabs() {
   nav.textContent = '';
   const d = state.data || {};
   const modes = el('div', { class: 'mode-switch', role: 'group', 'aria-label': 'Visning' });
-  for (const [id, label] of [['group', 'Gruppe'], ['solo', 'Solo']]) {
+  for (const [id, label] of [['group', 'Group'], ['solo', 'Solo']]) {
     modes.append(el('button', {
       class: state.mode === id ? 'active' : '',
       type: 'button',
@@ -834,7 +834,7 @@ function renderSolo() {
     return;
   }
 
-  const chips = el('div', { class: 'solo-players', role: 'group', 'aria-label': 'Vælg karakter' });
+  const chips = el('div', { class: 'solo-players', role: 'group', 'aria-label': 'Choose character' });
   for (const c of playersOf(state.data)) {
     const baseline = num(c.baseline_dps);
     chips.append(el('button', {
@@ -850,15 +850,15 @@ function renderSolo() {
 
   const panels = el('div', { class: 'solo-panels' });
   const upgrades = soloTopUpgrades(state.data, state.soloPlayer);
-  const upgradePanel = soloPanel('Dine største upgrades',
-    'Top 10 simmede items på tværs af alle instanser · klik åbner instansen');
+  const upgradePanel = soloPanel('Your biggest upgrades',
+    'Top 10 simmed items across all instances · click opens the instance');
   if (!upgrades.length) {
-    upgradePanel.append(el('div', { class: 'solo-empty', text: 'Ingen simmede upgrades endnu.' }));
+    upgradePanel.append(el('div', { class: 'solo-empty', text: 'No simmed upgrades yet.' }));
   } else {
     const table = el('table');
     table.append(el('thead', {}, el('tr', {},
       el('th', { text: 'Item' }), el('th', { text: 'Delta', class: 'num' }),
-      el('th', { text: 'Instans' }), el('th', { text: 'Boss' }), el('th', { text: 'Slot' }))));
+      el('th', { text: 'Instance' }), el('th', { text: 'Boss' }), el('th', { text: 'Slot' }))));
     const body = el('tbody');
     for (const item of upgrades) {
       const itemLink = el('a', {
@@ -868,12 +868,12 @@ function renderSolo() {
         onclick: (ev) => ev.stopPropagation(),  // link = tooltip/ny fane, række = åbn instans
       });
       body.append(el('tr', {
-        class: 'row', title: 'Åbn ' + item.dungeon,
+        class: 'row', title: 'Open ' + item.dungeon,
         onclick: () => openSoloDungeon(item.source),
       },
       el('td', { 'data-label': 'Item' }, itemLink),
       el('td', { 'data-label': 'Delta', class: 'num' }, deltaSpan(item)),
-      el('td', { 'data-label': 'Instans' }, el('span', { class: 'solo-dungeon-badge', text: item.dungeon })),
+      el('td', { 'data-label': 'Instance' }, el('span', { class: 'solo-dungeon-badge', text: item.dungeon })),
       el('td', { 'data-label': 'Boss', text: item.boss || '–' }),
       el('td', { 'data-label': 'Slot', text: item.slot || '–' })));
     }
@@ -882,25 +882,25 @@ function renderSolo() {
   }
 
   const places = soloDungeonRank(state.data, state.soloPlayer);
-  const placePanel = soloPanel('Bedste steder at køre',
-    'Rangeret efter din samlede gain · antal upgrades med positiv delta');
+  const placePanel = soloPanel('Best places to run',
+    'Ranked by your total gain · number of upgrades with positive delta');
   if (!places.length) {
-    placePanel.append(el('div', { class: 'solo-empty', text: 'Ingen instansdata.' }));
+    placePanel.append(el('div', { class: 'solo-empty', text: 'No instance data.' }));
   } else {
     const table = el('table');
     table.append(el('thead', {}, el('tr', {},
-      el('th', { text: 'Instans' }), el('th', { text: 'Din gain', class: 'num' }),
+      el('th', { text: 'Instance' }), el('th', { text: 'Your gain', class: 'num' }),
       el('th', { text: 'Upgrades', class: 'num' }))));
     const body = el('tbody');
     for (const place of places) {
       body.append(el('tr', {
-        class: 'row', title: 'Åbn ' + place.dungeon,
+        class: 'row', title: 'Open ' + place.dungeon,
         onclick: () => openSoloDungeon(place.source),
       },
-      el('td', { 'data-label': 'Instans' },
+      el('td', { 'data-label': 'Instance' },
         el('span', { class: 'solo-dungeon-badge', text: place.dungeon }),
         soloRaidPill(place.source)),
-      el('td', { 'data-label': 'Din gain', class: 'num ' + gainClass(place.gain), text: fmt(place.gain) }),
+      el('td', { 'data-label': 'Your gain', class: 'num ' + gainClass(place.gain), text: fmt(place.gain) }),
       el('td', { 'data-label': 'Upgrades', class: 'num', text: place.upgrades })));
     }
     table.append(body);
