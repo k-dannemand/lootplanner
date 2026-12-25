@@ -321,8 +321,12 @@
   }
   .solo-empty { color: var(--text-dim); font-style: italic; padding: .5rem 0; }
   /* Tier sets-panelet (25/12-26): fylder hele bredden under de to første paneler. */
-  .solo-panels > .solo-panel:nth-child(3),
-  .solo-panels > .solo-panel:nth-child(4) { grid-column: 1 / -1; }
+  .solo-panels > .solo-panel:nth-child(n + 3) { grid-column: 1 / -1; }
+  .pvp-badge {
+    display: inline-block; margin-left: .2rem; padding: .05rem .4rem;
+    border-radius: 999px; font-size: .7rem; font-weight: 700;
+    background: #3a2530; border: 1px solid #7a3b4f; color: #e88;
+  }
   .boe-badge {
     display: inline-block; margin-left: .35rem; padding: .05rem .4rem;
     border-radius: 999px; font-size: .7rem; font-weight: 700;
@@ -497,6 +501,13 @@ function boeBadge(item) {
     text: price ? '💰 ' + (fmtGold(price.min_buyout) ?? '—') : '💰 BoE',
   });
 }
+function pvpBadge() {
+  return el('span', {
+    class: 'pvp-badge', title: 'PvP vendor item — Rank 14 · Honor vendor',
+    text: '⚔ PvP',
+  });
+}
+
 function playersOf(data) { return (data && data.characters) || []; }
 function playerBySlug(data, slug) {
   return playersOf(data).find(c => c && c.slug === slug) || null;
@@ -823,6 +834,14 @@ function playerPanels(dun, slugs) {
 // ---------- solo aggregations ----------
 function soloTopUpgrades(data, slug, limit = 10) {
   const rows = [];
+  // PvP-våben konkurrerer med på lige vilkår (kds BiS-våben-fund 25/12-26).
+  for (const pvpEntry of (data && data.pvp) || []) {
+    if (pvpEntry.player !== slug) continue;
+    for (const it of pvpEntry.items || []) {
+      if (!it || !it.simmed || num(it.delta) === null) continue;
+      rows.push(Object.assign({}, it, { dungeon: 'PvP vendor', boss: 'Rank 14 · Honor vendor', pvp: true }));
+    }
+  }
   for (const dun of (data && data.dungeons) || []) {
     if (dun.raid && !state.showRaids) continue;  // ⚔-togglen gælder også i solo
     const player = (dun.players || []).find(p => p && p.slug === slug);
@@ -934,7 +953,7 @@ function renderSolo() {
         class: 'row', title: 'Open ' + item.dungeon,
         onclick: () => openSoloDungeon(item.source),
       },
-      el('td', { 'data-label': 'Item' }, itemLink, ' ', boeBadge(item)),
+      el('td', { 'data-label': 'Item' }, itemLink, ' ', boeBadge(item), item.pvp ? ' ' : null, item.pvp ? pvpBadge() : null),
       el('td', { 'data-label': 'Delta', class: 'num' }, deltaSpan(item)),
       el('td', { 'data-label': 'Instance' }, el('span', { class: 'solo-dungeon-badge', text: item.dungeon })),
       el('td', { 'data-label': 'Boss', text: item.boss || '–' }),
@@ -1109,7 +1128,42 @@ function renderSolo() {
     buyPanel.append(buyTable);
   }
 
-  panels.append(upgradePanel, placePanel, buyPanel, tierPanel);
+  // PvP upgrades (kd 25/12-26): Premier GM/HWL-våben — samme sim, anden kilde.
+  const pvpPanel = soloPanel('PvP upgrades',
+    'Rank 14 honor weapons · simmed against your current gear');
+  const pvpItems = [];
+  for (const pvpEntry of ((state.data && state.data.pvp) || [])) {
+    if (pvpEntry.player !== state.soloPlayer) continue;
+    for (const it of pvpEntry.items || []) {
+      if (it && it.simmed) pvpItems.push(it);
+    }
+  }
+  pvpItems.sort((a, b) => (num(b.delta) ?? -Infinity) - (num(a.delta) ?? -Infinity));
+  if (!pvpItems.length) {
+    pvpPanel.append(el('div', { class: 'solo-empty',
+      text: 'No PvP weapon candidates for this character.' }));
+  } else {
+    const pvpTable = el('table');
+    pvpTable.append(el('thead', {}, el('tr', {},
+      el('th', { text: 'Item' }), el('th', { text: 'Delta', class: 'num' }),
+      el('th', { text: 'Cost' }))));
+    const pvpBody = el('tbody');
+    for (const it of pvpItems) {
+      const link = el('a', {
+        href: it.wowhead_url || ('https://www.wowhead.com/forever/item=' + (it.id != null ? it.id : '')),
+        target: '_blank', rel: 'noopener',
+        text: it.name || ('item #' + it.id),
+      });
+      pvpBody.append(el('tr', { class: 'row' },
+        el('td', {}, link, ' ', pvpBadge(), ' ', boeBadge(it)),
+        el('td', { class: 'num' }, deltaSpan(it)),
+        el('td', { text: 'Rank 14 · Honor' })));
+    }
+    pvpTable.append(pvpBody);
+    pvpPanel.append(pvpTable);
+  }
+
+  panels.append(upgradePanel, placePanel, buyPanel, pvpPanel, tierPanel);
   box.append(panels);
 }
 

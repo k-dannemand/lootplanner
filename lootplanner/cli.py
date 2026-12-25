@@ -113,6 +113,8 @@ def load_player_state(
         'equipment': equipment,
         'talentsString': build_talents_string(config, armory.get('talents') or []),
         'race': race_proto(armory['race']),
+        # Faction fra armory (PvP-katalog-filtrering, 25/12-26).
+        'faction': armory.get('faction') or '',
         'professions': professions,
         'armory_equipment': armory['equipment'],
         'build': build,
@@ -390,6 +392,44 @@ def run(args: argparse.Namespace) -> Path:
         state['config']['slug']: state['config']['class_name']
         for state in states
     }
+    # PvP-kandidater (kd 25/12-26): Premier GM/HWL-våben fra data/pvp_items.json
+    # — ikke instans-drops, so simmes i deres egen koere og publiceres som
+    # planner['pvp'] (additive). Factionafiltrering via armoryens faction-felt;
+    # hand-paritets- og equip-regler gaelder automatisk via prefilter_item.
+    pvp_rows: list[dict[str, Any]] = []
+    pvp_catalog_path = ROOT / 'data' / 'pvp_items.json'
+    if pvp_catalog_path.exists():
+        pvp_catalog = json.loads(pvp_catalog_path.read_text(encoding='utf-8'))
+        for state in states:
+            faction = str(state.get('faction') or '').lower()
+            for cand in pvp_catalog:
+                if faction and cand.get('faction') \
+                        and cand['faction'] not in faction:
+                    continue
+                row = prefilter_item(state, cand, item_data,
+                                     float(group.get('min_gain_threshold',
+                                                     config.get(
+                                                         'min_gain_threshold',
+                                                         5))))
+                if row is None:
+                    continue
+                row['player'] = state['config']['slug']
+                row['item'] = {'id': row['id'], 'name': row['name']}
+                row['dungeon'] = 'PvP vendor'
+                row['boss'] = 'Rank 14 · Honor vendor'
+                row['pvp'] = True
+                pvp_rows.append(row)
+        if pvp_rows:
+            log(f'pvp: {len(pvp_rows)} Premier-våben-kandidater '
+                f'på tværs af {len(states)} karakterer')
+            run_candidate_queue(
+                queue_states, pvp_rows, engine, sim_cache,
+                RuntimeCap(600),
+                {state['config']['slug']: state['baseline_dps']
+                 for state in states},
+                full=args.full,
+            )
+    pvp_simmed = [row for row in pvp_rows if row.get('delta') is not None]
     scored = score_results(
         rows, float(group.get('badge_threshold_dps', 15)),
         player_classes=player_classes,
@@ -407,6 +447,7 @@ def run(args: argparse.Namespace) -> Path:
         args.output, states, scored, build, stats,
         alert_threshold=float(group.get('alert_threshold_dps', 15)),
         set_drops=set_drops,
+        pvp=pvp_simmed,
     )
     # Hover-tooltip database: alle kandidater + alles equipped gear,
     # saadan viser 'replaces'-items ogsaa tooltips.
