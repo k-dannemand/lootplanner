@@ -916,7 +916,15 @@ function renderSolo() {
   const tierPanel = soloPanel('Tier sets',
     'Your set progress · pieces grouped by set, drop source and sim value');
   const tierRows = ((state.data && state.data.set_drops) || [])
-    .filter(r => r && r.player === state.soloPlayer && r.set);
+    .filter(r => r && r.player === state.soloPlayer && r.set)
+    // Kun RELEVANTE sæt: karakterens klasse-tier + sæt der faktisk bæres.
+    // (set_drops rummer alle sæt for alle spillere — Beaststalker til en
+    // shaman er støj, ikke information.)
+    .filter(r => {
+      const soloChar = playersOf(state.data).find(c => c.slug === state.soloPlayer);
+      const tier = classTierSet(soloChar);
+      return (tier && r.set === tier) || (num(r.set_equipped) ?? 0) > 0;
+    });
   if (!tierRows.length) {
     tierPanel.append(el('div', { class: 'solo-empty', text: 'No set pieces in the pool for this character.' }));
   } else {
@@ -966,6 +974,21 @@ function renderSolo() {
 }
 
 // ---------- render: set drops tab ----------
+// Klasse-tier-sæt i poolen (alle 9 klasser; warrior/paladin har ingen
+// plate-tier denne sæson). Bruges af både gruppe-fanens tier-tæller og
+// solo-panelets sæt-filter.
+function classTierSet(character) {
+  const ch = String((character && (character.class || character.class_name)) || '').toLowerCase();
+  if (ch.includes('shaman')) return 'The Elements';
+  if (ch.includes('warlock')) return 'Dreadmist Raiment';
+  if (ch.includes('druid')) return 'Wildheart Raiment';
+  if (ch.includes('mage')) return "Magister's Regalia";
+  if (ch.includes('priest')) return 'Vestments of the Devout';
+  if (ch.includes('hunter')) return 'Beaststalker Armor';
+  if (ch.includes('rogue')) return 'Shadowcraft Armor';
+  return null;  // warrior/paladin: ingen klasse-tier i poolen
+}
+
 function collectSetRows() {
   const drops = (state.data && state.data.set_drops) || [];
   if (Array.isArray(drops) && drops.length) {
@@ -1183,8 +1206,8 @@ function renderTable() {
         if (e.dungeon !== (dun.dungeon || dun.map_id)) continue;
         if (e.status === 'worn') continue;
         const ch = ((c => (c && (c.class || c.class_name)) || '')(playersOf(state.data).find(c => c.slug === e.player)) || '').toLowerCase();
-        const ownTier = ch.includes('shaman') ? 'elements' : ch.includes('warlock') ? 'dreadmist' : ch.includes('druid') ? 'wildheart' : null;
-        if (!ownTier || !String(e.set || '').toLowerCase().includes(ownTier)) continue;
+        const ownTier = classTierSet({ class: ch });
+        if (!ownTier || !String(e.set || '').toLowerCase().includes(ownTier.split(' ')[0].toLowerCase())) continue;
         const key = (e.player || '') + '|' + (e.id ?? '') + '|' + (e.suffix ?? 0);
         if (seen.has(key)) continue;
         seen.add(key);
