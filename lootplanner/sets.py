@@ -2,9 +2,14 @@
 
 wowsims/forever only registers set bonuses for raid/PvP/ZG/AQ sets (the
 ``SIMULATED_SETS`` names below, extracted from sim/{druid,shaman,warlock}/
-item_sets.go in the forever repo). Dungeon sets — Wildheart Raiment,
-Feralheart Raiment, The Elements, Dreadmist Raiment and the rest of the
-pool — have NO bonuses in the sim engine: their pieces sim as plain stats.
+item_sets.go in the forever repo). The 25/12-26 re-extraction (kd GitHub-tjek): dungeon-saettene ER
+registeret i motorens faelles fil (sim/common/forever/items_sets.go) — den
+oprindelige 23/12-udtraekning laeste KUN per-klasse-filerne og fejlede dermed
+samtlig pool-saet. Bonuserne har vaeret regnet med i alle sims hele tiden;
+vaerdi-markeringen ('understated') paa disse saet var falsk positive.
+item_sets_auto_gen.go er SKALLER (96 navngivne saet, tomme bonus-maps,
+'TODO: Manual implementation') — de taeler IKKE som simulerede; kun de
+strukturerede filer (items_sets.go, shared, per-klasse) har reelle bonuser.
 
 The planner therefore bakes a per-player annotation into every set item:
 
@@ -29,19 +34,86 @@ BONUS_THRESHOLDS = (2, 4, 6, 8)
 # 2026-12-23 against sim/{druid,shaman,warlock}/item_sets.go). Their pieces
 # never get the understated-flag: the full sim already includes the bonus.
 SIMULATED_SETS = {
-    "Champion's Dreadgear", "Champion's Refuge", "Champion's Threads",
-    "Champion's Wildhide", 'Demonheart Raiment', "Demoniac's Threads",
-    "Doomcaller's Attire", "Field Marshal's Refuge",
-    "Field Marshal's Threads", "Field Marshal's Wildhide",
-    'Gift of the Gathering Storm', 'Grovekeeper Eclipse',
-    'Grovekeeper Ferocity', 'Grovekeeper Rage', "Haruspex's Garb",
-    'Implements of Unspoken Names', "Lieutenant Commander's Dreadgear",
-    "Lieutenant Commander's Refuge", "Lieutenant Commander's Threads",
-    "Lieutenant Commander's Wildhide", 'Plagueheart Raiment',
-    "Stormcaller's Garb", 'Symbols of Unending Life', 'The Earthshatterer',
-    'The Spiritcaller', "The Spiritcaller's Rage",
-    "The Spiritcaller's Storm", "Warlord's Refuge", "Warlord's Threads",
+    "Battlegear of Eternal Justice",
+    "Battlegear of Heroism",
+    "Battlegear of Valor",
+    "Beastmaster Armor",
+    "Beaststalker Armor",
+    "Blessed Plate",
+    "Bloodmail Regalia",
+    "Bonescythe Armor",
+    "Cadaverous Garb",
+    "Chain of the Scarlet Crusade",
+    "Champion's Dreadgear",
+    "Champion's Refuge",
+    "Champion's Threads",
+    "Champion's Wildhide",
+    "Confessor's Raiment",
+    "Cryptstalker Armor",
+    "Darkmantle Armor",
+    "Deathbone Guardian",
+    "Deathmist Raiment",
+    "Defias Enforcer's Garb",
+    "Defias Leather",
+    "Demonheart Raiment",
+    "Demoniac's Threads",
+    "Doomcaller's Attire",
+    "Dreadmist Raiment",
+    "Feralheart Raiment",
+    "Field Marshal's Refuge",
+    "Field Marshal's Threads",
+    "Field Marshal's Wildhide",
+    "Finery of Infinite Wisdom",
+    "Garments of the Oracle",
+    "Gift of the Gathering Storm",
+    "Grovekeeper Eclipse",
+    "Grovekeeper Ferocity",
+    "Grovekeeper Rage",
+    "Haruspex's Garb",
+    "Imperial Plate",
+    "Implements of Unspoken Names",
+    "Justice Armor",
+    "Justice Battlegear",
+    "Justice Battleplate",
+    "Krol'dok Battlegear",
+    "Lieutenant Commander's Dreadgear",
+    "Lieutenant Commander's Refuge",
+    "Lieutenant Commander's Threads",
+    "Lieutenant Commander's Wildhide",
+    "Lightforge Armor",
+    "Magister's Regalia",
+    "Necropile Raiment",
+    "Partners in Crime",
+    "Plagueheart Raiment",
+    "Raiments of Conviction",
+    "Redemption Armor",
+    "Rotmender's Raiment",
+    "Shadowcraft Armor",
+    "Sorcerer's Regalia",
+    "Soulforge Armor",
+    "Spider's Kiss",
+    "Stormcaller's Garb",
+    "Striker's Garb",
+    "Symbols of Unending Life",
+    "Teachings of the Furbolgs",
+    "The Earthshatterer",
+    "The Elements",
+    "The Five Thunders",
+    "The Gladiator",
+    "The Spiritcaller",
+    "The Spiritcaller's Rage",
+    "The Spiritcaller's Storm",
+    "Trappings of the Unseen Path",
+    "Vestments of Conviction",
+    "Vestments of Faith",
+    "Vestments of the Devout",
+    "Vestments of the Virtuous",
+    "Violet Sorcerer's Vestments",
+    "Warlord's Refuge",
+    "Warlord's Threads",
     "Warlord's Wildhide",
+    "Wildheart Raiment",
+    "Wildstalker Armor",
 }
 
 
