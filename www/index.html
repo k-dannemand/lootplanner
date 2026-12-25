@@ -320,6 +320,10 @@
     border-radius: 999px; padding: .12rem .55rem; font-size: .75rem; font-weight: 700;
   }
   .solo-empty { color: var(--text-dim); font-style: italic; padding: .5rem 0; }
+  /* Tier sets-panelet (25/12-26): fylder hele bredden under de to første paneler. */
+  .solo-panels > .solo-panel:nth-child(3) { grid-column: 1 / -1; }
+  .solo-set-name { font-weight: 700; white-space: nowrap; }
+  .set-bonus-warn { color: #d8a03e; cursor: help; }
   @media (max-width: 1000px) { .solo-panels { grid-template-columns: 1fr; } }
 
   /* WoW-klassefarver paa spillernavne — stoe5rste usability-gevinst i gruppe-view */
@@ -906,7 +910,58 @@ function renderSolo() {
     table.append(body);
     placePanel.append(table);
   }
-  panels.append(upgradePanel, placePanel);
+
+  // Tier sets (kd 25/12-26): the selected character's set progress — grouped
+  // by set, worn-count, and every pool piece with its drop source + sim delta.
+  const tierPanel = soloPanel('Tier sets',
+    'Your set progress · pieces grouped by set, drop source and sim value');
+  const tierRows = ((state.data && state.data.set_drops) || [])
+    .filter(r => r && r.player === state.soloPlayer && r.set);
+  if (!tierRows.length) {
+    tierPanel.append(el('div', { class: 'solo-empty', text: 'No set pieces in the pool for this character.' }));
+  } else {
+    const bySet = new Map();
+    for (const r of tierRows) {
+      if (!bySet.has(r.set)) bySet.set(r.set, { worn: r.set_equipped ?? 0, pieces: [] });
+      bySet.get(r.set).pieces.push(r);
+    }
+    const setOrder = [...bySet.entries()].sort((a, b) => {
+      const best = pieces => Math.max(...pieces.map(p => num(p.delta) ?? -Infinity), -Infinity);
+      return (best(b[1].pieces) ?? -Infinity) - (best(a[1].pieces) ?? -Infinity)
+        || a[0].localeCompare(b[0]);
+    });
+    const tierTable = el('table');
+    tierTable.append(el('thead', {}, el('tr', {},
+      el('th', { text: 'Set' }), el('th', { text: 'Worn' }),
+      el('th', { text: 'Piece' }), el('th', { text: 'Delta', class: 'num' }),
+      el('th', { text: 'Drops' }))));
+    const tierBody = el('tbody');
+    for (const [setName, info] of setOrder) {
+      const pieces = info.pieces.slice().sort(
+        (a, b) => (num(b.delta) ?? -Infinity) - (num(a.delta) ?? -Infinity));
+      for (let i = 0; i < pieces.length; i++) {
+        const piece = pieces[i];
+        const link = el('a', {
+          href: piece.wowhead_url || ('https://www.wowhead.com/forever/item=' + (piece.id != null ? piece.id : '')),
+          target: '_blank', rel: 'noopener',
+          text: piece.name || ('item #' + piece.id),
+        });
+        tierBody.append(el('tr', { class: 'row' },
+          i === 0 ? el('td', { class: 'solo-set-name', text: setName + ' (' + pieces.length + ')' })
+                  : el('td', {}),
+          i === 0 ? el('td', { class: 'num', text: String(info.worn) }) : el('td', {}),
+          el('td', {}, link,
+            piece.set_bonus_pending ? el('span', { class: 'set-bonus-warn', title: 'Set bonus activates — the shown number is understated', text: ' ⚠' }) : null),
+          el('td', { class: 'num' }, deltaSpan(piece)),
+          el('td', {}, el('span', { class: 'solo-dungeon-badge', text: piece.dungeon || '–' }),
+            piece.boss ? document.createTextNode(' · ' + piece.boss) : null)));
+      }
+    }
+    tierTable.append(tierBody);
+    tierPanel.append(tierTable);
+  }
+
+  panels.append(upgradePanel, placePanel, tierPanel);
   box.append(panels);
 }
 
