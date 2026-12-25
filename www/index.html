@@ -891,12 +891,35 @@ function renderSolo() {
   if (!places.length) {
     placePanel.append(el('div', { class: 'solo-empty', text: 'No instance data.' }));
   } else {
+    // Tier-tæller pr. instans (kd 25/12-26): relevante sæt-stykker der kan
+    // fås i instansen — samme relevans-filter som Tier sets-panelet.
+    const soloChar = playersOf(state.data).find(c => c.slug === state.soloPlayer);
+    const tierSetName = classTierSet(soloChar);
+    const tierCountFor = (dungeonName) => {
+      const seen = new Set();
+      let count = 0;
+      for (const r of ((state.data && state.data.set_drops) || [])) {
+        if (!r || r.player !== state.soloPlayer || !r.set) continue;
+        if (r.dungeon !== dungeonName) continue;
+        if (r.status === 'worn') continue;  // allerede båret = ikke en mulighed
+        const relevant = (tierSetName && r.set === tierSetName)
+          || (num(r.set_equipped) ?? 0) > 0;
+        if (!relevant) continue;
+        const key = (r.id ?? '') + '|' + (r.suffix ?? 0);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        count += 1;
+      }
+      return count;
+    };
     const table = el('table');
     table.append(el('thead', {}, el('tr', {},
       el('th', { text: 'Instance' }), el('th', { text: 'Your gain', class: 'num' }),
-      el('th', { text: 'Upgrades', class: 'num' }))));
+      el('th', { text: 'Upgrades', class: 'num' }),
+      el('th', { text: 'Tier', class: 'num' }))));
     const body = el('tbody');
     for (const place of places) {
+      const tierCount = tierCountFor(place.dungeon);
       body.append(el('tr', {
         class: 'row', title: 'Open ' + place.dungeon,
         onclick: () => openSoloDungeon(place.source),
@@ -905,7 +928,8 @@ function renderSolo() {
         el('span', { class: 'solo-dungeon-badge', text: place.dungeon }),
         soloRaidPill(place.source)),
       el('td', { 'data-label': 'Your gain', class: 'num ' + gainClass(place.gain), text: fmt(place.gain) }),
-      el('td', { 'data-label': 'Upgrades', class: 'num', text: place.upgrades })));
+      el('td', { 'data-label': 'Upgrades', class: 'num', text: place.upgrades }),
+      el('td', { 'data-label': 'Tier', class: 'num', text: tierCount ? '🧩 ' + tierCount : '–' })));
     }
     table.append(body);
     placePanel.append(table);
