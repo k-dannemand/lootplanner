@@ -322,7 +322,11 @@
   .solo-empty { color: var(--text-dim); font-style: italic; padding: .5rem 0; }
   /* Tier sets-panelet (25/12-26): fylder hele bredden under de to første paneler. */
   .solo-panels > .solo-panel:nth-child(3) { grid-column: 1 / -1; }
-  .solo-set-name { font-weight: 700; white-space: nowrap; }
+  .solo-set-group td {
+    background: var(--chip-bg); border-bottom: 1px solid var(--border);
+    padding: .45rem .6rem;
+  }
+  .solo-set-group + .row td { padding-top: .2rem; }
   .set-bonus-warn { color: #d8a03e; cursor: help; }
   @media (max-width: 1000px) { .solo-panels { grid-template-columns: 1fr; } }
 
@@ -964,24 +968,26 @@ function renderSolo() {
     });
     const tierTable = el('table');
     tierTable.append(el('thead', {}, el('tr', {},
-      el('th', { text: 'Set' }), el('th', { text: 'Worn' }),
       el('th', { text: 'Piece' }), el('th', { text: 'Delta', class: 'num' }),
       el('th', { text: 'Drops' }))));
     const tierBody = el('tbody');
     for (const [setName, info] of setOrder) {
+      // Grupperække pr. sæt (fuld bredde): navn + worn + antal stykker —
+      // så worn-tallet entydigt tilhører SÆTTET, ikke første stykke (kd 25/12).
+      tierBody.append(el('tr', { class: 'solo-set-group' },
+        el('td', { colspan: 3 },
+          el('strong', { text: setName }),
+          document.createTextNode(' · ' + info.worn + ' worn · '
+            + info.pieces.length + ' pieces'))));
       const pieces = info.pieces.slice().sort(
         (a, b) => (num(b.delta) ?? -Infinity) - (num(a.delta) ?? -Infinity));
-      for (let i = 0; i < pieces.length; i++) {
-        const piece = pieces[i];
+      for (const piece of pieces) {
         const link = el('a', {
           href: piece.wowhead_url || ('https://www.wowhead.com/forever/item=' + (piece.id != null ? piece.id : '')),
           target: '_blank', rel: 'noopener',
           text: piece.name || ('item #' + piece.id),
         });
         tierBody.append(el('tr', { class: 'row' },
-          i === 0 ? el('td', { class: 'solo-set-name', text: setName + ' (' + pieces.length + ')' })
-                  : el('td', {}),
-          i === 0 ? el('td', { class: 'num', text: String(info.worn) }) : el('td', {}),
           el('td', {}, link,
             piece.set_bonus_pending ? el('span', { class: 'set-bonus-warn', title: 'Set bonus activates — the shown number is understated', text: ' ⚠' }) : null),
           el('td', { class: 'num' }, deltaSpan(piece)),
