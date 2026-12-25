@@ -294,6 +294,31 @@
   .raid-req .raid-req-note { flex-basis: 100%; color: var(--text-dim); font-size: .72rem; }
   .no-items { color: var(--text-dim); font-style: italic; font-size: .8rem; }
 
+  .mode-switch { display: inline-flex; gap: .4rem; margin-right: .6rem; }
+  #solo-content { margin: .6rem 1.4rem 1rem; }
+  .solo-players { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .9rem; }
+  .solo-player-chip {
+    display: inline-flex; align-items: baseline; gap: .45rem;
+    background: var(--chip-bg); border: 1px solid var(--border-soft);
+    border-radius: 999px; padding: .4rem .75rem; cursor: pointer;
+    font-size: .84rem; font-weight: 700;
+  }
+  .solo-player-chip:hover, .solo-player-chip.active { border-color: currentColor; background: #263041; }
+  .solo-player-chip .baseline { color: var(--text-dim); font-size: .73rem; font-weight: 500; }
+  .solo-panels { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 1rem; }
+  .solo-panel {
+    min-width: 0; background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: .8rem .9rem; box-shadow: 0 2px 10px #00000040;
+  }
+  .solo-panel h2 { margin: 0 0 .35rem; font-size: 1rem; }
+  .solo-panel .solo-subtitle { color: var(--text-dim); font-size: .76rem; margin-bottom: .35rem; }
+  .solo-dungeon-badge {
+    display: inline-block; background: var(--chip-bg); border: 1px solid var(--border-soft);
+    border-radius: 999px; padding: .12rem .55rem; font-size: .75rem; font-weight: 700;
+  }
+  .solo-empty { color: var(--text-dim); font-style: italic; padding: .5rem 0; }
+  @media (max-width: 1000px) { .solo-panels { grid-template-columns: 1fr; } }
+
   /* WoW-klassefarver paa spillernavne — stoe5rste usability-gevinst i gruppe-view */
   .cc-shaman { color: #4d84f0; }
   .cc-mage { color: #69ccf0; }
@@ -354,6 +379,7 @@
 <div id="job-progress" hidden><div id="job-progress-fill"></div></div>
 <div id="cap-warning-slot"></div>
 <nav class="tabs" id="tabs"></nav>
+<section id="solo-content" hidden></section>
 <main><div id="table-slot"></div></main>
 <div id="load-error" hidden></div>
 <footer id="footer"></footer>
@@ -363,6 +389,8 @@
 
 const state = {
   data: null, view: 'group', setsGrouping: 'set', expanded: new Set(),
+  mode: localStorage.getItem('lp-mode') === 'solo' ? 'solo' : 'group',
+  groupView: 'group', soloPlayer: localStorage.getItem('lp-solo-player'),
   showRaids: localStorage.getItem('lp-show-raids') === '1',
   // Shared-group mode: set in boot from /g/<id>/ URLs; null on the main page.
   group: null,
@@ -475,6 +503,8 @@ async function load() {
     const res = await fetch('planner.json?ts=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     state.data = await res.json();
+    ensureSoloPlayer();
+    if (state.mode === 'solo') state.view = state.soloPlayer;
     stopGroupWait();  // a group plan just landed — waiting mode is over
     render();
   } catch (e) {
@@ -510,16 +540,79 @@ function renderHeader() {
   }
 }
 
+function ensureSoloPlayer() {
+  const chars = playersOf(state.data);
+  if (!chars.length) {
+    state.soloPlayer = null;
+    return;
+  }
+  if (!chars.some(c => c && c.slug === state.soloPlayer)) {
+    state.soloPlayer = chars[0].slug;
+    localStorage.setItem('lp-solo-player', state.soloPlayer);
+  }
+}
+
+function setMode(mode) {
+  if (mode !== 'group' && mode !== 'solo') return;
+  if (mode === state.mode) return;
+  if (mode === 'solo') {
+    state.groupView = state.view;
+    ensureSoloPlayer();
+    state.mode = 'solo';
+    state.view = state.soloPlayer;
+  } else {
+    state.mode = 'group';
+    state.view = state.groupView || 'group';
+  }
+  localStorage.setItem('lp-mode', mode);
+  render();
+}
+
+function selectSoloPlayer(slug) {
+  if (!playerBySlug(state.data, slug)) return;
+  state.soloPlayer = slug;
+  state.view = slug;
+  localStorage.setItem('lp-solo-player', slug);
+  render();
+}
+
 function toggleRaids() {
   state.showRaids = !state.showRaids;
   localStorage.setItem('lp-show-raids', state.showRaids ? '1' : '0');
   render();
 }
 
+function raidToggleButton(d) {
+  if (!(d.dungeons || []).some(dun => dun.raid)) return null;
+  return el('button', {
+    class: 'tab-toggle' + (state.showRaids ? ' active' : ''),
+    type: 'button',
+    title: 'Vis/skjul raids (Barrow Deeps, Hyjal Summit, Onyxia\u2019s Lair)',
+    text: '\u2694 Raids' + (state.showRaids ? ' \u2713' : ''),
+    onclick: toggleRaids,
+  });
+}
+
 function renderTabs() {
   const nav = document.getElementById('tabs');
   nav.textContent = '';
   const d = state.data || {};
+  const modes = el('div', { class: 'mode-switch', role: 'group', 'aria-label': 'Visning' });
+  for (const [id, label] of [['group', 'Gruppe'], ['solo', 'Solo']]) {
+    modes.append(el('button', {
+      class: state.mode === id ? 'active' : '',
+      type: 'button',
+      text: label,
+      'aria-pressed': state.mode === id ? 'true' : 'false',
+      onclick: () => setMode(id),
+    }));
+  }
+  nav.append(modes);
+  if (state.mode === 'solo') {
+    const raidToggle = raidToggleButton(d);
+    if (raidToggle) nav.append(raidToggle);
+    return;
+  }
   const tabs = [{ id: 'group', label: 'Group' }, { id: 'sets', label: 'Set drops' }]
     .concat(playersOf(d).map(c => ({ id: c.slug, label: playerLabel(c) })));
   for (const t of tabs) {
@@ -527,17 +620,12 @@ function renderTabs() {
       class: (t.id === state.view ? 'active ' : '') + (t.id.includes('/') ? ccClass(playerBySlug(d, t.id)) : ''),
       type: 'button',
       text: t.label,
-      onclick: () => { state.view = t.id; render(); },
+      onclick: () => { state.view = t.id; state.groupView = t.id; render(); },
     }));
     // Raid-toggle placeres lige efter Group, foer Set drops og spillertabs.
-    if (t.id === 'group' && (d.dungeons || []).some(dun => dun.raid)) {
-      nav.append(el('button', {
-        class: 'tab-toggle' + (state.showRaids ? ' active' : ''),
-        type: 'button',
-        title: 'Vis/skjul raids (Barrow Deeps, Hyjal Summit, Onyxia\u2019s Lair)',
-        text: '\u2694 Raids' + (state.showRaids ? ' \u2713' : ''),
-        onclick: toggleRaids,
-      }));
+    if (t.id === 'group') {
+      const raidToggle = raidToggleButton(d);
+      if (raidToggle) nav.append(raidToggle);
     }
   }
 }
@@ -668,6 +756,159 @@ function playerPanels(dun, slugs) {
     grid.append(panel);
   }
   return grid;
+}
+
+// ---------- solo aggregations ----------
+function soloTopUpgrades(data, slug, limit = 10) {
+  const rows = [];
+  for (const dun of (data && data.dungeons) || []) {
+    if (dun.raid && !state.showRaids) continue;  // ⚔-togglen gælder også i solo
+    const player = (dun.players || []).find(p => p && p.slug === slug);
+    for (const item of (player && Array.isArray(player.items) && player.items) || []) {
+      if (!item || !item.simmed || num(item.delta) === null) continue;
+      rows.push(Object.assign({}, item, {
+        dungeon: dun.dungeon || ('map ' + (dun.map_id ?? '?')),
+        boss: item.boss || '',
+        source: dun,
+      }));
+    }
+  }
+  rows.sort((a, b) => (num(b.delta) ?? -Infinity) - (num(a.delta) ?? -Infinity) ||
+    String(a.dungeon).localeCompare(String(b.dungeon)) ||
+    String(a.name).localeCompare(String(b.name)));
+  return rows.slice(0, limit);
+}
+
+function soloDungeonRank(data, slug) {
+  const rows = ((data && data.dungeons) || []).filter(
+    dun => !dun.raid || state.showRaids,  // ⚔-togglen gælder også i solo
+  ).map(dun => {
+    const player = (dun.players || []).find(p => p && p.slug === slug);
+    const items = (player && Array.isArray(player.items) && player.items) || [];
+    return {
+      source: dun,
+      dungeon: dun.dungeon || ('map ' + (dun.map_id ?? '?')),
+      gain: num(player && player.gain),
+      upgrades: items.filter(item => item && (num(item.delta) ?? -Infinity) > 0).length,
+    };
+  });
+  rows.sort((a, b) => (b.gain ?? -Infinity) - (a.gain ?? -Infinity) ||
+    a.dungeon.localeCompare(b.dungeon));
+  return rows;
+}
+
+function soloRaidPill(dun) {
+  if (!dun.raid) return null;
+  const size = dun.raid_players ?? (typeof dun.players === 'number' ? dun.players : '?');
+  return el('span', { class: 'raid-pill', text: size + '-man' });
+}
+
+function openSoloDungeon(dun) {
+  if (dun.raid && !state.showRaids) {
+    state.showRaids = true;
+    localStorage.setItem('lp-show-raids', '1');
+  }
+  state.view = state.soloPlayer;
+  const key = state.soloPlayer + '|' + (dun.dungeon || dun.map_id);
+  state.expanded.add(key);
+  render();
+  const row = [...document.querySelectorAll('#table-slot tr.row')]
+    .find(candidate => candidate.getAttribute('data-key') === key);
+  if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function soloPanel(title, subtitle) {
+  return el('section', { class: 'solo-panel' },
+    el('h2', { text: title }),
+    el('div', { class: 'solo-subtitle', text: subtitle }));
+}
+
+function renderSolo() {
+  const box = document.getElementById('solo-content');
+  box.textContent = '';
+  box.hidden = state.mode !== 'solo';
+  if (box.hidden) return;
+  ensureSoloPlayer();
+  const selected = playerBySlug(state.data, state.soloPlayer);
+  if (!selected) {
+    box.append(el('div', { class: 'solo-empty', text: 'Ingen karakterer i denne plan.' }));
+    return;
+  }
+
+  const chips = el('div', { class: 'solo-players', role: 'group', 'aria-label': 'Vælg karakter' });
+  for (const c of playersOf(state.data)) {
+    const baseline = num(c.baseline_dps);
+    chips.append(el('button', {
+      class: 'solo-player-chip ' + ccClass(c) + (c.slug === state.soloPlayer ? ' active' : ''),
+      type: 'button',
+      'aria-pressed': c.slug === state.soloPlayer ? 'true' : 'false',
+      onclick: () => selectSoloPlayer(c.slug),
+    },
+    el('span', { text: c.name || c.slug }),
+    el('span', { class: 'baseline', text: baseline === null ? '–' : baseline.toFixed(1) + ' DPS' })));
+  }
+  box.append(chips);
+
+  const panels = el('div', { class: 'solo-panels' });
+  const upgrades = soloTopUpgrades(state.data, state.soloPlayer);
+  const upgradePanel = soloPanel('Dine største upgrades',
+    'Top 10 simmede items på tværs af alle instanser · klik åbner instansen');
+  if (!upgrades.length) {
+    upgradePanel.append(el('div', { class: 'solo-empty', text: 'Ingen simmede upgrades endnu.' }));
+  } else {
+    const table = el('table');
+    table.append(el('thead', {}, el('tr', {},
+      el('th', { text: 'Item' }), el('th', { text: 'Delta', class: 'num' }),
+      el('th', { text: 'Instans' }), el('th', { text: 'Boss' }), el('th', { text: 'Slot' }))));
+    const body = el('tbody');
+    for (const item of upgrades) {
+      const itemLink = el('a', {
+        href: item.wowhead_url || ('https://www.wowhead.com/forever/item=' + (item.id != null ? item.id : '')),
+        target: '_blank', rel: 'noopener',
+        text: item.name || ('item #' + (item.id != null ? item.id : '?')),
+        onclick: (ev) => ev.stopPropagation(),  // link = tooltip/ny fane, række = åbn instans
+      });
+      body.append(el('tr', {
+        class: 'row', title: 'Åbn ' + item.dungeon,
+        onclick: () => openSoloDungeon(item.source),
+      },
+      el('td', { 'data-label': 'Item' }, itemLink),
+      el('td', { 'data-label': 'Delta', class: 'num' }, deltaSpan(item)),
+      el('td', { 'data-label': 'Instans' }, el('span', { class: 'solo-dungeon-badge', text: item.dungeon })),
+      el('td', { 'data-label': 'Boss', text: item.boss || '–' }),
+      el('td', { 'data-label': 'Slot', text: item.slot || '–' })));
+    }
+    table.append(body);
+    upgradePanel.append(table);
+  }
+
+  const places = soloDungeonRank(state.data, state.soloPlayer);
+  const placePanel = soloPanel('Bedste steder at køre',
+    'Rangeret efter din samlede gain · antal upgrades med positiv delta');
+  if (!places.length) {
+    placePanel.append(el('div', { class: 'solo-empty', text: 'Ingen instansdata.' }));
+  } else {
+    const table = el('table');
+    table.append(el('thead', {}, el('tr', {},
+      el('th', { text: 'Instans' }), el('th', { text: 'Din gain', class: 'num' }),
+      el('th', { text: 'Upgrades', class: 'num' }))));
+    const body = el('tbody');
+    for (const place of places) {
+      body.append(el('tr', {
+        class: 'row', title: 'Åbn ' + place.dungeon,
+        onclick: () => openSoloDungeon(place.source),
+      },
+      el('td', { 'data-label': 'Instans' },
+        el('span', { class: 'solo-dungeon-badge', text: place.dungeon }),
+        soloRaidPill(place.source)),
+      el('td', { 'data-label': 'Din gain', class: 'num ' + gainClass(place.gain), text: fmt(place.gain) }),
+      el('td', { 'data-label': 'Upgrades', class: 'num', text: place.upgrades })));
+    }
+    table.append(body);
+    placePanel.append(table);
+  }
+  panels.append(upgradePanel, placePanel);
+  box.append(panels);
 }
 
 // ---------- render: set drops tab ----------
@@ -938,6 +1179,7 @@ function renderTable() {
 function render() {
   renderHeader();
   renderTabs();
+  renderSolo();
   renderTable();
   renderFooter();
 }

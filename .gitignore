@@ -18,3 +18,4 @@ scripts/staging_switch.sh
 data/groups/
 www/g/
 data/queue.json
+data/sim_engine_alert.json
