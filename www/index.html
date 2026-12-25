@@ -562,7 +562,10 @@ function setMode(mode) {
     state.view = state.soloPlayer;
   } else {
     state.mode = 'group';
-    state.view = state.groupView || 'group';
+    // Faldgrube-vagt: en gemt groupView kan være en gammel slug-visning fra
+    // før spillertabs blev fjernet — fald tilbage til Group i det tilfælde.
+    state.view = (state.groupView === 'group' || state.groupView === 'sets')
+      ? state.groupView : 'group';
   }
   localStorage.setItem('lp-mode', mode);
   render();
@@ -613,8 +616,9 @@ function renderTabs() {
     if (raidToggle) nav.append(raidToggle);
     return;
   }
-  const tabs = [{ id: 'group', label: 'Group' }, { id: 'sets', label: 'Set drops' }]
-    .concat(playersOf(d).map(c => ({ id: c.slug, label: playerLabel(c) })));
+  const tabs = [{ id: 'group', label: 'Group' }, { id: 'sets', label: 'Set drops' }];
+  // Spillertabs fjernet (kd 25/12-26): solo-tilstandens karakterchips + top-10
+  // er det bedre personlige view; Gruppe-headeren holdes ren.
   for (const t of tabs) {
     nav.append(el('button', {
       class: (t.id === state.view ? 'active ' : '') + (t.id.includes('/') ? ccClass(playerBySlug(d, t.id)) : ''),
