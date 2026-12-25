@@ -320,6 +320,14 @@
     border-radius: 999px; padding: .12rem .55rem; font-size: .75rem; font-weight: 700;
   }
   .solo-empty { color: var(--text-dim); font-style: italic; padding: .5rem 0; }
+  /* Tier sets-panelet (25/12-26): fylder hele bredden under de to første paneler. */
+  .solo-panels > .solo-panel:nth-child(3) { grid-column: 1 / -1; }
+  .solo-set-group td {
+    background: var(--chip-bg); border-bottom: 1px solid var(--border);
+    padding: .45rem .6rem;
+  }
+  .solo-set-group + .row td { padding-top: .2rem; }
+  .set-bonus-warn { color: #d8a03e; cursor: help; }
   @media (max-width: 1000px) { .solo-panels { grid-template-columns: 1fr; } }
 
   /* WoW-klassefarver paa spillernavne — stoe5rste usability-gevinst i gruppe-view */
@@ -887,12 +895,35 @@ function renderSolo() {
   if (!places.length) {
     placePanel.append(el('div', { class: 'solo-empty', text: 'No instance data.' }));
   } else {
+    // Tier-tæller pr. instans (kd 25/12-26): relevante sæt-stykker der kan
+    // fås i instansen — samme relevans-filter som Tier sets-panelet.
+    const soloChar = playersOf(state.data).find(c => c.slug === state.soloPlayer);
+    const tierSetName = classTierSet(soloChar);
+    const tierCountFor = (dungeonName) => {
+      const seen = new Set();
+      let count = 0;
+      for (const r of ((state.data && state.data.set_drops) || [])) {
+        if (!r || r.player !== state.soloPlayer || !r.set) continue;
+        if (r.dungeon !== dungeonName) continue;
+        if (r.status === 'worn') continue;  // allerede båret = ikke en mulighed
+        const relevant = (tierSetName && r.set === tierSetName)
+          || (num(r.set_equipped) ?? 0) > 0;
+        if (!relevant) continue;
+        const key = (r.id ?? '') + '|' + (r.suffix ?? 0);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        count += 1;
+      }
+      return count;
+    };
     const table = el('table');
     table.append(el('thead', {}, el('tr', {},
       el('th', { text: 'Instance' }), el('th', { text: 'Your gain', class: 'num' }),
-      el('th', { text: 'Upgrades', class: 'num' }))));
+      el('th', { text: 'Upgrades', class: 'num' }),
+      el('th', { text: 'Tier', class: 'num' }))));
     const body = el('tbody');
     for (const place of places) {
+      const tierCount = tierCountFor(place.dungeon);
       body.append(el('tr', {
         class: 'row', title: 'Open ' + place.dungeon,
         onclick: () => openSoloDungeon(place.source),
@@ -901,16 +932,93 @@ function renderSolo() {
         el('span', { class: 'solo-dungeon-badge', text: place.dungeon }),
         soloRaidPill(place.source)),
       el('td', { 'data-label': 'Your gain', class: 'num ' + gainClass(place.gain), text: fmt(place.gain) }),
-      el('td', { 'data-label': 'Upgrades', class: 'num', text: place.upgrades })));
+      el('td', { 'data-label': 'Upgrades', class: 'num', text: place.upgrades }),
+      el('td', { 'data-label': 'Tier', class: 'num', text: tierCount ? '🧩 ' + tierCount : '–' })));
     }
     table.append(body);
     placePanel.append(table);
   }
-  panels.append(upgradePanel, placePanel);
+
+  // Tier sets (kd 25/12-26): the selected character's set progress — grouped
+  // by set, worn-count, and every pool piece with its drop source + sim delta.
+  const tierPanel = soloPanel('Tier sets',
+    'Your set progress · pieces grouped by set, drop source and sim value');
+  const tierRows = ((state.data && state.data.set_drops) || [])
+    .filter(r => r && r.player === state.soloPlayer && r.set)
+    // Kun RELEVANTE sæt: karakterens klasse-tier + sæt der faktisk bæres.
+    // (set_drops rummer alle sæt for alle spillere — Beaststalker til en
+    // shaman er støj, ikke information.)
+    .filter(r => {
+      const soloChar = playersOf(state.data).find(c => c.slug === state.soloPlayer);
+      const tier = classTierSet(soloChar);
+      return (tier && r.set === tier) || (num(r.set_equipped) ?? 0) > 0;
+    });
+  if (!tierRows.length) {
+    tierPanel.append(el('div', { class: 'solo-empty', text: 'No set pieces in the pool for this character.' }));
+  } else {
+    const bySet = new Map();
+    for (const r of tierRows) {
+      if (!bySet.has(r.set)) bySet.set(r.set, { worn: r.set_equipped ?? 0, pieces: [] });
+      bySet.get(r.set).pieces.push(r);
+    }
+    const setOrder = [...bySet.entries()].sort((a, b) => {
+      const best = pieces => Math.max(...pieces.map(p => num(p.delta) ?? -Infinity), -Infinity);
+      return (best(b[1].pieces) ?? -Infinity) - (best(a[1].pieces) ?? -Infinity)
+        || a[0].localeCompare(b[0]);
+    });
+    const tierTable = el('table');
+    tierTable.append(el('thead', {}, el('tr', {},
+      el('th', { text: 'Piece' }), el('th', { text: 'Delta', class: 'num' }),
+      el('th', { text: 'Drops' }))));
+    const tierBody = el('tbody');
+    for (const [setName, info] of setOrder) {
+      // Grupperække pr. sæt (fuld bredde): navn + worn + antal stykker —
+      // så worn-tallet entydigt tilhører SÆTTET, ikke første stykke (kd 25/12).
+      tierBody.append(el('tr', { class: 'solo-set-group' },
+        el('td', { colspan: 3 },
+          el('strong', { text: setName }),
+          document.createTextNode(' · ' + info.worn + ' worn · '
+            + info.pieces.length + ' pieces'))));
+      const pieces = info.pieces.slice().sort(
+        (a, b) => (num(b.delta) ?? -Infinity) - (num(a.delta) ?? -Infinity));
+      for (const piece of pieces) {
+        const link = el('a', {
+          href: piece.wowhead_url || ('https://www.wowhead.com/forever/item=' + (piece.id != null ? piece.id : '')),
+          target: '_blank', rel: 'noopener',
+          text: piece.name || ('item #' + piece.id),
+        });
+        tierBody.append(el('tr', { class: 'row' },
+          el('td', {}, link,
+            piece.set_bonus_pending ? el('span', { class: 'set-bonus-warn', title: 'Set bonus activates — the shown number is understated', text: ' ⚠' }) : null),
+          el('td', { class: 'num' }, deltaSpan(piece)),
+          el('td', {}, el('span', { class: 'solo-dungeon-badge', text: piece.dungeon || '–' }),
+            piece.boss ? document.createTextNode(' · ' + piece.boss) : null)));
+      }
+    }
+    tierTable.append(tierBody);
+    tierPanel.append(tierTable);
+  }
+
+  panels.append(upgradePanel, placePanel, tierPanel);
   box.append(panels);
 }
 
 // ---------- render: set drops tab ----------
+// Klasse-tier-sæt i poolen (alle 9 klasser; warrior/paladin har ingen
+// plate-tier denne sæson). Bruges af både gruppe-fanens tier-tæller og
+// solo-panelets sæt-filter.
+function classTierSet(character) {
+  const ch = String((character && (character.class || character.class_name)) || '').toLowerCase();
+  if (ch.includes('shaman')) return 'The Elements';
+  if (ch.includes('warlock')) return 'Dreadmist Raiment';
+  if (ch.includes('druid')) return 'Wildheart Raiment';
+  if (ch.includes('mage')) return "Magister's Regalia";
+  if (ch.includes('priest')) return 'Vestments of the Devout';
+  if (ch.includes('hunter')) return 'Beaststalker Armor';
+  if (ch.includes('rogue')) return 'Shadowcraft Armor';
+  return null;  // warrior/paladin: ingen klasse-tier i poolen
+}
+
 function collectSetRows() {
   const drops = (state.data && state.data.set_drops) || [];
   if (Array.isArray(drops) && drops.length) {
@@ -1128,8 +1236,8 @@ function renderTable() {
         if (e.dungeon !== (dun.dungeon || dun.map_id)) continue;
         if (e.status === 'worn') continue;
         const ch = ((c => (c && (c.class || c.class_name)) || '')(playersOf(state.data).find(c => c.slug === e.player)) || '').toLowerCase();
-        const ownTier = ch.includes('shaman') ? 'elements' : ch.includes('warlock') ? 'dreadmist' : ch.includes('druid') ? 'wildheart' : null;
-        if (!ownTier || !String(e.set || '').toLowerCase().includes(ownTier)) continue;
+        const ownTier = classTierSet({ class: ch });
+        if (!ownTier || !String(e.set || '').toLowerCase().includes(ownTier.split(' ')[0].toLowerCase())) continue;
         const key = (e.player || '') + '|' + (e.id ?? '') + '|' + (e.suffix ?? 0);
         if (seen.has(key)) continue;
         seen.add(key);
