@@ -58,7 +58,9 @@ def test_planner_schema_is_frozen_and_wowhead_links_are_complete():
     # (build_planner kører fra repo-roden, hvor filen findes: i testkontekst
     # er indholdet den kuraterede blok; derfor assertes kun nøglen findes).
     assert set(planner) == {'generated', 'build', 'characters', 'dungeons',
-                            'set_drops', 'raid_requirements', 'stats'}
+                            'set_drops', 'raid_requirements', 'stats',
+                            # additivt felt 25/12-26 (kds PvP-våben-ønske):
+                            'pvp'}
     assert 'lockout' in planner['raid_requirements'] or planner['raid_requirements'] == {}
     assert planner['set_drops'] == []
     assert planner['generated'] == '2026-12-23T16:00:00+00:00'

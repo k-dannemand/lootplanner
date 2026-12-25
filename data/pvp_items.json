@@ -1,0 +1,254 @@
+[
+ {
+  "id": 272452,
+  "name": "Premier High Warlord's Blade",
+  "faction": "horde",
+  "subclass": "Sword",
+  "slot": "one-hand"
+ },
+ {
+  "id": 272591,
+  "name": "Premier High Warlord's Shield Wall",
+  "faction": "horde",
+  "subclass": "Shield",
+  "slot": "shield"
+ },
+ {
+  "id": 272592,
+  "name": "Premier High Warlord's Cleaver",
+  "faction": "horde",
+  "subclass": "Axe",
+  "slot": "one-hand"
+ },
+ {
+  "id": 272593,
+  "name": "Premier High Warlord's Battle Axe",
+  "faction": "horde",
+  "subclass": "Axe",
+  "slot": "two-hand"
+ },
+ {
+  "id": 272596,
+  "name": "Premier High Warlord's Razor",
+  "faction": "horde",
+  "subclass": "Dagger",
+  "slot": "one-hand"
+ },
+ {
+  "id": 272597,
+  "name": "Premier High Warlord's Right Claw",
+  "faction": "horde",
+  "subclass": "Fist Weapon",
+  "slot": "main hand"
+ },
+ {
+  "id": 272600,
+  "name": "Premier High Warlord's Bludgeon",
+  "faction": "horde",
+  "subclass": "Mace",
+  "slot": "one-hand"
+ },
+ {
+  "id": 272601,
+  "name": "Premier High Warlord's Pulverizer",
+  "faction": "horde",
+  "subclass": "Mace",
+  "slot": "two-hand"
+ },
+ {
+  "id": 272602,
+  "name": "Premier High Warlord's Pig Sticker",
+  "faction": "horde",
+  "subclass": "Polearm",
+  "slot": "two-hand"
+ },
+ {
+  "id": 272603,
+  "name": "Premier High Warlord's War Staff",
+  "faction": "horde",
+  "subclass": "Staff",
+  "slot": "two-hand"
+ },
+ {
+  "id": 272604,
+  "name": "Premier High Warlord's Greatsword",
+  "faction": "horde",
+  "subclass": "Sword",
+  "slot": "two-hand"
+ },
+ {
+  "id": 272681,
+  "name": "Premier High Warlord's Battle Mace",
+  "faction": "horde",
+  "subclass": "Mace",
+  "slot": "main hand"
+ },
+ {
+  "id": 272682,
+  "name": "Premier High Warlord's Destroyer",
+  "faction": "horde",
+  "subclass": "Mace",
+  "slot": "two-hand"
+ },
+ {
+  "id": 272683,
+  "name": "Premier High Warlord's Spellblade",
+  "faction": "horde",
+  "subclass": "Dagger",
+  "slot": "main hand"
+ },
+ {
+  "id": 272684,
+  "name": "Premier High Warlord's Quickblade",
+  "faction": "horde",
+  "subclass": "Sword",
+  "slot": "one-hand"
+ },
+ {
+  "id": 272685,
+  "name": "Premier High Warlord's Tome of Destruction",
+  "faction": "horde",
+  "subclass": "Miscellaneous",
+  "slot": "held in off hand"
+ },
+ {
+  "id": 272686,
+  "name": "Premier High Warlord's Tome of Mending",
+  "faction": "horde",
+  "subclass": "Miscellaneous",
+  "slot": "held in off hand"
+ },
+ {
+  "id": 272693,
+  "name": "Premier Grand Marshal's Longsword",
+  "faction": "alliance",
+  "subclass": "Sword",
+  "slot": "one-hand"
+ },
+ {
+  "id": 272838,
+  "name": "Premier Grand Marshal's Aegis",
+  "faction": "alliance",
+  "subclass": "Shield",
+  "slot": "shield"
+ },
+ {
+  "id": 272839,
+  "name": "Premier Grand Marshal's Handaxe",
+  "faction": "alliance",
+  "subclass": "Axe",
+  "slot": "one-hand"
+ },
+ {
+  "id": 272840,
+  "name": "Premier Grand Marshal's Sunderer",
+  "faction": "alliance",
+  "subclass": "Axe",
+  "slot": "two-hand"
+ },
+ {
+  "id": 272843,
+  "name": "Premier Grand Marshal's Dirk",
+  "faction": "alliance",
+  "subclass": "Dagger",
+  "slot": "one-hand"
+ },
+ {
+  "id": 272844,
+  "name": "Premier Grand Marshal's Right Hand Blade",
+  "faction": "alliance",
+  "subclass": "Fist Weapon",
+  "slot": "main hand"
+ },
+ {
+  "id": 272847,
+  "name": "Premier Grand Marshal's Punisher",
+  "faction": "alliance",
+  "subclass": "Mace",
+  "slot": "one-hand"
+ },
+ {
+  "id": 272848,
+  "name": "Premier Grand Marshal's Battle Hammer",
+  "faction": "alliance",
+  "subclass": "Mace",
+  "slot": "two-hand"
+ },
+ {
+  "id": 272849,
+  "name": "Premier Grand Marshal's Glaive",
+  "faction": "alliance",
+  "subclass": "Polearm",
+  "slot": "two-hand"
+ },
+ {
+  "id": 272850,
+  "name": "Premier Grand Marshal's Stave",
+  "faction": "alliance",
+  "subclass": "Staff",
+  "slot": "two-hand"
+ },
+ {
+  "id": 272851,
+  "name": "Premier Grand Marshal's Claymore",
+  "faction": "alliance",
+  "subclass": "Sword",
+  "slot": "two-hand"
+ },
+ {
+  "id": 272856,
+  "name": "Premier Grand Marshal's Mageblade",
+  "faction": "alliance",
+  "subclass": "Dagger",
+  "slot": "main hand"
+ },
+ {
+  "id": 272857,
+  "name": "Premier Grand Marshal's Warhammer",
+  "faction": "alliance",
+  "subclass": "Mace",
+  "slot": "main hand"
+ },
+ {
+  "id": 272858,
+  "name": "Premier Grand Marshal's Demolisher",
+  "faction": "alliance",
+  "subclass": "Mace",
+  "slot": "two-hand"
+ },
+ {
+  "id": 272859,
+  "name": "Premier Grand Marshal's Swiftblade",
+  "faction": "alliance",
+  "subclass": "Sword",
+  "slot": "one-hand"
+ },
+ {
+  "id": 278157,
+  "name": "Premier Grand Marshal's Tome of Restoration",
+  "faction": "alliance",
+  "subclass": "Miscellaneous",
+  "slot": "held in off hand"
+ },
+ {
+  "id": 278158,
+  "name": "Premier Grand Marshal's Tome of Power",
+  "faction": "alliance",
+  "subclass": "Miscellaneous",
+  "slot": "held in off hand"
+ },
+ {
+  "id": 278468,
+  "name": "Premier Grand Marshal's Barricade",
+  "faction": "alliance",
+  "subclass": "Shield",
+  "slot": "shield"
+ },
+ {
+  "id": 278469,
+  "name": "Premier High Warlord's Barricade",
+  "faction": "horde",
+  "subclass": "Shield",
+  "slot": "shield"
+ }
+]
