@@ -321,7 +321,14 @@
   }
   .solo-empty { color: var(--text-dim); font-style: italic; padding: .5rem 0; }
   /* Tier sets-panelet (25/12-26): fylder hele bredden under de to første paneler. */
-  .solo-panels > .solo-panel:nth-child(3) { grid-column: 1 / -1; }
+  .solo-panels > .solo-panel:nth-child(3),
+  .solo-panels > .solo-panel:nth-child(4) { grid-column: 1 / -1; }
+  .boe-badge {
+    display: inline-block; margin-left: .35rem; padding: .05rem .4rem;
+    border-radius: 999px; font-size: .7rem; font-weight: 700;
+    background: var(--chip-bg); border: 1px solid var(--border-soft);
+    color: #d8a03e; cursor: help; white-space: nowrap;
+  }
   .solo-set-group td {
     background: var(--chip-bg); border-bottom: 1px solid var(--border);
     padding: .45rem .6rem;
@@ -448,6 +455,48 @@ function deltaSpan(item) {
   });
   return span;
 }
+
+// ---------- AH / BoE (kds ønske 25/12-26) ----------
+// Badget er lokale gamedata (binds-when-equipped) og vises ALTID; prisen er
+// et separat lag (ah_prices.json) der må mangle uden at skade noget.
+const AH_MARKET_PREFERENCE = ['forever.pvp.horde.eu', 'forever.normal.horde.eu',
+  'forever.pvp.alliance.eu', 'forever.normal.alliance.eu'];
+
+function fmtGold(copper) {
+  if (copper == null) return null;
+  const gold = copper / 10000;
+  if (gold >= 1000) return (gold / 1000).toFixed(1) + 'k g';
+  return Math.round(gold) + 'g';
+}
+
+function ahPriceFor(itemId) {
+  const ah = state.ahPrices;
+  if (!ah || !ah.items || !ah.items[String(itemId)]) return null;
+  const markets = ah.items[String(itemId)];
+  for (const pref of AH_MARKET_PREFERENCE) {
+    const hit = markets.find(m => m.market === pref);
+    if (hit) return hit;
+  }
+  return markets.find(m => m.min_buyout != null) || null;
+}
+
+function boeBadge(item) {
+  if (!item || !item.boe) return null;
+  const price = ahPriceFor(item.id);
+  const parts = ['BoE — buyable on the auction house'];
+  if (price) {
+    parts.push(`${price.label || price.market}: min buyout ${fmtGold(price.min_buyout) || '?'}`
+      + (price.quantity != null ? ` · ${price.quantity} listed` : '')
+      + ` · scanned ${String(price.captured_at || '').replace('T', ' ').slice(0, 16)} UTC`);
+  } else {
+    parts.push('No price data — check in-game');
+  }
+  return el('span', {
+    class: 'boe-badge' + (price ? ' has-price' : ''),
+    title: parts.join('\n'),
+    text: price ? '💰 ' + (fmtGold(price.min_buyout) ?? '—') : '💰 BoE',
+  });
+}
 function playersOf(data) { return (data && data.characters) || []; }
 function playerBySlug(data, slug) {
   return playersOf(data).find(c => c && c.slug === slug) || null;
@@ -514,6 +563,12 @@ async function load() {
     const res = await fetch('planner.json?ts=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     state.data = await res.json();
+    // AH-priser (BoE-items): separat lag — fejl maa aldrig stoppe siden,
+    // BoE-badgets virker uanfaengt af om priserne er friske.
+    try {
+      const ahRes = await fetch('ah_prices.json?ts=' + Date.now(), { cache: 'no-store' });
+      state.ahPrices = ahRes.ok ? await ahRes.json() : null;
+    } catch { state.ahPrices = null; }
     ensureSoloPlayer();
     if (state.mode === 'solo') state.view = state.soloPlayer;
     stopGroupWait();  // a group plan just landed — waiting mode is over
@@ -737,7 +792,7 @@ function itemsList(items, charConfig) {
     });
     ul.append(el('li', {},
       deltaSpan(it),
-      el('span', { class: 'iname' }, link,
+      el('span', { class: 'iname' }, link, boeBadge(it),
         it.boss ? el('span', { class: 'iboss', text: ' — ' + it.boss }) : null,
         replacesLine(charConfig, it),
         setLine(it)),
@@ -879,7 +934,7 @@ function renderSolo() {
         class: 'row', title: 'Open ' + item.dungeon,
         onclick: () => openSoloDungeon(item.source),
       },
-      el('td', { 'data-label': 'Item' }, itemLink),
+      el('td', { 'data-label': 'Item' }, itemLink, ' ', boeBadge(item)),
       el('td', { 'data-label': 'Delta', class: 'num' }, deltaSpan(item)),
       el('td', { 'data-label': 'Instance' }, el('span', { class: 'solo-dungeon-badge', text: item.dungeon })),
       el('td', { 'data-label': 'Boss', text: item.boss || '–' }),
@@ -988,7 +1043,7 @@ function renderSolo() {
           text: piece.name || ('item #' + piece.id),
         });
         tierBody.append(el('tr', { class: 'row' },
-          el('td', {}, link,
+          el('td', {}, link, boeBadge(piece),
             piece.set_bonus_pending ? el('span', { class: 'set-bonus-warn', title: 'Set bonus activates — the shown number is understated', text: ' ⚠' }) : null),
           el('td', { class: 'num' }, deltaSpan(piece)),
           el('td', {}, el('span', { class: 'solo-dungeon-badge', text: piece.dungeon || '–' }),
@@ -999,7 +1054,62 @@ function renderSolo() {
     tierPanel.append(tierTable);
   }
 
-  panels.append(upgradePanel, placePanel, tierPanel);
+  // Buyable upgrades (kd 25/12-26): BoE-kandidater med positiv delta —
+  // upgrades du kan KØBE i stedet for at loote. Rangeret efter guld pr. DPS
+  // (bedste tilbud først); uden prisdata vises de stadig (kd: badget skal
+  // bære alene — så ved man det findes og kan slå det op in-game).
+  const buyPanel = soloPanel('Buyable upgrades',
+    'BoE items you can buy on the AH instead of running for them · '
+    + 'sorted by gold per DPS');
+  const buyRows = [];
+  for (const dun of ((state.data && state.data.dungeons) || [])) {
+    if (dun.raid && !state.showRaids) continue;
+    const player = (dun.players || []).find(p => p && p.slug === state.soloPlayer);
+    for (const it of (player && player.items) || []) {
+      if (it && it.boe && (num(it.delta) ?? -Infinity) > 0 && it.simmed) {
+        buyRows.push(Object.assign({}, it, { dungeon: dun.dungeon }));
+      }
+    }
+  }
+  const priceOf = it => (ahPriceFor(it.id) || {}).min_buyout;
+  buyRows.sort((a, b) => {
+    const pa = priceOf(a), pb = priceOf(b);
+    const gdps = (it, price) => (price != null && price > 0)
+      ? price / 10000 / Math.max(num(it.delta), 0.1) : Infinity;
+    return gdps(a, pa) - gdps(b, pb) || (num(b.delta) - num(a.delta));
+  });
+  if (!buyRows.length) {
+    buyPanel.append(el('div', { class: 'solo-empty',
+      text: 'No buyable upgrades with a positive sim result.' }));
+  } else {
+    const buyTable = el('table');
+    buyTable.append(el('thead', {}, el('tr', {},
+      el('th', { text: 'Item' }), el('th', { text: 'Delta', class: 'num' }),
+      el('th', { text: 'Price', class: 'num' }),
+      el('th', { text: 'g/DPS', class: 'num' }),
+      el('th', { text: 'Source' }))));
+    const buyBody = el('tbody');
+    for (const it of buyRows) {
+      const price = priceOf(it);
+      const gDps = (price != null && price > 0)
+        ? (price / 10000 / Math.max(num(it.delta), 0.1)).toFixed(1) : '–';
+      const link = el('a', {
+        href: it.wowhead_url || ('https://www.wowhead.com/forever/item=' + (it.id != null ? it.id : '')),
+        target: '_blank', rel: 'noopener',
+        text: it.name || ('item #' + it.id),
+      });
+      buyBody.append(el('tr', { class: 'row' },
+        el('td', {}, link, ' ', boeBadge(it)),
+        el('td', { class: 'num' }, deltaSpan(it)),
+        el('td', { class: 'num', text: price != null ? fmtGold(price) : '–' }),
+        el('td', { class: 'num', text: gDps }),
+        el('td', {}, el('span', { class: 'solo-dungeon-badge', text: it.dungeon || '–' }))));
+    }
+    buyTable.append(buyBody);
+    buyPanel.append(buyTable);
+  }
+
+  panels.append(upgradePanel, placePanel, buyPanel, tierPanel);
   box.append(panels);
 }
 
