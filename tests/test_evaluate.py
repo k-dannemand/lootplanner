@@ -223,3 +223,32 @@ def test_sim_engine_does_not_hide_unknown_item_errors(monkeypatch, tmp_path):
     monkeypatch.setattr('subprocess.run', fake_run)
     with pytest.raises(RuntimeError, match='No item with id 999'):
         SimEngine(workdir=tmp_path).run(build_request(player_state()))
+def test_two_hand_candidate_unequips_offhand_in_request(monkeypatch):
+    """Hånd-paritetsregel: 2H optager begge hænder — en siddende offhand skal
+    væk fra requestet, ellers simmer motoren den ulovlige kombination."""
+    state = player_state()
+    state['equipment'][14] = {'id': 902}   # 1H main hand
+    state['equipment'][15] = {'id': 901}   # frill i offhand
+    fake = FakeSim(125.0)
+    install_fake_sim(monkeypatch, fake)
+
+    evaluate_item(state, 100.0, {'id': 900, 'slot': 'two-hand', '_slot': 14})
+
+    assert len(fake.requests) == 1
+    items = fake.requests[0]['raid']['parties'][0]['players'][0]['equipment']['items']
+    assert items[14] == {'id': 900}   # 2H på main hand
+    assert items[15] == {}             # offhand AFMONTERET
+
+
+def test_one_hand_candidate_keeps_offhand_in_request(monkeypatch):
+    state = player_state()
+    state['equipment'][14] = {'id': 902}
+    state['equipment'][15] = {'id': 901}
+    fake = FakeSim(125.0)
+    install_fake_sim(monkeypatch, fake)
+
+    evaluate_item(state, 100.0, {'id': 903, 'slot': 'one-hand', '_slot': 14})
+
+    items = fake.requests[0]['raid']['parties'][0]['players'][0]['equipment']['items']
+    assert items[14] == {'id': 903}
+    assert items[15] == {'id': 901}    # frill bliver siddende ved 1H-swap

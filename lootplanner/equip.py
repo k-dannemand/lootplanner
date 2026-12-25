@@ -43,8 +43,10 @@ _ONE_HAND_WEAPONS = {
     'rogue': {'Axe', 'Dagger', 'Fist Weapon', 'Mace', 'Sword'},
 }
 _TWO_HAND_WEAPONS = {
-    # This planner's Enhancement configuration is strictly MH+OH dual wield.
-    'shaman': set(),
+    # Shaman 2H (25/12-26, kds go): Baron-kd går selv med 2H økse; motoren
+    # er EMPIRISK verificeret tolerant (Lava Lash no-ops uden offhand, ingen
+    # crash) og paritetsreglen afviser offhand-kandidater når 2H sidder.
+    'shaman': {'Axe', 'Mace', 'Staff'},
     'warlock': {'Staff'},
     'druid': {'Mace', 'Polearm', 'Staff'},
     'mage': {'Staff'},

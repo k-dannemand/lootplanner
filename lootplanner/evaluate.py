@@ -162,6 +162,12 @@ def evaluate_item(
     slot = replacement_slot(player_state, candidate)
     equipment = copy.deepcopy(player_state['equipment'])
     equipment[slot] = _candidate_spec(equipment[slot], candidate)
+    # Hånd-paritetsregel (25/12-26): et two-hand våben optager begge hænder —
+    # en siddende offhand skal afmonteres i requestet, ellers simmer motoren
+    # den ulovlige 2H+offhand-kombination (caster: staff+frill, enh: 2H+skjold).
+    if str(candidate.get('slot', '')).strip().lower() == 'two-hand' \
+            and len(equipment) > 15 and equipment[15]:
+        equipment[15] = {}
     request = build_request(player_state, equipment)
 
     cache_candidate = copy.deepcopy(candidate)

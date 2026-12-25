@@ -109,3 +109,47 @@ def test_prefilter_marks_low_estimates_without_hiding_them(tmp_path):
     assert low['pawn_delta'] == pytest.approx(17.0)
     assert low['worth_simming'] is False
     assert low['simmed'] is False
+
+
+TWO_HAND_SAMPLE = SAMPLE + """900 Great Two-Hand Axe
+item      epic, Axe, two-hand
+stats     +40 attack power
+weapon    120 - 220 damage, speed 3.40, 50.0 dps
+=======
+901 Caster Frill
+item      epic, Miscellaneous, held in off hand
+stats     +18 spell power
+=======
+902 One-Hand Blade
+item      rare, Sword, one-hand
+stats     +10 attack power
+weapon    50 - 100 damage, speed 2.20, 34.1 dps
+=======
+"""
+
+
+def _hand_state(main_id=None, off_id=None):
+    player = state()
+    player['equipment'][14] = {'id': main_id} if main_id else {}
+    player['equipment'][15] = {'id': off_id} if off_id else {}
+    return player
+
+
+def test_offhand_candidate_rejected_while_two_hand_equipped(tmp_path):
+    path = tmp_path / 'items.txt'
+    path.write_text(TWO_HAND_SAMPLE)
+    items = GameDataItems(path)
+    player = _hand_state(main_id=900)  # 2H i main hand
+    result = prefilter_item(player, {'id': 901, 'slot': 'held in off hand'},
+                            items)
+    assert result is None  # 2H optager begge hænder: frill er ulovlig
+
+
+def test_offhand_candidate_allowed_with_one_hand_equipped(tmp_path):
+    path = tmp_path / 'items.txt'
+    path.write_text(TWO_HAND_SAMPLE)
+    items = GameDataItems(path)
+    player = _hand_state(main_id=902, off_id=901)  # 1H + frill: lovligt
+    result = prefilter_item(player, {'id': 901, 'slot': 'held in off hand'},
+                            items)
+    assert result is not None

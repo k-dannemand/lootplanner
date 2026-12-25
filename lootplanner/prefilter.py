@@ -221,6 +221,17 @@ def prefilter_item(
     class_name = config.get('class_name', config.get('class'))
     if class_name and equip_rejection(class_name, items.metadata_for(candidate)):
         return None
+    # Hånd-paritetsregel (kds fund 25/12-26): en offhand-kandidat er ulovlig,
+    # når main-hand holder et two-hand våben — 2H optager begge hænder, og
+    # motoren ellers simmer kombinationer, spillet aldrig tillader (fx Book of
+    # the Dead på en 2H-shaman med falsk +23 DPS).
+    if _candidate_slot(candidate) == 15:
+        equipment = player_state.get('equipment') or []
+        main_spec = equipment[14] if len(equipment) > 14 else None
+        if isinstance(main_spec, dict) and main_spec.get('id'):
+            main_meta = items.metadata_for(main_spec.get('id')) or {}
+            if str(main_meta.get('slot', '')).strip().lower() == 'two-hand':
+                return None  # 2H i main hand: offhand kan aldrig sidde samtidig
     result = copy.deepcopy(candidate)
     result['_slot'] = _candidate_slot(candidate)
     result['pawn_delta'] = pawn_delta(player_state, candidate, items)

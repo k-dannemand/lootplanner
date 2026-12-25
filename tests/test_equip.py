@@ -66,12 +66,15 @@ def test_idol_is_druid_only():
     assert not can_equip('warlock', item)
 
 
-def test_staff_is_valid_for_warlock_and_druid_but_not_this_dual_wield_shaman():
+def test_staff_is_valid_for_warlock_druid_and_shaman():
+    # Politiskifte 25/12-26 (kds go): shaman-2H aabnet — classic shaman kan
+    # bruge staves, og Baron-kd gaar selv med 2H. Den gamle dual-wield-spaerring
+    # er bevidst fatt med paa samme tid som _TWO_HAND_WEAPONS-aabningen.
     item = ITEMS.metadata_for(35)
     assert (item['subclass'], item['slot']) == ('Staff', 'two-hand')
     assert can_equip('warlock', item)
     assert can_equip('druid', item)
-    assert not can_equip('shaman', item)
+    assert can_equip('shaman', item)
 
 
 @pytest.mark.parametrize('class_name', ('warlock', 'druid'))
@@ -116,3 +119,17 @@ def test_prefilter_rejects_invalid_candidate_before_scoring_or_simming():
     }
 
     assert prefilter_item(state, candidate, ITEMS) is None
+
+
+def test_shaman_two_hand_axes_and_maces_are_candidates():
+    """kds go 25/12-26: shaman 2H er aabnet (Baron-kd gaar selv med 2H oeksen
+    Flameslash Crescent) — 2H oekser/maces skal kunne equippe som kandidater."""
+    assert can_equip('shaman', ITEMS.metadata_for(280056)) is True   # 2H Axe
+    assert can_equip('shaman', ITEMS.metadata_for(11803)) is True    # 2H Mace
+
+
+def test_shaman_two_hand_opening_does_not_unlock_everything():
+    # en 2H Sword er stadig lukket for shaman
+    sword = {'slot': 'two-hand', 'subclass': 'Sword', 'quality': 'epic'}
+    from lootplanner.equip import equip_rejection
+    assert equip_rejection('shaman', sword) is not None
