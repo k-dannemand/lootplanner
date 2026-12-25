@@ -46,6 +46,9 @@
     background: linear-gradient(120deg, #f6c453, #d9982f 70%, #f6c453);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
+  /* Banneret er hjem-knappen (kds nav-design 25/12-26). */
+  #brand-home { cursor: pointer; user-select: none; }
+  #brand-home:hover { filter: brightness(1.25); }
   header .meta { color: var(--text-dim); font-size: .8rem; }
   header .spacer { flex: 1; }
   #refresh-btn, #resim-btn, #group-btn {
@@ -359,7 +362,7 @@
 </head>
 <body>
 <header>
-  <h1>LootPlanner</h1>
+  <h1 id="brand-home" title="Tilbage til forsiden" role="button" tabindex="0">LootPlanner</h1>
   <span class="meta" id="meta-build"></span>
   <span class="meta" id="meta-generated"></span>
   <span class="meta" id="meta-stats"></span>
@@ -611,26 +614,18 @@ function renderTabs() {
     }));
   }
   nav.append(modes);
-  if (state.mode === 'solo') {
-    const raidToggle = raidToggleButton(d);
-    if (raidToggle) nav.append(raidToggle);
-    return;
-  }
-  const tabs = [{ id: 'group', label: 'Group' }, { id: 'sets', label: 'Set drops' }];
-  // Spillertabs fjernet (kd 25/12-26): solo-tilstandens karakterchips + top-10
-  // er det bedre personlige view; Gruppe-headeren holdes ren.
-  for (const t of tabs) {
+  // ⚔ Raids står ved Gruppe/Solo-skiftet (kds layout 25/12-26).
+  const raidToggle = raidToggleButton(d);
+  if (raidToggle) nav.append(raidToggle);
+  // 'Group'-taben er FJERNET: forsiden ER gruppevisningen, og banneret
+  // (LootPlanner-logoet) er hjem-knappen. Set drops er det eneste tilbageværende
+  // tab-indslag og vises kun i gruppetilstand.
+  if (state.mode !== 'solo') {
     nav.append(el('button', {
-      class: (t.id === state.view ? 'active ' : '') + (t.id.includes('/') ? ccClass(playerBySlug(d, t.id)) : ''),
-      type: 'button',
-      text: t.label,
-      onclick: () => { state.view = t.id; state.groupView = t.id; render(); },
+      class: state.view === 'sets' ? 'active' : '',
+      type: 'button', text: 'Set drops',
+      onclick: () => { state.view = 'sets'; state.groupView = 'sets'; render(); },
     }));
-    // Raid-toggle placeres lige efter Group, foer Set drops og spillertabs.
-    if (t.id === 'group') {
-      const raidToggle = raidToggleButton(d);
-      if (raidToggle) nav.append(raidToggle);
-    }
   }
 }
 
@@ -1989,6 +1984,19 @@ window.addEventListener('scroll', () => { itemTipEl.hidden = true; tipTarget = n
 document.getElementById('refresh-btn').addEventListener('click', load);
 document.getElementById('resim-btn').addEventListener('click', triggerResim);
 document.getElementById('group-btn').addEventListener('click', () => toggleGroupPanel());
+
+// Banneret = hjem-knappen: tilbage til forsiden (gruppetilstandens main view)
+// uanset hvor man er (Set drops, solo, fane fra et gammelt link).
+function goHome() {
+  setMode('group');
+  state.view = 'group';
+  state.groupView = 'group';
+  render();
+}
+document.getElementById('brand-home').addEventListener('click', goHome);
+document.getElementById('brand-home').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); }
+});
 
 // /g/<id>/ URLs serve a shared group plan; anything else is the main page.
 // Group pages hide the edit button (pugs don't edit) and show a badge instead.
