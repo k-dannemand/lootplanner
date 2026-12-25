@@ -234,6 +234,11 @@ def prefilter_item(
                 return None  # 2H i main hand: offhand kan aldrig sidde samtidig
     result = copy.deepcopy(candidate)
     result['_slot'] = _candidate_slot(candidate)
+    # BoE-flag (kds AH-ønske 25/12-26): 'binds when equipped' = køb/salg på
+    # AH. Badget er lokale gamedata og kan aldrig knække — priser er et
+    # separat lag ovenpå (scripts/ah_sync.py + www/ah_prices.json).
+    meta = items.metadata_for(candidate) or {}
+    result['boe'] = str(meta.get('binds', '')).strip().lower() == 'binds when equipped'
     result['pawn_delta'] = pawn_delta(player_state, candidate, items)
     result['worth_simming'] = result['pawn_delta'] >= min_gain_threshold
     result.setdefault('simmed', False)

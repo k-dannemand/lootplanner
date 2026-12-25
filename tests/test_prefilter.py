@@ -153,3 +153,23 @@ def test_offhand_candidate_allowed_with_one_hand_equipped(tmp_path):
     result = prefilter_item(player, {'id': 901, 'slot': 'held in off hand'},
                             items)
     assert result is not None
+def test_boe_flag_marks_binds_when_equipped(tmp_path):
+    """BoE-badge-grundlaget (kds AH-oenske): binds-when-equipped skal flages."""
+    path = tmp_path / 'items.txt'
+    path.write_text(SAMPLE + """800 Buyable Ring
+item      epic, Miscellaneous, finger
+stats     +20 spell power
+binds     binds when equipped
+=======
+801 Soulbound Ring
+item      epic, Miscellaneous, finger
+stats     +20 spell power
+binds     binds when picked up
+=======
+""")
+    from lootplanner.prefilter import GameDataItems, prefilter_item
+    items = GameDataItems(path)
+    boe = prefilter_item(_hand_state(), {'id': 800, 'slot': 'Finger 1'}, items)
+    bop = prefilter_item(_hand_state(), {'id': 801, 'slot': 'Finger 1'}, items)
+    assert boe is not None and boe.get('boe') is True
+    assert bop is not None and bop.get('boe') is False

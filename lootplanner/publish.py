@@ -106,6 +106,8 @@ def _item(item: dict[str, Any]) -> dict[str, Any]:
         public['set'] = item['set']
         public['set_equipped'] = int(item.get('set_equipped', 0))
         public['set_bonus_pending'] = bool(item.get('set_bonus_pending', False))
+    if item.get('boe'):
+        public['boe'] = True
     return public
 
 

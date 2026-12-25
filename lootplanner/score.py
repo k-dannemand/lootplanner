@@ -56,6 +56,8 @@ def _public_item(row: dict[str, Any]) -> dict[str, Any]:
         public['set'] = row['set']
         public['set_equipped'] = int(row.get('set_equipped', 0))
         public['set_bonus_pending'] = bool(row.get('set_bonus_pending', False))
+    if row.get('boe'):
+        public['boe'] = True
     return public
 
 
