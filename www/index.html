@@ -414,6 +414,9 @@ const state = {
   mode: localStorage.getItem('lp-mode') === 'solo' ? 'solo' : 'group',
   groupView: 'group', soloPlayer: localStorage.getItem('lp-solo-player'),
   showRaids: localStorage.getItem('lp-show-raids') === '1',
+  // PvP-våben i solo (kds toggle-oenske 25/12-26): default TIL — det er
+  // pointen med solo-visningen; skiftet huskes som raid-togglen.
+  showPvp: localStorage.getItem('lp-show-pvp') !== '0',
   // Shared-group mode: set in boot from /g/<id>/ URLs; null on the main page.
   group: null,
   // Group-panel UI state (main page only). added: names typed in the panel
@@ -662,6 +665,24 @@ function toggleRaids() {
   render();
 }
 
+function togglePvp() {
+  state.showPvp = !state.showPvp;
+  localStorage.setItem('lp-show-pvp', state.showPvp ? '1' : '0');
+  render();
+}
+
+function pvpToggleButton() {
+  const hasPvp = ((state.data && state.data.pvp) || []).length > 0;
+  if (!hasPvp) return null;
+  return el('button', {
+    class: 'tab-toggle' + (state.showPvp ? ' active' : ''),
+    type: 'button',
+    title: 'Vis/skjul Rank 14 honor-våben i solo-visningen',
+    text: '\u2694 PvP' + (state.showPvp ? ' \u2713' : ''),
+    onclick: togglePvp,
+  });
+}
+
 function raidToggleButton(d) {
   if (!(d.dungeons || []).some(dun => dun.raid)) return null;
   return el('button', {
@@ -691,6 +712,11 @@ function renderTabs() {
   // ⚔ Raids står ved Gruppe/Solo-skiftet (kds layout 25/12-26).
   const raidToggle = raidToggleButton(d);
   if (raidToggle) nav.append(raidToggle);
+  // ⚔ PvP-toggle er kun relevant i solo (panelet + top-10 bidrag).
+  if (state.mode === 'solo') {
+    const pvpToggle = pvpToggleButton();
+    if (pvpToggle) nav.append(pvpToggle);
+  }
   // 'Group'-taben er FJERNET: forsiden ER gruppevisningen, og banneret
   // (LootPlanner-logoet) er hjem-knappen. Set drops er det eneste tilbageværende
   // tab-indslag og vises kun i gruppetilstand.
@@ -834,8 +860,9 @@ function playerPanels(dun, slugs) {
 // ---------- solo aggregations ----------
 function soloTopUpgrades(data, slug, limit = 10) {
   const rows = [];
-  // PvP-våben konkurrerer med på lige vilkår (kds BiS-våben-fund 25/12-26).
-  for (const pvpEntry of (data && data.pvp) || []) {
+  // PvP-våben konkurrerer med på lige vilkår (kds BiS-våben-fund 25/12-26)
+  // — men respekterer ⚔ PvP-togglen (kd: som raids, bare i solo).
+  if (state.showPvp) for (const pvpEntry of (data && data.pvp) || []) {
     if (pvpEntry.player !== slug) continue;
     for (const it of pvpEntry.items || []) {
       if (!it || !it.simmed || num(it.delta) === null) continue;
@@ -1163,7 +1190,9 @@ function renderSolo() {
     pvpPanel.append(pvpTable);
   }
 
-  panels.append(upgradePanel, placePanel, buyPanel, pvpPanel, tierPanel);
+  panels.append(upgradePanel, placePanel, buyPanel);
+  if (state.showPvp) panels.append(pvpPanel);
+  panels.append(tierPanel);
   box.append(panels);
 }
 
