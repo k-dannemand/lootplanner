@@ -398,12 +398,25 @@ def run(args: argparse.Namespace) -> Path:
     # hand-paritets- og equip-regler gaelder automatisk via prefilter_item.
     pvp_rows: list[dict[str, Any]] = []
     pvp_catalog_path = ROOT / 'data' / 'pvp_items.json'
-    if pvp_catalog_path.exists():
-        pvp_catalog = json.loads(pvp_catalog_path.read_text(encoding='utf-8'))
+    quest_catalog_path = ROOT / 'data' / 'quest_items.json'
+    # 0.5-quest-opgraderingssæt (kd 25/12-26: Five Thunders m.fl.) — hvert
+    # klasse-sæts quest-upgrade; motoren har alle 9 registreret med bonuser.
+    quest_catalog = json.loads(quest_catalog_path.read_text(
+        encoding='utf-8')) if quest_catalog_path.exists() else []
+    if pvp_catalog_path.exists() or quest_catalog:
+        pvp_catalog = json.loads(pvp_catalog_path.read_text(
+            encoding='utf-8')) if pvp_catalog_path.exists() else []
         for state in states:
             faction = str(state.get('faction') or '').lower()
-            for cand in pvp_catalog:
-                if faction and cand.get('faction') \
+            worn_sets = equipped_set_counts(
+                state.get('armory_equipment'), item_data)
+            for cand, source, dungeon, boss in (
+                    [(c, 'pvp', 'PvP vendor', 'Rank 14 · Honor vendor')
+                     for c in pvp_catalog]
+                    + [(c, 'quest', 'Quest upgrade', '0.5 quest chain')
+                       for c in quest_catalog]):
+                if source == 'pvp' and faction \
+                        and cand.get('faction') \
                         and cand['faction'] not in faction:
                     continue
                 row = prefilter_item(state, cand, item_data,
@@ -415,12 +428,18 @@ def run(args: argparse.Namespace) -> Path:
                     continue
                 row['player'] = state['config']['slug']
                 row['item'] = {'id': row['id'], 'name': row['name']}
-                row['dungeon'] = 'PvP vendor'
-                row['boss'] = 'Rank 14 · Honor vendor'
-                row['pvp'] = True
+                row['dungeon'] = dungeon
+                row['boss'] = boss
+                row['source'] = source
+                row['pvp'] = source == 'pvp'
+                if source == 'quest':
+                    annotation = set_annotation(int(row['id']), worn_sets,
+                                               item_data)
+                    if annotation:
+                        row.update(annotation)
                 pvp_rows.append(row)
         if pvp_rows:
-            log(f'pvp: {len(pvp_rows)} Premier-våben-kandidater '
+            log(f'non-drop: {len(pvp_rows)} kandidater (PvP + quest) '
                 f'på tværs af {len(states)} karakterer')
             run_candidate_queue(
                 queue_states, pvp_rows, engine, sim_cache,

@@ -65,14 +65,31 @@ def test_counts_equipped_set_pieces():
     assert counts == {'Wildheart Raiment': 2}
 
 
-def test_annotation_flags_threshold_crossing():
-    # 1 -> 2 krydser den første bonus-taerskel
+def test_annotation_flags_threshold_crossing(monkeypatch):
+    # 1 -> 2 krydser den første bonus-taerskel (USIMULERET sæt — Wildheart
+    # er simuleret i motoren siden items_sets.go-genåbningen 25/12-26)
+    import lootplanner.sets as sets_mod
+    monkeypatch.setattr(sets_mod, 'SIMULATED_SETS',
+                        {s for s in sets_mod.SIMULATED_SETS
+                         if s != 'Wildheart Raiment'})
     annotation = _annot(WILDHEART_KILT, {'Wildheart Raiment': 1})
     assert annotation == {'set': 'Wildheart Raiment', 'set_equipped': 1,
                           'set_bonus_pending': True}
 
 
-def test_annotation_calm_between_and_at_thresholds():
+def test_simulated_set_never_flags_pending():
+    # Regressionsvagt (25/12-26): Wildheart Raiment ER simuleret — motoren
+    # regner selv bonuserne, saa deltaet maa ikke markers 'understated'.
+    for worn in range(0, 8):
+        assert _annot(WILDHEART_KILT,
+                      {'Wildheart Raiment': worn})['set_bonus_pending'] is False
+
+
+def test_annotation_calm_between_and_at_thresholds(monkeypatch):
+    import lootplanner.sets as sets_mod
+    monkeypatch.setattr(sets_mod, 'SIMULATED_SETS',
+                        {s for s in sets_mod.SIMULATED_SETS
+                         if s != 'Wildheart Raiment'})
     assert _annot(WILDHEART_KILT, {})['set_bonus_pending'] is False        # 0 -> 1
     assert _annot(WILDHEART_KILT, {'Wildheart Raiment': 2})['set_bonus_pending'] is False  # 2 -> 3
     assert _annot(WILDHEART_KILT, {'Wildheart Raiment': 3})['set_bonus_pending'] is True   # 3 -> 4
@@ -80,7 +97,11 @@ def test_annotation_calm_between_and_at_thresholds():
     assert _annot(WILDHEART_KILT, {'Wildheart Raiment': 7})['set_bonus_pending'] is True   # 7 -> 8
 
 
-def test_all_thresholds_flagged_for_unregistered_set():
+def test_all_thresholds_flagged_for_unregistered_set(monkeypatch):
+    import lootplanner.sets as sets_mod
+    monkeypatch.setattr(sets_mod, 'SIMULATED_SETS',
+                        {s for s in sets_mod.SIMULATED_SETS
+                         if s != 'Wildheart Raiment'})
     for worn_count in range(0, 8):
         expected = (worn_count + 1) in BONUS_THRESHOLDS
         assert _annot(WILDHEART_KILT,
@@ -92,13 +113,19 @@ def test_annotation_counts_are_per_player():
     assert _annot(WILDHEART_KILT, {'Wildheart Raiment': 4})['set_equipped'] == 4
 
 
-def test_simulated_sets_list_is_druid_shaman_warlock_union():
-    # Ekstraheret 2026-12-23 fra sim/{druid,shaman,warlock}/item_sets.go:
-    # Grovekeeper (T1 raid) er registreret, dungeon-saettene er ikke.
+def test_simulated_sets_matches_engine_251226_extraction():
+    # 25/12-26: komplet genudtraekning fra motorens master. Den oprindelige
+    # 23/12-liste udtrak KUN per-klasse-filerne og fejlede dermed dungeon-
+    # saettene (de ligger i sim/common/forever/items_sets.go) — bonuserne
+    # har altid vaeret regnet med i sims. auto_gen-skallerne taeler ikke.
     assert 'Grovekeeper Ferocity' in SIMULATED_SETS
     assert 'Stormcaller\'s Garb' in SIMULATED_SETS
     assert 'Plagueheart Raiment' in SIMULATED_SETS
-    assert 'Wildheart Raiment' not in SIMULATED_SETS
-    assert 'Feralheart Raiment' not in SIMULATED_SETS
-    assert 'The Elements' not in SIMULATED_SETS
-    assert 'Dreadmist Raiment' not in SIMULATED_SETS
+    # dungeon-saettene ER simuleret (den gamle antagelse var forkert):
+    assert 'Wildheart Raiment' in SIMULATED_SETS
+    assert 'Feralheart Raiment' in SIMULATED_SETS
+    assert 'The Elements' in SIMULATED_SETS
+    assert 'Dreadmist Raiment' in SIMULATED_SETS
+    # men auto_gen-skaller uden bonuser er IKKE:
+    assert 'The Postmaster' not in SIMULATED_SETS
+    assert "Dal'Rend's Arms" not in SIMULATED_SETS

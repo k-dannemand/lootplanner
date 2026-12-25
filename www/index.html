@@ -322,6 +322,11 @@
   .solo-empty { color: var(--text-dim); font-style: italic; padding: .5rem 0; }
   /* Tier sets-panelet (25/12-26): fylder hele bredden under de to første paneler. */
   .solo-panels > .solo-panel:nth-child(n + 3) { grid-column: 1 / -1; }
+  .quest-badge {
+    display: inline-block; margin-left: .2rem; padding: .05rem .4rem;
+    border-radius: 999px; font-size: .7rem; font-weight: 700;
+    background: #2e2a1f; border: 1px solid #6b5d33; color: #d8c06e;
+  }
   .pvp-badge {
     display: inline-block; margin-left: .2rem; padding: .05rem .4rem;
     border-radius: 999px; font-size: .7rem; font-weight: 700;
@@ -419,6 +424,9 @@ const state = {
   // PvP-våben i solo (kds toggle-oenske 25/12-26): default TIL — det er
   // pointen med solo-visningen; skiftet huskes som raid-togglen.
   showPvp: localStorage.getItem('lp-show-pvp') !== '0',
+  // 📜 Quest (kd 25/12-26): 0.5-opgraderingssæt m.fl. — egen toggle som
+  // raids/pvp, default TIL i solo.
+  showQuest: localStorage.getItem('lp-show-quest') !== '0',
   // Shared-group mode: set in boot from /g/<id>/ URLs; null on the main page.
   group: null,
   // Group-panel UI state (main page only). added: names typed in the panel
@@ -509,8 +517,24 @@ function boeBadge(item) {
 function pvpBadge() {
   return el('span', {
     class: 'pvp-badge', title: 'PvP vendor item — Rank 14 · Honor vendor',
-    text: '⚔ PvP',
+    text: '\u2694 PvP',
   });
+}
+
+// 📜 Quest (kd 25/12-26): 0.5-opgraderingssættene — Five Thunders m.fl.
+function questBadge() {
+  return el('span', {
+    class: 'quest-badge',
+    title: '0.5 quest chain — upgrade of your class dungeon set (base piece + materials)',
+    text: '\uD83D\uDCDC Quest',
+  });
+}
+
+function sourceBadge(it) {
+  if (!it) return null;
+  if (it.source === 'quest') return questBadge();
+  if (it.pvp || it.source === 'pvp') return pvpBadge();
+  return null;
 }
 
 function playersOf(data) { return (data && data.characters) || []; }
@@ -696,6 +720,25 @@ function pvpToggleButton() {
   });
 }
 
+function toggleQuest() {
+  state.showQuest = !state.showQuest;
+  localStorage.setItem('lp-show-quest', state.showQuest ? '1' : '0');
+  render();
+}
+
+function questToggleButton() {
+  const hasQuest = ((state.data && state.data.pvp) || [])
+    .some(entry => (entry.items || []).some(it => it && it.source === 'quest'));
+  if (!hasQuest) return null;
+  return el('button', {
+    class: 'tab-toggle' + (state.showQuest ? ' active' : ''),
+    type: 'button',
+    title: 'Vis/skjul quest-belønninger (0.5-sæt-opgraderinger) i solo',
+    text: '\uD83D\uDCDC Quest' + (state.showQuest ? ' \u2713' : ''),
+    onclick: toggleQuest,
+  });
+}
+
 function raidToggleButton(d) {
   if (!(d.dungeons || []).some(dun => dun.raid)) return null;
   return el('button', {
@@ -729,6 +772,8 @@ function renderTabs() {
   if (state.mode === 'solo') {
     const pvpToggle = pvpToggleButton();
     if (pvpToggle) nav.append(pvpToggle);
+    const questToggle = questToggleButton();
+    if (questToggle) nav.append(questToggle);
   }
   // 'Group'-taben er FJERNET: forsiden ER gruppevisningen, og banneret
   // (LootPlanner-logoet) er hjem-knappen. Set drops er det eneste tilbageværende
@@ -875,11 +920,17 @@ function soloTopUpgrades(data, slug, limit = 10) {
   const rows = [];
   // PvP-våben konkurrerer med på lige vilkår (kds BiS-våben-fund 25/12-26)
   // — men respekterer ⚔ PvP-togglen (kd: som raids, bare i solo).
-  if (state.showPvp) for (const pvpEntry of (data && data.pvp) || []) {
+  for (const pvpEntry of (data && data.pvp) || []) {
     if (pvpEntry.player !== slug) continue;
     for (const it of pvpEntry.items || []) {
       if (!it || !it.simmed || num(it.delta) === null) continue;
-      rows.push(Object.assign({}, it, { dungeon: 'PvP vendor', boss: 'Rank 14 · Honor vendor', pvp: true }));
+      if (it.source === 'quest') {
+        // 📜 Quest-rækker: egen toggle (kd 25/12-26)
+        if (!state.showQuest) continue;
+        rows.push(Object.assign({}, it, { dungeon: 'Quest upgrade', boss: '0.5 quest chain' }));
+      } else if (state.showPvp) {
+        rows.push(Object.assign({}, it, { dungeon: 'PvP vendor', boss: 'Rank 14 · Honor vendor', pvp: true }));
+      }
     }
   }
   for (const dun of (data && data.dungeons) || []) {
@@ -992,7 +1043,7 @@ function renderSolo() {
         class: 'row', title: 'Open ' + item.dungeon,
         onclick: () => openSoloDungeon(item.source),
       },
-      el('td', { 'data-label': 'Item' }, itemLink, ' ', boeBadge(item), item.pvp ? ' ' : null, item.pvp ? pvpBadge() : null),
+      el('td', { 'data-label': 'Item' }, itemLink, ' ', boeBadge(item), (item.source || item.pvp) ? ' ' : null, sourceBadge(item)),
       el('td', { 'data-label': 'Delta', class: 'num' }, deltaSpan(item)),
       el('td', { 'data-label': 'Instance' }, el('span', { class: 'solo-dungeon-badge', text: item.dungeon })),
       el('td', { 'data-label': 'Boss', text: item.boss || '–' }),
@@ -1056,16 +1107,25 @@ function renderSolo() {
   // by set, worn-count, and every pool piece with its drop source + sim delta.
   const tierPanel = soloPanel('Tier sets',
     'Your set progress · pieces grouped by set, drop source and sim value');
-  const tierRows = ((state.data && state.data.set_drops) || [])
-    .filter(r => r && r.player === state.soloPlayer && r.set)
-    // Kun RELEVANTE sæt: karakterens klasse-tier + sæt der faktisk bæres.
-    // (set_drops rummer alle sæt for alle spillere — Beaststalker til en
-    // shaman er støj, ikke information.)
+  // Rækker via collectSetRows(): pool-sætene PLUS quest-opgraderingerne
+  // (Five Thunders m.fl.) — quest-rækkerne bærer source 'quest' og badge'cs
+  // med 📜 (kd 25/12-26). Fladgøres: forbrugeren læser rækken direkte.
+  const tierRows = collectSetRows()
+    .filter(r => r && r.slug === state.soloPlayer && r.set)
+    // Kun RELEVANTE sæt: karakterens klasse-tier + quest-opgradering + sæt
+    // der faktisk bæres. (set_drops rummer alle sæt for alle spillere —
+    // Beaststalker til en shaman er støj, ikke information.)
     .filter(r => {
       const soloChar = playersOf(state.data).find(c => c.slug === state.soloPlayer);
       const tier = classTierSet(soloChar);
-      return (tier && r.set === tier) || (num(r.set_equipped) ?? 0) > 0;
-    });
+      const upg = classUpgradeSet(soloChar);  // 0.5-opgraderingen hører med
+      return (tier && r.set === tier) || (upg && r.set === upg)
+        || (num(r.item.set_equipped) ?? 0) > 0;
+    })
+    .map(r => Object.assign({}, r.item, {
+      set: r.set, dungeon: r.dungeon, boss: r.boss,
+      set_equipped: r.item.set_equipped ?? 0,
+    }));
   if (!tierRows.length) {
     tierPanel.append(el('div', { class: 'solo-empty', text: 'No set pieces in the pool for this character.' }));
   } else {
@@ -1101,7 +1161,7 @@ function renderSolo() {
           text: piece.name || ('item #' + piece.id),
         });
         tierBody.append(el('tr', { class: 'row' },
-          el('td', {}, link, boeBadge(piece),
+          el('td', {}, link, sourceBadge(piece), boeBadge(piece),
             piece.set_bonus_pending ? el('span', { class: 'set-bonus-warn', title: 'Set bonus activates — the shown number is understated', text: ' ⚠' }) : null),
           el('td', { class: 'num' }, deltaSpan(piece)),
           el('td', {}, el('span', { class: 'solo-dungeon-badge', text: piece.dungeon || '–' }),
@@ -1174,7 +1234,7 @@ function renderSolo() {
   for (const pvpEntry of ((state.data && state.data.pvp) || [])) {
     if (pvpEntry.player !== state.soloPlayer) continue;
     for (const it of pvpEntry.items || []) {
-      if (it && it.simmed) pvpItems.push(it);
+      if (it && it.simmed && it.source !== 'quest') pvpItems.push(it);
     }
   }
   pvpItems.sort((a, b) => (num(b.delta) ?? -Infinity) - (num(a.delta) ?? -Infinity));
@@ -1194,16 +1254,53 @@ function renderSolo() {
         text: it.name || ('item #' + it.id),
       });
       pvpBody.append(el('tr', { class: 'row' },
-        el('td', {}, link, ' ', pvpBadge(), ' ', boeBadge(it)),
+        el('td', {}, link, ' ', sourceBadge(it), ' ', boeBadge(it)),
         el('td', { class: 'num' }, deltaSpan(it)),
-        el('td', { text: 'Rank 14 · Honor' })));
+        el('td', { text: it.source === 'quest' ? '0.5 quest chain' : 'Rank 14 · Honor' })));
     }
     pvpTable.append(pvpBody);
     pvpPanel.append(pvpTable);
   }
 
+  // 📜 Quest-panel (kd 25/12-26): alt der skaffes via quests og er en
+  // upgrade — pt. 0.5-sæt-opgraderingerne; kataloget udvides let.
+  const questPanel = soloPanel('Quest upgrades',
+    'Quest-obtained upgrades (0.5 set chains) · simmed against your current gear');
+  const questItems = [];
+  for (const pvpEntry of ((state.data && state.data.pvp) || [])) {
+    if (pvpEntry.player !== state.soloPlayer) continue;
+    for (const it of pvpEntry.items || []) {
+      if (it && it.simmed && it.source === 'quest') questItems.push(it);
+    }
+  }
+  questItems.sort((a, b) => (num(b.delta) ?? -Infinity) - (num(a.delta) ?? -Infinity));
+  if (!questItems.length) {
+    questPanel.append(el('div', { class: 'solo-empty',
+      text: 'No quest-obtained upgrades for this character.' }));
+  } else {
+    const qTable = el('table');
+    qTable.append(el('thead', {}, el('tr', {},
+      el('th', { text: 'Item' }), el('th', { text: 'Delta', class: 'num' }),
+      el('th', { text: 'Source' }))));
+    const qBody = el('tbody');
+    for (const it of questItems) {
+      const link = el('a', {
+        href: it.wowhead_url || ('https://www.wowhead.com/forever/item=' + (it.id != null ? it.id : '')),
+        target: '_blank', rel: 'noopener',
+        text: it.name || ('item #' + it.id),
+      });
+      qBody.append(el('tr', { class: 'row' },
+        el('td', {}, link, ' ', questBadge(), ' ', boeBadge(it)),
+        el('td', { class: 'num' }, deltaSpan(it)),
+        el('td', { text: '0.5 quest chain' + (it.set ? ' · ' + it.set : '') })));
+    }
+    qTable.append(qBody);
+    questPanel.append(qTable);
+  }
+
   panels.append(upgradePanel, placePanel, buyPanel);
   if (state.showPvp) panels.append(pvpPanel);
+  if (state.showQuest) panels.append(questPanel);
   panels.append(tierPanel);
   box.append(panels);
 }
@@ -1224,6 +1321,21 @@ function classTierSet(character) {
   return null;  // warrior/paladin: ingen klasse-tier i poolen
 }
 
+function classUpgradeSet(character) {
+  // 0.5-quest-opgraderingen af klasse-sættet (kd 25/12-26: Five Thunders m.fl.)
+  const ch = String((character && (character.class || character.class_name)) || '').toLowerCase();
+  if (ch.includes('shaman')) return 'The Five Thunders';
+  if (ch.includes('warlock')) return 'Deathmist Raiment';
+  if (ch.includes('druid')) return 'Feralheart Raiment';
+  if (ch.includes('mage')) return "Sorcerer's Regalia";
+  if (ch.includes('priest')) return 'Vestments of the Virtuous';
+  if (ch.includes('hunter')) return 'Beastmaster Armor';
+  if (ch.includes('rogue')) return 'Darkmantle Armor';
+  if (ch.includes('warrior')) return 'Battlegear of Heroism';
+  if (ch.includes('paladin')) return 'Soulforge Armor';
+  return null;
+}
+
 function collectSetRows() {
   const drops = (state.data && state.data.set_drops) || [];
   if (Array.isArray(drops) && drops.length) {
@@ -1238,6 +1350,17 @@ function collectSetRows() {
       if (raidDungeons.has(d.dungeon) && !raidsShown()) continue;
       rows.push({ set: d.set, dungeon: d.dungeon || '–', boss: d.boss || '',
                   slug: d.player, item: d, status: d.status || 'won' });
+    }
+    // 0.5-quest-opgraderingerne (planner['pvp'] med source 'quest') er ikke
+    // instans-drops — men de ER tier-progress og hører hjemme i panelet.
+    // 📜-togglen (kd 25/12-26) gælder også her.
+    if (state.showQuest) for (const entry of ((state.data && state.data.pvp) || [])) {
+      if (entry.player !== state.soloPlayer) continue;
+      for (const it of entry.items || []) {
+        if (!it || !it.set || it.source !== 'quest') continue;
+        rows.push({ set: it.set, dungeon: 'Quest upgrade', boss: '0.5 quest chain',
+                    slug: entry.player, item: it, status: 'won' });
+      }
     }
     return rows;
   }
