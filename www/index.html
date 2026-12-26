@@ -329,14 +329,13 @@
   }
   @media (max-width: 900px) { .sheet-wrap { grid-template-columns: 1fr; } }
   .sheet-id { display: flex; flex-direction: column; gap: .3rem; }
-  /* CDN'en leverer KUN 84x84-avatarer (main/inset = 403, verificeret) —
-  billedet vises i NATIV stoerrelse, aldrig opskalet (kd 25/12-26). */
+  /* Fuldkrops-render (main-raw.png, 1600×1200, transperant baggrund) —
+  vist i panelets bredde; fallback til 84px-avataren ved load-fejl. */
   .sheet-avatar {
-    width: 84px; height: 84px; border-radius: 8px;
+    width: 100%; max-width: 240px; height: auto; border-radius: 8px;
     border: 1px solid var(--border-soft);
-    box-shadow: 0 0 0 3px rgba(255,255,255,.06);
   }
-  .sheet-name { margin-top: .4rem; }
+  .sheet-name { margin-top: .5rem; }
   .sheet-name { font-size: 1.3rem; font-weight: 700; }
   .sheet-sub { font-size: .85rem; opacity: .9; }
   .sheet-talents, .sheet-prof { font-size: .85rem; margin-top: .4rem; }
@@ -1084,8 +1083,18 @@ function renderCharacterSheet(soloChar) {
   // venstre: avatar + identitet
   const idBox = el('div', { class: 'sheet-id' });
   if (sheet.avatar) {
-    idBox.append(el('img', { class: 'sheet-avatar', src: sheet.avatar,
-      alt: (sheet.name || 'avatar') }));
+    // Fuld-krops-render: avatar-URL → main-raw.png (1600×1200, verificeret
+    // 25/12-26 — CDN'ens -main.jpg 403'er, den reelle fil er -main-raw.png,
+    // afsløret af den officielle armory-side). Fallback til lille avatar.
+    const fullRender = String(sheet.avatar || '')
+      .replace(/-avatar\.(jpg|webp)$/, '-main-raw.png');
+    const img = el('img', { class: 'sheet-avatar', src: fullRender,
+      alt: (sheet.name || 'character render') });
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = sheet.avatar;  // lille avatar som fallback
+    };
+    idBox.append(img);
   }
   idBox.append(el('div', { class: 'sheet-name',
     style: 'color:' + classColorName(sheet.class_name),
