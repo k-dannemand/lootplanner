@@ -324,7 +324,7 @@
   .solo-panels > .solo-panel:nth-child(n + 3) { grid-column: 1 / -1; }
   /* Character sheet (kd 25/12-26) */
   .sheet-wrap {
-    display: grid; grid-template-columns: 240px 1fr 240px;
+    display: grid; grid-template-columns: 320px 1fr 240px;
     gap: 1.4rem; align-items: start;
   }
   @media (max-width: 900px) { .sheet-wrap { grid-template-columns: 1fr; } }
@@ -332,8 +332,8 @@
   /* Fuldkrops-render (main-raw.png, 1600×1200, transperant baggrund) —
   vist i panelets bredde; fallback til 84px-avataren ved load-fejl. */
   .sheet-avatar {
-    width: 100%; max-width: 240px; height: auto; border-radius: 8px;
-    border: 1px solid var(--border-soft);
+    width: 100%; max-width: 320px; height: auto; border-radius: 8px;
+    border: 1px solid var(--border-soft); cursor: zoom-in;
   }
   .sheet-name { margin-top: .5rem; }
   .sheet-name { font-size: 1.3rem; font-weight: 700; }
@@ -1089,7 +1089,9 @@ function renderCharacterSheet(soloChar) {
     const fullRender = String(sheet.avatar || '')
       .replace(/-avatar\.(jpg|webp)$/, '-main-raw.png');
     const img = el('img', { class: 'sheet-avatar', src: fullRender,
-      alt: (sheet.name || 'character render') });
+      alt: (sheet.name || 'character render'),
+      title: 'Click for full-size render',
+      onclick: () => window.open(fullRender, '_blank', 'noopener') });
     img.onerror = () => {
       img.onerror = null;
       img.src = sheet.avatar;  // lille avatar som fallback
