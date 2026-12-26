@@ -334,6 +334,7 @@
   .sheet-avatar {
     width: 100%; max-width: 320px; height: auto; border-radius: 8px;
     border: 1px solid var(--border-soft); cursor: zoom-in;
+    image-rendering: -webkit-optimize-contrast;
   }
   .sheet-name { margin-top: .5rem; }
   .sheet-name { font-size: 1.3rem; font-weight: 700; }
@@ -1083,18 +1084,23 @@ function renderCharacterSheet(soloChar) {
   // venstre: avatar + identitet
   const idBox = el('div', { class: 'sheet-id' });
   if (sheet.avatar) {
-    // Fuld-krops-render: avatar-URL → main-raw.png (1600×1200, verificeret
-    // 25/12-26 — CDN'ens -main.jpg 403'er, den reelle fil er -main-raw.png,
-    // afsløret af den officielle armory-side). Fallback til lille avatar.
+    // Fuld-krops-render med TREDJE fald-kæde (kd 25/12-26): lokal TRIMMET
+    // render (render_sync: CDN-rammen er 70% transperant luft) → CDNens
+    // rå main-raw.png → lille avatar.
     const fullRender = String(sheet.avatar || '')
       .replace(/-avatar\.(jpg|webp)$/, '-main-raw.png');
-    const img = el('img', { class: 'sheet-avatar', src: fullRender,
+    const slugFile = state.soloPlayer.toLowerCase().replace(/[^a-z0-9-]+/g, '-') + '.png';
+    const img = el('img', { class: 'sheet-avatar', src: 'renders/' + slugFile,
       alt: (sheet.name || 'character render'),
       title: 'Click for full-size render',
       onclick: () => window.open(fullRender, '_blank', 'noopener') });
     img.onerror = () => {
       img.onerror = null;
-      img.src = sheet.avatar;  // lille avatar som fallback
+      img.src = fullRender;  // rå CDN-render (upræpareret) som fallback
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = sheet.avatar;  // lille avatar som sidste udvej
+      };
     };
     idBox.append(img);
   }
