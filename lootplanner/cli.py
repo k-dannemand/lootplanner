@@ -98,6 +98,48 @@ def load_player_state(
     armory = fetcher(config['region'], config['armory_slug'])
     if not armory.get('equipment'):
         raise RuntimeError(f'{config["name"]}: armory returnerede intet gear')
+    # Rå armory-snapshot bevares til Character sheet-panelet (kd 25/12-26):
+    # avatar, guild, itemLevel, stats, talents, professions + equipment med
+    # kvalitet — alt præsentationsdata, ingen nye API-kald.
+    state_armory = {
+        'name': armory.get('name'),
+        'class_name': armory.get('className'),
+        'race': armory.get('race'),
+        'level': armory.get('level'),
+        'guild': armory.get('guild'),
+        'faction': armory.get('faction'),
+        # API'ets top-niveau itemLevel er 0 (upålideligt) — gennemsnit af
+        # de udstyrede items er den reelle værdi.
+        'item_level': (
+            round(sum(int((e.get('item') or {}).get('itemLevel') or 0)
+                      for e in armory.get('equipment') or []) /
+                  max(len(armory.get('equipment') or []), 1))
+            or armory.get('itemLevel')),
+        'avatar': armory.get('avatar'),
+        'updated_at': armory.get('updatedAt') or armory.get('fetchedAt'),
+        'stats': [
+            {'name': s.get('name'), 'value': s.get('value'),
+             'base': s.get('base'), 'bonus': s.get('bonus')}
+            for s in (armory.get('stats') or []) if s.get('name')
+        ],
+        'talents': [
+            {'name': t.get('name'), 'points': t.get('points')}
+            for t in (armory.get('talents') or []) if t.get('name')
+        ],
+        'professions': [
+            {'name': p.get('name'), 'rank': p.get('rank'), 'max': p.get('max')}
+            for p in (armory.get('professions') or []) if p.get('name')
+        ],
+        'equipped': [
+            {'slot': e.get('slot'),
+             'name': (e.get('item') or {}).get('name'),
+             'quality': (e.get('item') or {}).get('quality'),
+             'type': (e.get('item') or {}).get('type'),
+             'id': (e.get('item') or {}).get('baseItemId')}
+            for e in (armory.get('equipment') or [])
+            if e.get('item')
+        ],
+    }
     warnings: list[str] = []
     equipment = build_equipment(armory['equipment'], warnings)
     for warning in warnings:
@@ -117,6 +159,7 @@ def load_player_state(
         'faction': armory.get('faction') or '',
         'professions': professions,
         'armory_equipment': armory['equipment'],
+        'armory_sheet': state_armory,
         'build': build,
         'iterations': int(iterations),
         'weights': {},
@@ -449,6 +492,24 @@ def run(args: argparse.Namespace) -> Path:
                 full=args.full,
             )
     pvp_simmed = [row for row in pvp_rows if row.get('delta') is not None]
+    # Character sheet-data (kd 25/12-26): armory-snapshots pr. karakter.
+    armory_sheets = [
+        {**state.get('armory_sheet'),
+         'slug': state['config']['slug']}
+        for state in states if state.get('armory_sheet')
+    ]
+    # item level: armory-API'et returnerer 0 for ALLE items (verificeret) —
+    # gennemsnittet beregnes i stedet fra gamedatas ilvl pr. baseItemId.
+    for sheet in armory_sheets:
+        levels = []
+        for piece in sheet.get('equipped') or []:
+            meta = item_data.metadata_for(int(piece['id'])) if piece.get('id') else None
+            try:
+                levels.append(int((meta or {}).get('ilvl') or 0))
+            except (TypeError, ValueError):
+                continue
+        sheet['item_level'] = (round(sum(levels) / len(levels)) if levels
+                               else sheet.get('item_level') or 0)
     scored = score_results(
         rows, float(group.get('badge_threshold_dps', 15)),
         player_classes=player_classes,
@@ -467,6 +528,7 @@ def run(args: argparse.Namespace) -> Path:
         alert_threshold=float(group.get('alert_threshold_dps', 15)),
         set_drops=set_drops,
         pvp=pvp_simmed,
+        armory=armory_sheets,
     )
     # Hover-tooltip database: alle kandidater + alles equipped gear,
     # saadan viser 'replaces'-items ogsaa tooltips.

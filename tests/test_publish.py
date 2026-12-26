@@ -60,7 +60,9 @@ def test_planner_schema_is_frozen_and_wowhead_links_are_complete():
     assert set(planner) == {'generated', 'build', 'characters', 'dungeons',
                             'set_drops', 'raid_requirements', 'stats',
                             # additivt felt 25/12-26 (kds PvP-våben-ønske):
-                            'pvp'}
+                            'pvp',
+                            # additivt felt 25/12-26 (kds armory-view-ønske):
+                            'armory'}
     assert 'lockout' in planner['raid_requirements'] or planner['raid_requirements'] == {}
     assert planner['set_drops'] == []
     assert planner['generated'] == '2026-12-23T16:00:00+00:00'

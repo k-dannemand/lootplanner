@@ -322,6 +322,40 @@
   .solo-empty { color: var(--text-dim); font-style: italic; padding: .5rem 0; }
   /* Tier sets-panelet (25/12-26): fylder hele bredden under de to første paneler. */
   .solo-panels > .solo-panel:nth-child(n + 3) { grid-column: 1 / -1; }
+  /* Character sheet (kd 25/12-26) */
+  .sheet-wrap {
+    display: grid; grid-template-columns: 320px 1fr 240px;
+    gap: 1.4rem; align-items: start;
+  }
+  @media (max-width: 900px) { .sheet-wrap { grid-template-columns: 1fr; } }
+  .sheet-id { display: flex; flex-direction: column; gap: .3rem; }
+  /* Fuldkrops-render (main-raw.png, 1600×1200, transperant baggrund) —
+  vist i panelets bredde; fallback til 84px-avataren ved load-fejl. */
+  .sheet-avatar {
+    width: 100%; max-width: 320px; height: auto; border-radius: 8px;
+    border: 1px solid var(--border-soft); cursor: zoom-in;
+    image-rendering: -webkit-optimize-contrast;
+  }
+  .sheet-name { margin-top: .5rem; }
+  .sheet-name { font-size: 1.3rem; font-weight: 700; }
+  .sheet-sub { font-size: .85rem; opacity: .9; }
+  .sheet-talents, .sheet-prof { font-size: .85rem; margin-top: .4rem; }
+  .sheet-updated { font-size: .72rem; opacity: .55; margin-top: .6rem; }
+  .sheet-doll td { padding: .18rem .4rem; border-bottom: 1px solid var(--border); }
+  .sheet-slot-name {
+    width: 90px; font-size: .75rem; text-transform: uppercase;
+    letter-spacing: .04em; opacity: .6;
+  }
+  .sheet-slot-type { font-size: .75rem; opacity: .55; }
+  .sheet-empty { opacity: .35; font-style: italic; }
+  .sheet-stats { display: flex; flex-direction: column; gap: .25rem; }
+  .sheet-stats h3 { margin: 0 0 .4rem; font-size: .95rem; }
+  .sheet-stat-line {
+    display: flex; justify-content: space-between;
+    font-size: .82rem; border-bottom: 1px dotted var(--border-soft);
+    padding-bottom: .15rem;
+  }
+  .sheet-stat-name { opacity: .8; }
   .quest-badge {
     display: inline-block; margin-left: .2rem; padding: .05rem .4rem;
     border-radius: 999px; font-size: .7rem; font-weight: 700;
@@ -988,6 +1022,149 @@ function openSoloDungeon(dun) {
   if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+// ---------- Character sheet (kds armory-view-ønske 25/12-26) ----------
+const SHEET_SLOTS = [
+  'Head', 'Neck', 'Shoulders', 'Back', 'Chest', 'Wrists',
+  'Hands', 'Waist', 'Legs', 'Feet', 'Finger 1', 'Finger 2',
+  'Trinket 1', 'Trinket 2', 'Main Hand', 'Off Hand', 'Ranged',
+  'Shirt', 'Tabard',
+];
+
+const QUALITY_COLORS = {
+  'poor': '#9d9d9d', 'common': '#ffffff', 'uncommon': '#1eff00',
+  'rare': '#0070dd', 'epic': '#a335ee', 'legendary': '#ff8000',
+};
+
+function qualityColor(q) {
+  return QUALITY_COLORS[String(q || '').toLowerCase()] || 'var(--fg)';
+}
+
+function classColorName(className) {
+  const map = { 'shaman': '#0070de', 'warlock': '#9482c9', 'druid': '#ff7d0a',
+    'mage': '#69ccf0', 'priest': '#ffffff', 'hunter': '#abd473',
+    'rogue': '#fff569', 'warrior': '#c79c6e', 'paladin': '#f58cba' };
+  return map[String(className || '').toLowerCase()] || 'var(--fg)';
+}
+
+function sheetSlotRow(slotName, bySlot) {
+  const item = bySlot[slotName];
+  const td = el('td', { 'data-label': slotName });
+  if (item) {
+    const link = el('a', {
+      href: 'https://www.wowhead.com/forever/item=' + (item.id != null ? item.id : ''),
+      target: '_blank', rel: 'noopener',
+      style: 'color:' + qualityColor(item.quality) + ';font-weight:600',
+      text: item.name || ('item #' + item.id),
+    });
+    td.append(link);
+    if (item.type) {
+      td.append(el('span', { class: 'sheet-slot-type', text: ' · ' + item.type }));
+    }
+  } else {
+    td.append(el('span', { class: 'sheet-empty', text: 'empty' }));
+  }
+  return td;
+}
+
+function renderCharacterSheet(soloChar) {
+  const sheet = (state.data && state.data.armory
+                 && state.data.armory[state.soloPlayer]) || null;
+  const panel = soloPanel('Character sheet',
+    'Your character as the armory sees it · hover-source: nightly snapshot');
+  if (!sheet) {
+    panel.append(el('div', { class: 'solo-empty',
+      text: 'No armory snapshot for this character.' }));
+    return panel;
+  }
+  const bySlot = {};
+  for (const it of sheet.equipped || []) {
+    if (it && it.slot) bySlot[it.slot] = it;
+  }
+  const wrap = el('div', { class: 'sheet-wrap' });
+  // venstre: avatar + identitet
+  const idBox = el('div', { class: 'sheet-id' });
+  if (sheet.avatar) {
+    // Fuld-krops-render med TREDJE fald-kæde (kd 25/12-26): lokal TRIMMET
+    // render (render_sync: CDN-rammen er 70% transperant luft) → CDNens
+    // rå main-raw.png → lille avatar.
+    const fullRender = String(sheet.avatar || '')
+      .replace(/-avatar\.(jpg|webp)$/, '-main-raw.png');
+    const slugFile = state.soloPlayer.toLowerCase().replace(/[^a-z0-9-]+/g, '-') + '.png';
+    const img = el('img', { class: 'sheet-avatar', src: 'renders/' + slugFile,
+      alt: (sheet.name || 'character render'),
+      title: 'Click for full-size render',
+      onclick: () => window.open(fullRender, '_blank', 'noopener') });
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = fullRender;  // rå CDN-render (upræpareret) som fallback
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = sheet.avatar;  // lille avatar som sidste udvej
+      };
+    };
+    idBox.append(img);
+  }
+  idBox.append(el('div', { class: 'sheet-name',
+    style: 'color:' + classColorName(sheet.class_name),
+    text: sheet.name || state.soloPlayer }));
+  idBox.append(el('div', { class: 'sheet-sub',
+    text: (sheet.race || '?') + ' ' + (sheet.class_name || '?')
+      + ' · Level ' + (sheet.level ?? '?') }));
+  if (sheet.guild) idBox.append(el('div', { class: 'sheet-sub',
+    text: '<' + sheet.guild + '>' }));
+  idBox.append(el('div', { class: 'sheet-sub',
+    text: 'Item level ' + (sheet.item_level ?? '?')
+      + (sheet.faction ? ' · ' + sheet.faction : '') }));
+  // talenter + professions
+  if ((sheet.talents || []).length) {
+    idBox.append(el('div', { class: 'sheet-talents',
+      text: sheet.talents.map(t => t.name + ' ' + (t.points ?? 0)).join(' / ') }));
+  }
+  if ((sheet.professions || []).length) {
+    idBox.append(el('div', { class: 'sheet-prof',
+      text: sheet.professions.map(p => p.name + ' ' + (p.rank ?? 0) + '/' + (p.max ?? 0)).join(' · ') }));
+  }
+  if (sheet.updated_at) {
+    idBox.append(el('div', { class: 'sheet-updated',
+      text: 'Armory snapshot: ' + String(sheet.updated_at).replace('T', ' ').slice(0, 16) }));
+  }
+  // midte: paperdoll
+  const doll = el('table', { class: 'sheet-doll' });
+  const dollBody = el('tbody');
+  for (const slotName of SHEET_SLOTS) {
+    dollBody.append(el('tr', { class: 'row' },
+      el('td', { class: 'sheet-slot-name', text: slotName }),
+      sheetSlotRow(slotName, bySlot)));
+  }
+  doll.append(dollBody);
+  // højre: stats
+  const statsBox = el('div', { class: 'sheet-stats' });
+  statsBox.append(el('h3', { text: 'Stats' }));
+  for (const s of (sheet.stats || [])) {
+    statsBox.append(el('div', { class: 'sheet-stat-line' },
+      el('span', { class: 'sheet-stat-name', text: titleCaseName(s.name) }),
+      el('span', { class: 'sheet-stat-val',
+        text: fmtSheetVal(s) })));
+  }
+  wrap.append(idBox, doll, statsBox);
+  panel.append(wrap);
+  return panel;
+}
+
+function titleCaseName(s) {
+  return String(s || '').toLowerCase()
+    .split(/[ _]/).map(w => w ? w[0].toUpperCase() + w.slice(1) : w)
+    .join(' ');
+}
+
+function fmtSheetVal(stat) {
+  if (stat.value == null) return '–';
+  const base = stat.base != null ? stat.base : stat.value;
+  const bonus = stat.bonus != null ? stat.bonus : 0;
+  return stat.base != null
+    ? stat.value + ' (' + base + ' + ' + bonus + ')' : String(stat.value);
+}
+
 function soloPanel(title, subtitle) {
   return el('section', { class: 'solo-panel' },
     el('h2', { text: title }),
@@ -1021,6 +1198,8 @@ function renderSolo() {
   box.append(chips);
 
   const panels = el('div', { class: 'solo-panels' });
+  const soloChar = playersOf(state.data).find(c => c.slug === state.soloPlayer);
+  panels.append(renderCharacterSheet(soloChar));
   const upgrades = soloTopUpgrades(state.data, state.soloPlayer);
   const upgradePanel = soloPanel('Your biggest upgrades',
     'Top 10 simmed items across all instances · click opens the instance');

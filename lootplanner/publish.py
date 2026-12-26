@@ -123,6 +123,7 @@ def build_planner(
     generated: str | None = None,
     set_drops: list[dict[str, Any]] | None = None,
     pvp: list[dict[str, Any]] | None = None,
+    armory: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Build the stable W1 schema without changing ranking or numeric values."""
     dungeons = copy.deepcopy(scored['dungeons'])
@@ -142,6 +143,10 @@ def build_planner(
              'items': [_item(row)]}
             for row in (pvp or []) if row.get('player')
         ],
+        'armory': {
+            sheet.get('slug'): sheet for sheet in (armory or [])
+            if sheet.get('slug')
+        },
         # Additive (raids): kuraterede entry-krav — attunement, stoerrelse,
         # lockout. Vedligeholdes manuelt i data/raid_requirements.json.
         'raid_requirements': copy.deepcopy(_raid_requirements()),
@@ -172,10 +177,11 @@ def publish_planner(
     alert_threshold: float = DEFAULT_THRESHOLD_DPS,
     set_drops: list[dict[str, Any]] | None = None,
     pvp: list[dict[str, Any]] | None = None,
+    armory: list[dict[str, Any]] | None = None,
 ) -> Path:
     destination = Path(path)
     payload = build_planner(characters, scored, build, stats, generated,
-                            set_drops=set_drops, pvp=pvp)
+                            set_drops=set_drops, pvp=pvp, armory=armory)
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Snapshot the previous publication BEFORE overwriting, so the alert step
     # can diff new full-sim knowledge against what was already known.
