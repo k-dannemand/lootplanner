@@ -107,7 +107,9 @@ def test_prefilter_marks_low_estimates_without_hiding_them(tmp_path):
         items, min_gain_threshold=20,
     )
     assert low['pawn_delta'] == pytest.approx(17.0)
-    assert low['worth_simming'] is False
+    # Trinkets simmes ALTID (kd 26/12-26): procs er usynlige for Pawn, saa
+    # lav pawn_delta maa laengere ekskludere dem fra fuld sim.
+    assert low['worth_simming'] is True
     assert low['simmed'] is False
 
 
@@ -173,3 +175,29 @@ binds     binds when picked up
     bop = prefilter_item(_hand_state(), {'id': 801, 'slot': 'Finger 1'}, items)
     assert boe is not None and boe.get('boe') is True
     assert bop is not None and bop.get('boe') is False
+
+
+def test_trinkets_always_worth_simming(tmp_path):
+    """Trinkets bor i proc-effekter Pawn ikke kan se (kd 26/12-26) — de
+    simmes ALTID, ogsaa med pawn_delta under taersklen. Ringe (rene stats)
+    beholdet taersklen."""
+    path = tmp_path / 'items.txt'
+    path.write_text(SAMPLE + """900 Proc Trinket
+item      epic, Miscellaneous, trinket
+stats     +5 strength
+bonding   binds when picked up
+=======
+901 Plain Ring
+item      epic, Miscellaneous, finger
+stats     +5 strength
+bonding   binds when picked up
+=======
+""")
+    from lootplanner.prefilter import GameDataItems, prefilter_item
+    items = GameDataItems(path)
+    trinket = prefilter_item(_hand_state(), {'id': 900, 'slot': 'Trinket 1'},
+                             items, min_gain_threshold=50)
+    ring = prefilter_item(_hand_state(), {'id': 901, 'slot': 'Finger 1'},
+                          items, min_gain_threshold=50)
+    assert trinket is not None and trinket['worth_simming'] is True
+    assert ring is not None and ring['worth_simming'] is False

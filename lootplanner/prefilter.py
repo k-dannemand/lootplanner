@@ -240,7 +240,14 @@ def prefilter_item(
     meta = items.metadata_for(candidate) or {}
     result['boe'] = str(meta.get('binds', '')).strip().lower() == 'binds when equipped'
     result['pawn_delta'] = pawn_delta(player_state, candidate, items)
-    result['worth_simming'] = result['pawn_delta'] >= min_gain_threshold
+    # Trinkets (slot 12/13) simmes ALTID (kd 26/12-26: 'har aldrig set et
+    # trinket-upgrade-forslag'): trinketvaerdien bor i PROC-effekter, som
+    # Pawn-estimatet per definition ikke kan se — saa taerskel-gaetten
+    # sorterede netop de vaerdifulde fra. Ringes har rene stats, saa de
+    # beholdet taersklen.
+    result['worth_simming'] = (
+        result['pawn_delta'] >= min_gain_threshold
+        or _candidate_slot(candidate) in (12, 13))
     result.setdefault('simmed', False)
     result.setdefault('delta', None)
     return result
