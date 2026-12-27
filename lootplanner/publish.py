@@ -124,6 +124,7 @@ def build_planner(
     set_drops: list[dict[str, Any]] | None = None,
     pvp: list[dict[str, Any]] | None = None,
     armory: list[dict[str, Any]] | None = None,
+    bis_targets: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build the stable W1 schema without changing ranking or numeric values."""
     dungeons = copy.deepcopy(scored['dungeons'])
@@ -147,6 +148,9 @@ def build_planner(
             sheet.get('slug'): sheet for sheet in (armory or [])
             if sheet.get('slug')
         },
+        # Additive (BiS-targets, kd 27/12-26): community-BiS (wowtbc.gg)
+        # joinet med spillerens egne sim-tal — slug → payload; tomt = skjul.
+        'bis_targets': copy.deepcopy(bis_targets or {}),
         # Additive (raids): kuraterede entry-krav — attunement, stoerrelse,
         # lockout. Vedligeholdes manuelt i data/raid_requirements.json.
         'raid_requirements': copy.deepcopy(_raid_requirements()),
@@ -178,10 +182,12 @@ def publish_planner(
     set_drops: list[dict[str, Any]] | None = None,
     pvp: list[dict[str, Any]] | None = None,
     armory: list[dict[str, Any]] | None = None,
+    bis_targets: dict[str, Any] | None = None,
 ) -> Path:
     destination = Path(path)
     payload = build_planner(characters, scored, build, stats, generated,
-                            set_drops=set_drops, pvp=pvp, armory=armory)
+                            set_drops=set_drops, pvp=pvp, armory=armory,
+                            bis_targets=bis_targets)
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Snapshot the previous publication BEFORE overwriting, so the alert step
     # can diff new full-sim knowledge against what was already known.
