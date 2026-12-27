@@ -13,6 +13,7 @@ from typing import Any, Callable
 import urllib.request
 
 from .armory import fetch_character
+from .bis import bis_tooltip_ids, build_bis_targets
 from .cache import Cache, gear_hash as calculate_gear_hash, key_for
 from .config import load_config
 from .equipment import build_equipment, build_talents_string, race_proto
@@ -523,16 +524,23 @@ def run(args: argparse.Namespace) -> Path:
         items=item_data,
         candidates=candidates,
     )
+    # BiS-targets (kd 27/12-26): wowtbc.gg-BiS joinet med spillerens egne
+    # sim-rækker — additive blok; manglende data/bis_targets.json = {} (UI
+    # skjuler panelet). Ingen nye sims: genbruger rækkerne fra køen ovenfor.
+    bis_targets = build_bis_targets(
+        states, rows=rows, candidates=candidates, items=item_data)
     destination = publish_planner(
         args.output, states, scored, build, stats,
         alert_threshold=float(group.get('alert_threshold_dps', 15)),
         set_drops=set_drops,
         pvp=pvp_simmed,
         armory=armory_sheets,
+        bis_targets=bis_targets,
     )
     # Hover-tooltip database: alle kandidater + alles equipped gear,
     # saadan viser 'replaces'-items ogsaa tooltips.
     tooltip_ids = {int(row['id']) for row in rows}
+    tooltip_ids |= bis_tooltip_ids(bis_targets)
     for state in states:
         for entry in state.get('armory_equipment') or []:
             base = (entry.get('item') or {}).get('baseItemId')

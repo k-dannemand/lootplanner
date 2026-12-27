@@ -1351,6 +1351,103 @@ function renderSolo() {
     tierPanel.append(tierTable);
   }
 
+  // BiS targets (kds ønske 26/12-26): wowtbc.gg's community-BiS pr. karakter
+  // krydset med VORES sim-tal — 'hvor langt er der fra mit gear til BiS, og
+  // hvad giver stykket mig konkret'. Data er additivt i planner.json
+  // (bis_targets) og MÅ mangle (ældre cachet planner.json) — guard nedenfor,
+  // ellers skal resten af solo-visningen aldrig ændre adfærd.
+  const bisBlock = (state.data && state.data.bis_targets
+    && state.data.bis_targets[state.soloPlayer]) || null;
+  const bisPanel = soloPanel('BiS targets',
+    'Community BiS (wowtbc.gg) vs your gear — our sim shows what each piece actually gives you');
+  const bisSections = (bisBlock && Array.isArray(bisBlock.sections)) ? bisBlock.sections : [];
+  if (!bisSections.length) {
+    bisPanel.append(el('div', { class: 'solo-empty', text: 'No BiS list for this character yet.' }));
+  } else {
+    // Kildelinje over tabellen: sim-baseret vs kurateret + hentedato
+    // (kun datodelen af ISO-tidsstemplet; uden fetched_at udelades "fetched").
+    const fetchedDay = bisBlock.fetched_at ? String(bisBlock.fetched_at).slice(0, 10) : null;
+    bisPanel.append(el('div', { class: 'solo-subtitle', text: 'Source: wowtbc.gg · '
+      + (bisBlock.simmed ? 'sim-based list' : 'curated list')
+      + (fetchedDay ? ' · fetched ' + fetchedDay : '') }));
+    const bisTable = el('table');
+    bisTable.append(el('thead', {}, el('tr', {},
+      el('th', { text: 'Slot' }), el('th', { text: 'Equipped' }),
+      el('th', { text: 'BiS item' }), el('th', { text: 'Our sim', class: 'num' }),
+      el('th', { text: 'Source' }))));
+    const bisBody = el('tbody');
+    for (const section of bisSections) {
+      // Grupperække pr. sektion (fuld bredde) — samme stil som Tier sets-panelet.
+      bisBody.append(el('tr', { class: 'solo-set-group' },
+        el('td', { colspan: 5 }, el('strong', { text: section.label || section.key }))));
+      if (section.note) {
+        // Sektionsnote: dæmpet lille linje lige under grupperækken.
+        bisBody.append(el('tr', {},
+          el('td', { colspan: 5 },
+            el('span', { class: 'sheet-slot-type', text: section.note }))));
+      }
+      for (const slot of (Array.isArray(section.slots) ? section.slots : [])) {
+        const items = Array.isArray(slot.items) ? slot.items : [];
+        const bis = items[0] || null;
+        const slotTd = el('td', { 'data-label': 'Slot' }, slot.label || slot.slot || '–');
+        if (slot.enchant) {
+          slotTd.append(el('div', { class: 'sheet-slot-type', text: 'Enchant: ' + slot.enchant }));
+        }
+        const bisTd = el('td', { 'data-label': 'BiS item' });
+        if (bis) {
+          bisTd.append(el('a', {
+            href: bis.wowhead_url || ('https://www.wowhead.com/forever/item=' + (bis.id != null ? bis.id : '')),
+            target: '_blank', rel: 'noopener',
+            style: 'color:' + qualityColor(bis.quality) + ';font-weight:600',
+            text: bis.name || ('item #' + (bis.id != null ? bis.id : '?')),
+          }));
+          if (bis.equipped) {
+            // Grønt flueben: spilleren bærer stykket allerede (kd 26/12-26).
+            bisTd.append(el('span', { class: 'gain-good', title: 'Already equipped', text: ' ✓' }));
+          }
+          if (items.length > 1) {
+            // Rangerte alternativer (maks 3) — wowtbc's relative delta i
+            // parentes når kendt, ellers kun navnet.
+            const alts = items.slice(1).slice(0, 3).map(a =>
+              (a.name || ('item #' + a.id))
+              + (a.wowtbc_delta != null ? ' (' + a.wowtbc_delta + ')' : ''));
+            bisTd.append(el('div', { class: 'sheet-slot-type', text: 'Alts: ' + alts.join(' · ') }));
+          }
+        } else {
+          bisTd.append(el('span', { class: 'sheet-slot-type', text: '–' }));
+        }
+        // Our sim: VORES tal for BiS-stykket — grøn DPS når fuldt simmet,
+        // dæmpet '~est.' når kun Pawn-estimat; udenfor poolen ('–') er det
+        // crafted/BoE/quest og kan ikke lootes her.
+        const ourVal = bis ? num(bis.our_delta) : null;
+        const simTd = el('td', { 'data-label': 'Our sim', class: 'num' });
+        if (ourVal != null) {
+          if (bis.our_simmed) {
+            simTd.append(el('span', { class: 'simmed-val gain-good',
+              title: 'Full sim (wowsimcli)', text: '+' + ourVal.toFixed(1) + ' DPS' }));
+          } else {
+            simTd.append(el('span', { class: 'est',
+              title: 'Pawn estimate — full sim pending', text: '+' + ourVal.toFixed(1) + ' est.' }));
+          }
+        } else {
+          simTd.append(el('span', { class: 'sheet-slot-type',
+            title: 'Outside our loot pool — crafted, BoE or quest item', text: 'not in pool' }));
+        }
+        const srcTd = bis && bis.dungeon
+          ? el('td', { 'data-label': 'Source' },
+              el('span', { class: 'solo-dungeon-badge',
+                text: bis.dungeon + (bis.boss ? ' · ' + bis.boss : '') }))
+          : el('td', { 'data-label': 'Source', text: '–' });
+        // Equipped: nuværende stykke fra armory-snapshotet, dæmpet tekst.
+        const equippedTd = el('td', { 'data-label': 'Equipped' },
+          el('span', { class: 'sheet-slot-type', text: slot.equipped_name || '–' }));
+        bisBody.append(el('tr', {}, slotTd, equippedTd, bisTd, simTd, srcTd));
+      }
+    }
+    bisTable.append(bisBody);
+    bisPanel.append(bisTable);
+  }
+
   // Buyable upgrades (kd 25/12-26): BoE-kandidater med positiv delta —
   // upgrades du kan KØBE i stedet for at loote. Rangeret efter guld pr. DPS
   // (bedste tilbud først); uden prisdata vises de stadig (kd: badget skal
@@ -1477,9 +1574,11 @@ function renderSolo() {
     questPanel.append(qTable);
   }
 
-  panels.append(upgradePanel, placePanel, buyPanel);
+  panels.append(upgradePanel, placePanel, bisPanel, buyPanel);
   if (state.showPvp) panels.append(pvpPanel);
   if (state.showQuest) panels.append(questPanel);
+  // BiS-panelet sidder lige under 'Best places to run' (kds ønske 27/12-26)
+  // og er ALTID synligt — ingen toggle.
   panels.append(tierPanel);
   box.append(panels);
 }
