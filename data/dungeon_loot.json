@@ -9359,9 +9359,51 @@
         "boss": "Trash mobs",
         "items": [
           {
+            "id": 278556,
+            "name": "Sayaadstep Sandals",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278670,
+            "name": "Edge of Obsession",
+            "slot": "one-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278916,
+            "name": "Waistguard of Hidden Splendor",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278964,
+            "name": "Darlissa's Embrace",
+            "slot": "chest",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278965,
+            "name": "Lover's Guile",
+            "slot": "waist",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
             "id": 278966,
             "name": "Footpads of Secret Trysts",
             "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278967,
+            "name": "Kilt of Eternal Devotion",
+            "slot": "legs",
             "quality": "epic",
             "suffixes": []
           },
@@ -11323,6 +11365,13 @@
             "suffixes": []
           },
           {
+            "id": 278407,
+            "name": "Gloves of Flourishing Grace",
+            "slot": "hands",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
             "id": 278409,
             "name": "Ashleaf Treads",
             "slot": "feet",
@@ -11340,6 +11389,34 @@
             "id": 278427,
             "name": "Worldspine Maul",
             "slot": "two-hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278454,
+            "name": "Astralthorn Dagger",
+            "slot": "main hand",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278455,
+            "name": "Footwraps of Serenity",
+            "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278457,
+            "name": "Starsong Circlet",
+            "slot": "head",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 278458,
+            "name": "Bracers of Natural Order",
+            "slot": "wrists",
             "quality": "epic",
             "suffixes": []
           },
@@ -11365,6 +11442,13 @@
             "suffixes": []
           },
           {
+            "id": 278481,
+            "name": "Final Bloom Spaulders",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
             "id": 278486,
             "name": "Mortal King Legguards",
             "slot": "legs",
@@ -11379,9 +11463,30 @@
             "suffixes": []
           },
           {
+            "id": 278506,
+            "name": "Ring of Root and Star",
+            "slot": "finger",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
             "id": 278522,
             "name": "Footpads of the Sisterhood",
             "slot": "feet",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279482,
+            "name": "Mantle of Malignant Ascension",
+            "slot": "shoulders",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 279488,
+            "name": "Nightsaber Leggings",
+            "slot": "legs",
             "quality": "epic",
             "suffixes": []
           },
@@ -11452,6 +11557,13 @@
             "id": 280208,
             "name": "Bracers of the Unmade King",
             "slot": "wrists",
+            "quality": "epic",
+            "suffixes": []
+          },
+          {
+            "id": 280209,
+            "name": "Gloves of Stolen Divinity",
+            "slot": "hands",
             "quality": "epic",
             "suffixes": []
           },
