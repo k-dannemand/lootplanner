@@ -162,6 +162,33 @@ def test_payload_shape_and_join():
     assert pre_head['items'][-1]['id'] == 10001
 
 
+def test_quest_source_rows_join_and_carry_own_labels():
+    """Non-drop-rækker (PvP/quest) skal med i BiS-joinet (kd 01-01-27).
+
+    Five Thunders er T1-BiS hos wowtbc men er ALDRIG dungeon-drops — uden
+    quest-rækkerne i ``rows`` viser panelet 'uden for poolen' for items,
+    vi har reelle sim-tal for. Quest-rækkerne bærer selv deres
+    dungeon/boss-labels, så de også giver drop-kontekst.
+    """
+    quest_row = {
+        'player': 'eu/baron-kd', 'id': 227021,
+        'name': 'Face of The Five Thunders',
+        'delta': 9.55, 'simmed': True, 'pawn_delta': 8.0,
+        'source': 'quest', 'dungeon': 'Quest upgrade',
+        'boss': '0.5 quest chain',
+    }
+    payload = build_bis_targets(
+        [_state()], rows=_rows() + [quest_row],
+        candidates=_candidates() + [quest_row],
+        items=FakeItems(), catalog=CATALOG)
+    pre_raid = payload['eu/baron-kd']['sections'][1]
+    face = next(item for slot in pre_raid['slots'] if slot['slot'] == 'head'
+                for item in slot['items'] if item['id'] == 227021)
+    assert face['our_delta'] == 9.55 and face['our_simmed'] is True
+    assert face['dungeon'] == 'Quest upgrade'
+    assert face['boss'] == '0.5 quest chain'
+
+
 def test_tooltip_ids_covers_all_items():
     payload = build_bis_targets([_state()], rows=_rows(),
                                 candidates=_candidates(),

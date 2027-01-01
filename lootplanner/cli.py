@@ -492,7 +492,14 @@ def run(args: argparse.Namespace) -> Path:
                  for state in states},
                 full=args.full,
             )
-    pvp_simmed = [row for row in pvp_rows if row.get('delta') is not None]
+    # Udsend ALLE prefilter-godkendte non-drop-rækker — også dem under
+    # Pawn-tærsklen (fx Five Thunders wrist/feet): de vises som ~-estimater
+    # præcis som dungeon-rækkerne, i stedet for stille at forsvinde (kd
+    # 01-01-27: quest-panelet + tier-panelet ellers ufuldstændige, og
+    # BiS-panelet kan aldrig matche dem).
+    pvp_published = [row for row in pvp_rows
+                     if row.get('delta') is not None
+                     or row.get('pawn_delta') is not None]
     # Character sheet-data (kd 25/12-26): armory-snapshots pr. karakter.
     armory_sheets = [
         {**state.get('armory_sheet'),
@@ -527,13 +534,20 @@ def run(args: argparse.Namespace) -> Path:
     # BiS-targets (kd 27/12-26): wowtbc.gg-BiS joinet med spillerens egne
     # sim-rækker — additive blok; manglende data/bis_targets.json = {} (UI
     # skjuler panelet). Ingen nye sims: genbruger rækkerne fra køen ovenfor.
+    # Non-drop-rækkerne (PvP/quest) SKAL med i joinet — 0.5-sæt som Five
+    # Thunders er T1-BiS hos wowtbc men er ALDRIG dungeon-drops, så de
+    # ellers alle vises som 'uden for poolen' på trods af reelle sim-tal
+    # (kd 01-01-27). De bærer selv deres dungeon/boss-labels, så de også
+    # giver drop-kontekst i BiS-panelet.
     bis_targets = build_bis_targets(
-        states, rows=rows, candidates=candidates, items=item_data)
+        states, rows=[*rows, *pvp_published],
+        candidates=[*candidates, *pvp_published],
+        items=item_data)
     destination = publish_planner(
         args.output, states, scored, build, stats,
         alert_threshold=float(group.get('alert_threshold_dps', 15)),
         set_drops=set_drops,
-        pvp=pvp_simmed,
+        pvp=pvp_published,
         armory=armory_sheets,
         bis_targets=bis_targets,
     )
