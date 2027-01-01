@@ -1,6 +1,6 @@
 {
  "source": "wowtbc.gg/warcraftforever/bis-list",
- "fetched_at": "2026-12-31T02:02:07+00:00",
+ "fetched_at": "2027-01-01T02:02:34+00:00",
  "spec_count": 9,
  "failure_count": 0,
  "specs": {
@@ -10447,6 +10447,12 @@
        "delta": 1
       },
       {
+       "id": 19289,
+       "name": "Darkmoon Card: Maelstrom",
+       "alternative": true,
+       "delta": 0
+      },
+      {
        "id": 260205,
        "name": "Highborne Research Tablet",
        "alternative": true,
@@ -10455,12 +10461,6 @@
       {
        "id": 13965,
        "name": "Blackhand's Breadth",
-       "alternative": true,
-       "delta": -0.5
-      },
-      {
-       "id": 278304,
-       "name": "Prism of Duality",
        "alternative": true,
        "delta": -0.5
       },
@@ -10503,8 +10503,8 @@
      ],
      "trinket 2": [
       {
-       "id": 19289,
-       "name": "Darkmoon Card: Maelstrom",
+       "id": 278304,
+       "name": "Prism of Duality",
        "alternative": false,
        "delta": null
       },
@@ -10513,6 +10513,12 @@
        "name": "Arcanite Dragonling",
        "alternative": true,
        "delta": 1
+      },
+      {
+       "id": 19289,
+       "name": "Darkmoon Card: Maelstrom",
+       "alternative": true,
+       "delta": 0.5
       },
       {
        "id": 260205,
@@ -10527,16 +10533,10 @@
        "delta": 0
       },
       {
-       "id": 278304,
-       "name": "Prism of Duality",
-       "alternative": true,
-       "delta": -0.5
-      },
-      {
        "id": 11815,
        "name": "Hand of Justice",
        "alternative": true,
-       "delta": -0.5
+       "delta": 0
       },
       {
        "id": 272438,
@@ -10633,14 +10633,14 @@
      ],
      "ranged": [
       {
-       "id": 272432,
-       "name": "Totem of the Maelstrom",
+       "id": 23199,
+       "name": "Totem of the Storm",
        "alternative": false,
        "delta": null
       },
       {
-       "id": 23199,
-       "name": "Totem of the Storm",
+       "id": 272432,
+       "name": "Totem of the Maelstrom",
        "alternative": true,
        "delta": 0
       },
