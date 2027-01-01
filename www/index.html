@@ -474,6 +474,24 @@
   nav.tabs button { border-radius: 7px; padding: .45rem .95rem; }
   .quest-badge, .pvp-badge, .boe-badge, .raid-pill { border-radius: 5px; }
   .solo-dungeon-badge { border-radius: 5px; }
+  /* @ux-finding #3: verb-hierarki i header — Resim er primær handling
+     (aktiv-tab-stil: bg-card + cream, IKKE guld), Reload er dæmpet sekundær. */
+  #resim-btn { background: var(--bg-card); border-color: #45403a; font-weight: 700; }
+  #refresh-btn { color: var(--text-dim); font-weight: 500; }
+  /* @ux-finding #2 (fuldstændiggørelse): header/footer-bånd er full-bleed, men
+     indholdet skal flugte med indholdet i den centrerede 1140px-søjle på brede
+     skærme — søjlens egne .9rem-padding medregnes, så ordmærket, tabs og
+     panelindhold står på ÉN venstrekant. */
+  header, footer {
+    padding-left: max(1.4rem, calc((100% - 1140px) / 2 + .9rem));
+    padding-right: max(1.4rem, calc((100% - 1140px) / 2 + .9rem));
+  }
+  /* Neutral status-dot for idle job-status (kører ikke) — running beholder guld. */
+  #meta-job:not(.job-running):not(:empty)::before {
+    content: ''; display: inline-block; width: 7px; height: 7px;
+    border-radius: 50%; background: var(--text-dim); opacity: .75;
+    margin-right: 7px; vertical-align: middle;
+  }
   header h1 { font-size: 1.55rem; }
   /* Indholdssøjle: centreret 1140px, som mockuppen. */
   nav.tabs, main, #solo-content {
@@ -482,7 +500,10 @@
   }
   nav.tabs { padding: 1rem .9rem .4rem; }
   main { padding: 0 .9rem; }
-  #solo-content { margin: .6rem 0 1rem; padding: 0 .9rem; }
+  /* @ux-finding #2: '0' her overskrev auto-centreringen ovenfor — solo-viewet var
+     venstre-ankeret mens group-viewet var centreret (uens venstrekanter).
+     Auto-sider bevarer den vertikale rytme og centrerer som mockuppen. */
+  #solo-content { margin: .6rem auto 1rem; padding: 0 .9rem; }
   /* Mode-switch: segmenteret kontrol, ikke to løse knapper. */
   .mode-switch { display: inline-flex; gap: 0; margin-right: .6rem;
                  border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
@@ -529,6 +550,9 @@
   .iset, .iset-pending, .iset-lost, .iset-worn { filter: grayscale(.9); opacity: .9; }
   td:last-child .per-player .num { filter: grayscale(.9); opacity: .85; }
   .quest-badge, .pvp-badge, .boe-badge { filter: grayscale(.85); }
+  /* @ux-finding #6: 📜-emoji renderer guldtonet ved siden af hvide ⚔ — samme
+     grayscale-behandling som badges neutraliserer den uden markup-ændring. */
+  nav.tabs .tab-toggle { filter: grayscale(.85); }
   </style>
 </head>
 <body>
@@ -540,7 +564,7 @@
   <span class="spacer"></span>
   <span class="meta" id="meta-job"></span>
   <span class="meta" id="shared-badge" hidden>👥 Shared group</span>
-  <button id="group-btn" type="button" title="Create or manage a shared group plan">Group</button>
+  <button id="group-btn" type="button" title="Create or manage a shared group plan">Share group</button>
   <button id="resim-btn" type="button" title="Run the simulation job now (re-sims anything that changed since last run)">Resim now</button>
   <button id="refresh-btn" type="button">Reload</button>
 </header>
@@ -2263,7 +2287,7 @@ async function refreshJobStatus(autoReloadOnFinish) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     applyJobStatus(await res.json(), autoReloadOnFinish);
   } catch (e) {
-    document.getElementById('meta-job').textContent = 'Job: status unavailable';
+    document.getElementById('meta-job').textContent = 'No simulation running';
   }
 }
 

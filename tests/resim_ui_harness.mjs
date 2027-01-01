@@ -322,7 +322,9 @@ async function main() {
     defaultResponder = null;  // every fetch throws
     await settle(ui.refreshJobStatus(false));
     await settle(ui.refreshResimQueue(true));
-    check('s8: status unavailable message', meta() === 'Job: status unavailable', 'got ' + JSON.stringify(meta()));
+    // @ux QA 01-01-27: 'Job: status unavailable' læste som fejl — neutralt fallback er
+    // 'No simulation running' (status: læst, falsk alarm: nej).
+    check('s8: status unavailable message', meta() === 'No simulation running', 'got ' + JSON.stringify(meta()));
     responders = [
       () => ({ status: 404, json: async () => { throw new Error('not JSON (Caddy 404 page)'); } }),
       () => ({ status: 404, json: async () => { throw new Error('not JSON (Caddy 404 page)'); } }),
