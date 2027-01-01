@@ -15,6 +15,7 @@ import logging
 import os
 import re
 import sys
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -141,6 +142,16 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
+    own_worker = os.environ.get("PAGE_SERVICE_OWN_WORKER") == "1"
+    if own_worker:
+        # Staging-topologi: prod-resim-worker laeser KUN prod-koen; en
+        # page-service-instans der koerer fra staging-worktreeet har egen
+        # ko-fil og skal derfor selv forbraende den. Prod-instans satte
+        # aldrig denne flag — prod-resim ejer worker + flock-diskursen.
+        from .resim_service import queue_worker
+        threading.Thread(target=queue_worker, daemon=True,
+                         name="lootplanner-queue").start()
+        LOGGER.info("own queue worker started")
     print(f"lootplanner page-service on http://{HOST}:{PORT} (use via Caddy)")
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
 
