@@ -133,3 +133,17 @@ def test_shaman_two_hand_opening_does_not_unlock_everything():
     sword = {'slot': 'two-hand', 'subclass': 'Sword', 'quality': 'epic'}
     from lootplanner.equip import equip_rejection
     assert equip_rejection('shaman', sword) is not None
+
+
+def test_cloaks_exempt_from_armor_policy_but_chest_is_not():
+    """Cloaks er typed 'Cloth' i gamedeta uanset bærer — armorpolitikken
+    (shaman: kun Leather/Mail) må aldrig sile dem fra, ellers har klassen
+    INGEN cloak-kandidater overhovedet (kd 01-01-27: Baron-kd 0 back-slot
+    rækker mod 15 for de andre). Reelle armor-slots afvises stadig."""
+    cloak = {'slot': 'back', 'subclass': 'Cloth'}
+    assert can_equip('shaman', cloak) is True
+    assert can_equip('warrior', cloak) is True
+    cloth_chest = {'slot': 'chest', 'subclass': 'Cloth'}
+    assert can_equip('shaman', cloth_chest) is False
+    cloth_shoulders = {'slot': 'shoulders', 'subclass': 'Cloth'}
+    assert can_equip('shaman', cloth_shoulders) is False

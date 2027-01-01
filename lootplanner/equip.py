@@ -94,7 +94,12 @@ def equip_rejection(class_name: str, item: dict[str, Any]) -> str | None:
     slot = str(item.get('slot', '')).strip().lower()
 
     if subclass in {'Cloth', 'Leather', 'Mail', 'Plate'}:
-        if subclass not in _ARMOR_TYPES[class_name]:
+        # Cloaks (slot 'back') er one-size-armor: ALLE cloaks er typed
+        # 'Cloth' i gamedata, uanset hvilke klasser der bærer dem —
+        # armorpolitikken gælder reelle armor-slots, ellers ser en
+        # Leather/Mail-klasse ALDRIG en cloak-kandidat (kd 01-01-27:
+        # Baron-kd havde 0 cloak-rækker mod 15 for de andre).
+        if slot != 'back' and subclass not in _ARMOR_TYPES[class_name]:
             return f'{class_name} cannot equip {subclass}'
         return None
 
