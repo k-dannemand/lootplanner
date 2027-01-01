@@ -148,7 +148,9 @@ def main() -> None:
         # page-service-instans der koerer fra staging-worktreeet har egen
         # ko-fil og skal derfor selv forbraende den. Prod-instans satte
         # aldrig denne flag — prod-resim ejer worker + flock-diskursen.
-        from .resim_service import queue_worker
+        # absolut import: page_service koeres som script (ingen parent-pakke),
+        # saa relative imports fejler — lootplanner-pakken ligger paa sys.path.
+        from lootplanner.resim_service import queue_worker
         threading.Thread(target=queue_worker, daemon=True,
                          name="lootplanner-queue").start()
         LOGGER.info("own queue worker started")
