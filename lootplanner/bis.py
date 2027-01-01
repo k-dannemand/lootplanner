@@ -14,10 +14,11 @@ præcis den karakter, ``equipped`` afgøres mod armory-snapshottet, og
 'hvad community'et sigter efter' og 'hvad det reelt giver DIG, og hvor
 det dropper'.
 
-Ærlighed: BiS-items uden for poolen (crafted, BoE, quest) får
-``our_delta=None`` og aldrig et opdigtet tal; enchant-navne vises som
-tekst uden link (wowtbc's enchant-id'er er deres egen reference, ikke
-verificerbare wowhead-item-id'er).
+Ærlighed: BiS-items uden for poolen (crafted, BoE) får
+``our_delta=None`` og aldrig et opdigtet tal; non-drop-kilder (PvP,
+quest) joines via deres egne rækker og bærer selv deres kilde-labels.
+Enchant-navne vises som tekst uden link (wowtbc's enchant-id'er er
+deres egen reference, ikke verificerbare wowhead-item-id'er).
 """
 from __future__ import annotations
 
