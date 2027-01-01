@@ -478,13 +478,21 @@
      (aktiv-tab-stil: bg-card + cream, IKKE guld), Reload er dæmpet sekundær. */
   #resim-btn { background: var(--bg-card); border-color: #45403a; font-weight: 700; }
   #refresh-btn { color: var(--text-dim); font-weight: 500; }
+  /* @ux runde 2 (blind-test): et hierarki med Δ4 i baggrund LÆSES ikke —
+     Share group vandt glancetesten som primær mens den var sekundær. Gør det
+     bevidst: inverteret cream-fyld (chrome-farven, IKKE beslutningsguldet)
+     gør primær-knappen umiskendelig. Share group åbner et panel med offentlig
+     indhold; Resim er auth-bagvagt og forbliver dark+700. */
+  #group-btn { background: var(--text); color: #131211; border-color: transparent;
+               font-weight: 700; }
+  #group-btn:hover { background: #dfd6c4; border-color: transparent; }
   /* @ux-finding #2 (fuldstændiggørelse): header/footer-bånd er full-bleed, men
      indholdet skal flugte med indholdet i den centrerede 1140px-søjle på brede
-     skærme — søjlens egne .9rem-padding medregnes, så ordmærket, tabs og
+     skærme — søjlens 1.4rem-padding medregnes, så ordmærket, tabs og
      panelindhold står på ÉN venstrekant. */
   header, footer {
-    padding-left: max(1.4rem, calc((100% - 1140px) / 2 + .9rem));
-    padding-right: max(1.4rem, calc((100% - 1140px) / 2 + .9rem));
+    padding-left: max(1.4rem, calc((100% - 1140px) / 2 + 1.4rem));
+    padding-right: max(1.4rem, calc((100% - 1140px) / 2 + 1.4rem));
   }
   /* Neutral status-dot for idle job-status (kører ikke) — running beholder guld. */
   #meta-job:not(.job-running):not(:empty)::before {
@@ -498,12 +506,15 @@
     max-width: 1140px; width: 100%;
     margin-left: auto; margin-right: auto;
   }
-  nav.tabs { padding: 1rem .9rem .4rem; }
-  main { padding: 0 .9rem; }
-  /* @ux-finding #2: '0' her overskrev auto-centreringen ovenfor — solo-viewet var
-     venstre-ankeret mens group-viewet var centreret (uens venstrekanter).
-     Auto-sider bevarer den vertikale rytme og centrerer som mockuppen. */
-  #solo-content { margin: .6rem auto 1rem; padding: 0 .9rem; }
+  nav.tabs { padding: 1rem 1.4rem .4rem; }
+  main { padding: 0 1.4rem; }
+  /* @ux runde 2 (bonus): søjle-padding 1.4rem overalt — .9rem gav 8px drift mod
+     headerindholdet (max()-fallback 1.4rem) på ALLE bredder under søjlens
+     max-width, ikke kun mobil. Ét mål = én venstrekant i alle viewportbredder. */
+  #solo-content { margin: .6rem auto 1rem; padding: 0 1.4rem; }
+  /* @ux-finding #2: solo-viewet var venstre-ankeret (margin-override slog
+     auto-centreringen) — margin auto centrerer som mockuppen; padding er
+     ensretted til 1.4rem i reglen ovenfor. */
   /* Mode-switch: segmenteret kontrol, ikke to løse knapper. */
   .mode-switch { display: inline-flex; gap: 0; margin-right: .6rem;
                  border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
