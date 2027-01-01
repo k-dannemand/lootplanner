@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LootPlanner</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+
+  :root {
+    --bg: #131211; --bg-alt: #191816; --bg-card: #23201c; --chip-bg: #1f1c18;
+    --border: #2e2a25; --border-soft: #262219;
+    --text: #ece5d8; --text-dim: #9a9184;
+    --accent: #e5b558; --accent-dim: #a37e2e; --good: #e5b558; --bad: #e07a5f; --est: #b0a892;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 0 3rem;
+    background:
+      radial-gradient(1100px 400px at 70% -10%, #221d16 0%, transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font: 15px/1.5 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .gold { color: var(--accent); }
+  .cc-shaman { color: #0070dd; }
+  .cc-druid { color: #ff7d0a; }
+  .cc-warlock { color: #9482c9; }
+  .q4 { color: #b06ee0; }
+
+  /* launcher */
+  .launcher { max-width: 480px; margin: 0 auto; padding: 3rem 1.4rem 2.4rem; }
+  .l-title {
+    font-family: 'Cinzel', serif; font-weight: 500; font-size: 1.9rem;
+    margin: 0 0 .3rem; text-align: center; color: var(--text);
+  }
+  .l-sub { text-align: center; color: var(--text-dim); margin: 0 0 2rem; font-size: .92rem; }
+  .l-label {
+    display: block; font-size: .74rem; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--text-dim); margin: 0 0 .4rem;
+  }
+  .l-title + .l-label { margin-top: 1.9rem; }
+  #char-input {
+    width: 100%; padding: .78rem .9rem; font: 500 1.05rem 'Inter', sans-serif;
+    color: var(--text); background: var(--bg-card); caret-color: var(--text);
+    border: 1px solid var(--border); border-radius: 9px; outline: none;
+  }
+  #char-input::placeholder { color: #6b6355; }
+  #char-input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .l-placeholder-note { color: #6b6355; font-size: .78rem; margin: .4rem 0 0; }
+
+  .preview-card {
+    display: flex; align-items: center; gap: .8rem; position: relative;
+    margin-top: .9rem; padding: .7rem .9rem .7rem 1.1rem;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    animation: rise .18s ease-out;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .pc-rail { position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; }
+  .cc-shaman-rail { background: #0070dd; }
+  .cc-warlock-rail { background: #9482c9; }
+  .cc-druid-rail { background: #ff7d0a; }
+  .bad-rail { background: #e07a5f; }
+  .pc-verdict { color: #e07a5f; font-weight: 600; margin-top: .15rem; }
+  .is-error .pc-meta { margin-top: .2rem; }
+  .wait-line {
+    display: flex; align-items: center; gap: .55rem; margin-top: 1.1rem;
+    color: var(--text-dim); font-size: .84rem;
+  }
+  .wait-dot { width: 8px; height: 8px; border-radius: 50%; background: #b0a892; flex: 0 0 auto; }
+  .btn-cooldown {
+    flex: 1 1 auto; min-width: 150px; min-height: 44px; padding: .68rem 1.2rem;
+    border-radius: 9px; background: var(--chip-bg); color: var(--text-dim);
+    border: 1px solid var(--border); cursor: default;
+    font: 700 .95rem 'Inter', sans-serif;
+  }
+  .pc-body { flex: 1; }
+  .pc-name { font-weight: 700; font-size: 1.02rem; }
+  .pc-meta { color: var(--text-dim); font-size: .8rem; margin-top: .15rem; }
+  .pc-remove {
+    color: #6b6355; font-size: .9rem; cursor: pointer; padding: .55rem .7rem;
+    border-radius: 6px; min-width: 40px; text-align: center;
+  }
+  .pc-remove:hover { color: var(--bad); }
+
+  .l-actions { display: flex; gap: .6rem; margin-top: 1.1rem; flex-wrap: wrap; }
+  .btn-primary {
+    flex: 1 1 auto; min-width: 150px; min-height: 44px; padding: .68rem 1.2rem;
+    border-radius: 9px; background: var(--text); color: var(--bg); border: 1px solid var(--text);
+    font: 700 .95rem 'Inter', sans-serif; cursor: pointer;
+  }
+  .btn-primary:hover { background: #f6f0e4; }
+  .btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-ghost {
+    min-height: 44px; padding: .68rem 1.1rem; border-radius: 9px; background: transparent;
+    color: var(--text-dim); border: 1px solid var(--border); cursor: pointer;
+    font: 600 .9rem 'Inter', sans-serif;
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
+  .btn-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .l-hint { color: #6b6355; font-size: .78rem; margin: 1rem 0 0; text-align: center; }
+  .add-char-ghost { margin-top: .8rem; display: block; }
+  .plan-mode-line {
+    font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--text-dim); margin-top: 1.1rem;
+    padding-left: .7rem; border-left: 2px solid var(--border);
+  }
+
+  /* recent sims — shortcut, not key */
+  .recent-sims { max-width: 480px; margin: 2.4rem auto 0; padding: 0 1.4rem; }
+  .recent-sims h3 {
+    font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--text-dim); margin: 0 0 .5rem;
+  }
+  .rs-note { text-transform: none; letter-spacing: 0; font-weight: 400; color: #6b6355; }
+  .rs-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: .7rem .8rem; border: 1px solid var(--border-soft); border-radius: 8px;
+    color: var(--text); text-decoration: none; margin-bottom: .4rem; background: var(--chip-bg);
+  }
+  .rs-row:hover { border-color: var(--text-dim); }
+  .rs-row .rs-when { color: var(--text-dim); font-size: .8rem; }
+
+  /* stale */
+  .stale-banner {
+    display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+    max-width: 640px; margin: 1.4rem auto; padding: .8rem 1rem;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .stale-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--est); }
+  .stale-text { flex: 1 1 200px; }
+  .stale-text strong { color: var(--text); }
+  .stale-text { color: var(--text-dim); }
+  .stale-meta { color: #6b6355; font-size: .78rem; }
+  @media (max-width: 420px) {
+    .launcher { padding-top: 2rem; }
+    .l-title { font-size: 1.55rem; }
+    .btn-primary { min-width: 100%; }
+    .btn-ghost { min-width: 100%; }
+    /* standalone Add stays visibly narrower than field + Run sim on mobile
+       (ux round: auto-width collapses to full width = no visual difference) */
+    .add-char-ghost { min-width: 0; width: auto; max-width: 220px; }
+    .stage-note { text-align: left; }
+  }
+
+  /* real-launcher additions */
+  .l-wrap { min-height: 100vh; display: flex; flex-direction: column; }
+  .l-main { flex: 1; }
+  .searching { color: #6b6355; font-size: .78rem; margin: .5rem 0 0; }
+  .row-error-note { margin-top: .5rem; }
+  .toast {
+    position: fixed; left: 50%; bottom: 1.4rem; transform: translateX(-50%);
+    background: var(--chip-bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: .65rem 1.1rem; font-size: .88rem; z-index: 90;
+    box-shadow: 0 6px 24px #0009; opacity: 0; pointer-events: none;
+    transition: opacity .18s ease-out;
+  }
+  .toast.show { opacity: 1; }
+  .l-foot { text-align: center; color: #6b6355; font-size: .74rem; padding: 1.4rem 0 2rem; }
+  button:disabled { opacity: .85; }
+
+</style>
+</head>
+<body>
+<div class="l-wrap">
+<main class="l-main">
+  <div class="launcher" id="launcher">
+    <h1 class="l-title" id="l-title">Plan your loot</h1>
+    <p class="l-sub">Enter a character, run the sim, keep the link.</p>
+    <div id="rows"></div>
+    <button class="btn-ghost add-char-ghost" id="add-char" type="button" title="Add another character to plan as a group">+ Add character</button>
+    <div class="plan-mode-line num" id="plan-mode" hidden></div>
+    <div class="wait-line" id="wait-line" role="status" hidden></div>
+    <div class="l-actions" id="actions">
+      <button class="btn-primary" id="run-btn" type="button" disabled title="Find a character first">Run sim</button>
+    </div>
+    <p class="l-hint" id="l-hint">Solo with one character &mdash; add more and it becomes a group plan for all of you</p>
+  </div>
+  <div class="recent-sims" id="recent" hidden>
+    <h3>Your recent sims <span class="rs-note">on this device &mdash; the link is the key across devices</span></h3>
+    <div id="recent-rows"></div>
+  </div>
+</main>
+<footer class="l-foot">LootPlanner &middot; WoW Forever &middot; loot.kdnm.dk</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="announcer" aria-live="polite" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);"></div>
+<script>
+'use strict';
+// ---- state ----
+var chars = [];        // resolved preview payloads (runnable only)
+var busyLookup = null; // in-flight lookup controller
+var MAX = 5;
+
+var $ = function (id) { return document.getElementById(id); };
+var rows = $('rows'), addBtn = $('add-char'), planMode = $('plan-mode'),
+    waitLine = $('wait-line'), runBtn = $('run-btn'), hint = $('l-hint'),
+    toast = $('toast'), announcer = $('announcer');
+
+var CLASS_COLORS = {
+  Shaman: 'cc-shaman', Warlock: 'cc-warlock', Druid: 'cc-druid', Mage: 'cc-mage',
+  Warrior: 'cc-warrior', Priest: 'cc-priest', Hunter: 'cc-hunter',
+  Paladin: 'cc-paladin', Rogue: 'cc-rogue'
+};
+var RAILS = {
+  Shaman: '#0070dd', Warlock: '#9482c9', Druid: '#ff7d0a', Mage: '#69ccf0',
+  Warrior: '#c79c6e', Priest: '#ffffff', Hunter: '#abd473', Paladin: '#f58cba',
+  Rogue: '#fff569'
+};
+
+function announce(text) { announcer.textContent = ''; setTimeout(function(){ announcer.textContent = text; }, 30); }
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('show');
+  clearTimeout(showToast.t);
+  showToast.t = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+}
+
+// ---- rows ----
+function newRow(initial) {
+  var idx = document.querySelectorAll('.char-row').length;
+  var row = document.createElement('div');
+  row.className = 'char-row';
+  row.innerHTML =
+    '<label class="l-label" for="char-input-' + idx + '">Character</label>' +
+    '<input type="text" id="char-input-' + idx + '" class="char-input" placeholder="Character name" ' +
+      'title="Armory name without region" autocomplete="off" spellcheck="false">' +
+    '<p class="searching" hidden>Looking up&hellip;</p>' +
+    '<div class="row-slot"></div>';
+  rows.appendChild(row);
+  var input = row.querySelector('input');
+  input.value = initial || '';
+  input.addEventListener('input', debounce(function(){ lookup(row); }, 450));
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); lookup(row); }
+  });
+  input.addEventListener('blur', function(){ lookup(row); });
+  input.focus();
+  return row;
+}
+
+function debounce(fn, ms) {
+  return function () {
+    var a = arguments, c = this;
+    clearTimeout(fn.t);
+    fn.t = setTimeout(function(){ fn.apply(c, a); }, ms);
+  };
+}
+
+function rowState(row) {
+  return { input: row.querySelector('input'),
+           searching: row.querySelector('.searching'),
+           slot: row.querySelector('.row-slot') };
+}
+
+// ---- §3a cards ----
+function foundCard(p) {
+  var cls = CLASS_COLORS[p.class] || '';
+  return '<div class="preview-card">' +
+    '<span class="pc-rail" style="background:' + (RAILS[p.class] || '#2e2a25') + '"></span>' +
+    '<div class="pc-body">' +
+      '<div class="pc-name"><span class="' + cls + '">' + esc(p.name) + '</span></div>' +
+      '<div class="pc-meta">' + esc(p.spec + ' ' + p.class) + ' &middot; level ' + p.level + '</div>' +
+    '</div>' +
+    '<button class="pc-remove" type="button" aria-label="Clear character" title="Remove character">&#10005;</button>' +
+  '</div>';
+}
+function errorCard(title, meta) {
+  return '<div class="preview-card is-error">' +
+    '<span class="pc-rail bad-rail"></span>' +
+    '<div class="pc-body">' +
+      (title ? '<div class="pc-verdict">' + title + '</div>' : '') +
+      (meta ? '<div class="pc-meta">' + meta + '</div>' : '') +
+    '</div></div>';
+}
+
+// error copy per code — text is OURS, the code is the server's (switch on code)
+function renderError(row, p) {
+  var s = rowState(row);
+  var card = '', say = '';
+  if (p.error === 'character_not_found') {
+    card = errorCard('No character by that name was found &mdash; check the spelling.', '');
+    say = 'Character not found. Check the spelling.';
+  } else if (p.error === 'unsupported_spec') {
+    card = errorCard(esc(p.spec + ' ' + p.class) + ' is not supported yet.',
+                     'Supported specs: ' + (p.supported || []).join(' &middot; '));
+    say = p.spec + ' is not supported yet.';
+  } else if (p.error === 'level_below_cap') {
+    card = errorCard('Found you &mdash; sims need level ' + (p.level_required || 60) + '+.',
+                     esc(p.spec + ' ' + p.class) + ' &middot; level ' + (p.level || '?') + ' today &middot; come back at the cap');
+    say = 'Found you. Sims need level ' + (p.level_required || 60) + ' or higher.';
+  } else if (p.error === 'armory_unavailable') {
+    card = errorCard('Armory is not responding &mdash; try again in a moment.', '');
+    say = 'Armory is not responding. Try again.';
+  } else {
+    card = errorCard('Something went wrong &mdash; try again.', '');
+    say = 'Something went wrong. Try again.';
+  }
+  s.slot.innerHTML = card;
+  var rm = s.slot.querySelector('.pc-remove');
+  if (rm) rm.addEventListener('click', function(){
+    s.input.value = ''; s.slot.innerHTML = ''; syncState();
+  });
+  announce(say);
+}
+
+// ---- lookup ----
+function lookup(row) {
+  var s = rowState(row);
+  var name = s.input.value.trim();
+  if (!name) { s.slot.innerHTML = ''; s.searching.hidden = true; syncState(); return; }
+  s.searching.hidden = false;
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '/api/lookup?name=' + encodeURIComponent(name), true);
+  xhr.onload = function () {
+    if (s.input.value.trim() !== name) return; // stale response
+    row.__payload = null;
+    s.searching.hidden = true;
+    var p = {};
+    try { p = JSON.parse(xhr.responseText); } catch (e) {}
+    if (xhr.status !== 200) { renderError(row, p); syncState(); return; }
+    if (!p.runnable) {
+      // gate at preview: below-cap / unsupported — same payload shape
+      renderError(row, { error: p.reason || 'invalid_input', spec: p.spec,
+                        class: p.class, supported: p.supported,
+                        level: p.level, level_required: p.level_required });
+      syncState(); return;
+    }
+    row.__payload = p;
+    s.slot.innerHTML = foundCard(p);
+    var rm = s.slot.querySelector('.pc-remove');
+    rm.addEventListener('click', function(){
+      s.input.value = ''; s.slot.innerHTML = ''; syncState();
+    });
+    // found: announce ONCE, full sentence (never per keystroke)
+    announce(p.name + ', ' + p.spec + ' ' + p.class + ', level ' + p.level + '.');
+    syncState();
+  };
+  xhr.onerror = function () {
+    s.searching.hidden = true;
+    renderError(row, { error: 'armory_unavailable' });
+    syncState();
+  };
+  xhr.send();
+}
+
+// ---- state sync ----
+function collect() {
+  chars = [];
+  document.querySelectorAll('.char-row').forEach(function (row) {
+    var s = rowState(row);
+    var card = s.slot.querySelector('.preview-card:not(.is-error)');
+    if (card) {
+      // payload stored on the row element
+      if (row.__payload && row.__payload.runnable) chars.push(row.__payload);
+    }
+  });
+}
+function syncState() {
+  collect();
+  var n = chars.length;
+  runBtn.disabled = n === 0;
+  if (n === 0) {
+    planMode.hidden = true;
+    runBtn.textContent = 'Run sim';
+    runBtn.title = 'Find a character first';
+    waitLine.hidden = true;
+    return;
+  }
+  planMode.hidden = false;
+  if (n === 1) {
+    planMode.textContent = 'Solo plan · ' + chars[0].name + ' · your link shows your upgrades';
+  } else {
+    planMode.textContent = 'Group plan · ' + n + ' characters · one shared link';
+  }
+  runBtn.textContent = 'Run sim';
+  runBtn.title = 'Run the simulation for ' + n + ' character' + (n > 1 ? 's' : '');
+  waitLine.hidden = true;
+}
+
+// store payload on the row when found (keep lookup() writable)
+var _origLookup = lookup;
+
+addBtn.addEventListener('click', function () {
+  var count = document.querySelectorAll('.char-row').length;
+  if (count >= MAX) { showToast('A plan can have at most ' + MAX + ' characters'); return; }
+  newRow('');
+});
+
+// ---- run ----
+function fmtEta(sec) {
+  if (sec == null) return '';
+  if (sec < 90) return '≈ ' + Math.max(1, Math.round(sec)) + ' s';
+  return '≈ ' + Math.max(1, Math.round(sec / 60)) + ' min';
+}
+
+runBtn.addEventListener('click', function () {
+  var names = chars.map(function (c) { return c.name; });
+  if (!names.length) return;
+  runBtn.disabled = true;
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/run', true);
+  xhr.setRequestHeader('Content-Type', 'application/json');
+  xhr.onload = function () {
+    var p = {};
+    try { p = JSON.parse(xhr.responseText); } catch (e) {}
+    if (xhr.status === 202 && p.token) {
+      rememberSim(names, p.token);
+      waitLine.hidden = false;
+      waitLine.innerHTML = '<span class="wait-dot"></span> Your sim is on its way &mdash; this page takes you straight to it.';
+      announce('Sim accepted. You are number ' + (p.position || 1) + ' in the queue.');
+      poll(p.token);
+      return;
+    }
+    // §3a errors at run-time: time-based codes live in the ACTION zone
+    if (p.error === 'cooldown' && p.retry_seconds != null) {
+      cooldownState(p.retry_seconds);
+      announce('Cooldown. A new run opens in about ' + p.retry_seconds + ' seconds.');
+    } else if (p.error === 'daily_budget') {
+      runBtn.className = 'btn-cooldown num'; runBtn.disabled = true;
+      var when = (p.opens_at || '').replace('T', ' ').slice(5, 16) + ' UTC';
+      runBtn.textContent = 'Run sim · opens ' + when;
+      waitLine.hidden = false;
+      waitLine.innerHTML = '<span class="wait-dot"></span> Daily sim budget is spent — runs open again automatically.';
+      announce('Daily budget spent. Runs open again at ' + when + '.');
+    } else {
+      // character gates (should be caught at preview) — show the card in the row
+      runBtn.disabled = false; runBtn.className = 'btn-primary';
+      showToast('Could not start the run — ' + (p.error || 'try again'));
+      announce('Could not start the run.');
+    }
+  };
+  xhr.onerror = function () {
+    runBtn.disabled = false;
+    showToast('Could not reach the server — try again');
+  };
+  xhr.send(JSON.stringify({ chars: names }));
+});
+
+function cooldownState(sec) {
+  runBtn.className = 'btn-cooldown num'; runBtn.disabled = true;
+  var left = Math.round(sec);
+  waitLine.hidden = false;
+  waitLine.innerHTML = '<span class="wait-dot"></span> Your last sim just ran &mdash; a new one opens automatically.';
+  var tick = function () {
+    if (left <= 0) {
+      runBtn.className = 'btn-primary'; runBtn.disabled = false;
+      runBtn.textContent = 'Run sim'; waitLine.hidden = true; syncState();
+      return;
+    }
+    runBtn.textContent = 'Run sim · ' + left + ' s';
+    left -= 1;
+    setTimeout(tick, 1000);
+  };
+  tick();
+}
+
+var pollTimer = null;
+function poll(token) {
+  clearTimeout(pollTimer);
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '/p/' + token + '/status', true);
+  xhr.onload = function () {
+    var p = {};
+    try { p = JSON.parse(xhr.responseText); } catch (e) {}
+    if (xhr.status !== 200) { pollTimer = setTimeout(function(){ poll(token); }, 3000); return; }
+    if (p.status === 'queued') {
+      runBtn.className = 'btn-queued num';
+      runBtn.textContent = 'Queued · #' + (p.position || '?') + ' ' + fmtEta(p.eta_seconds);
+      announce('Queued. Position ' + (p.position || '?') + '.');
+      pollTimer = setTimeout(function(){ poll(token); }, 2500);
+    } else if (p.status === 'running') {
+      runBtn.className = 'btn-primary btn-running';
+      runBtn.innerHTML = '<span class="run-dot"></span> Simming&hellip;';
+      pollTimer = setTimeout(function(){ poll(token); }, 1500);
+    } else if (p.status === 'done') {
+      clearTimeout(pollTimer);
+      waitLine.hidden = true;
+      window.location.href = '/p/' + token + '/';
+    } else if (p.status === 'failed') {
+      clearTimeout(pollTimer);
+      runBtn.className = 'btn-primary'; runBtn.disabled = false; runBtn.textContent = 'Run sim';
+      showToast('The sim failed — try again');
+      announce('The simulation failed. Try again.');
+    } else {
+      pollTimer = setTimeout(function(){ poll(token); }, 3000);
+    }
+  };
+  xhr.onerror = function () { pollTimer = setTimeout(function(){ poll(token); }, 3000); };
+  xhr.send();
+}
+
+// ---- recent sims (shortcut, not key) ----
+function rememberSim(names, token) {
+  try {
+    var list = JSON.parse(localStorage.getItem('lp-recent-sims') || '[]');
+    list = list.filter(function (r) { return r.token !== token; });
+    list.unshift({ name: names.join(' + '), token: token, when: new Date().toISOString().slice(0, 10) });
+    list = list.slice(0, 8);
+    localStorage.setItem('lp-recent-sims', JSON.stringify(list));
+  } catch (e) {}
+}
+function renderRecent() {
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem('lp-recent-sims') || '[]'); } catch (e) {}
+  if (!list.length) { $('recent').hidden = true; return; }
+  $('recent').hidden = false;
+  var host = $('recent-rows');
+  host.innerHTML = '';
+  list.forEach(function (r) {
+    var a = document.createElement('a');
+    a.className = 'rs-row';
+    a.href = '/p/' + r.token + '/';
+    a.innerHTML = '<span>' + esc(r.name) + '</span><span class="rs-when num">' + r.when + '</span>';
+    host.appendChild(a);
+  });
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+// keep payload on row for syncState: patch foundCard flow
+document.addEventListener('input', function () {}, true);
+var _foundCard = foundCard;
+// simple hook: lookup() writes row.__payload via DOM marker (data attr)
+var origXhrOpen = XMLHttpRequest.prototype.open;
+
+// init
+newRow('');
+renderRecent();
+</script>
+</body>
+</html>
