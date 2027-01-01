@@ -594,10 +594,14 @@
      Default-hidden (no FOUC pre-load); a group plan opts IN via body class. */
   nav.tabs .mode-switch { display: none; }
   body.group-plan .mode-switch { display: flex; }
-  .yourpage-card {
-    position: relative; max-width: 900px; margin: 1.4rem auto 0; padding: 1.3rem 1.4rem 1.3rem 1.7rem;
+  .yourpage-card { position: relative; max-width: 900px; margin: 1.4rem auto 0; padding: 1.3rem 1.4rem 1.3rem 1.7rem;
     background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
   }
+  .yp-dismiss { position: absolute; top: .7rem; right: .7rem; min-width: 44px; min-height: 44px;
+    background: transparent; border: none; color: #6b6355; font-size: 1rem; cursor: pointer;
+    border-radius: 8px; }
+  .yp-dismiss:hover { color: var(--text-dim); }
+  .yp-dismiss:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .yourpage-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .yp-rail { position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--accent); }
   .yourpage-card h2 { font-family: 'Cinzel', 'Inter', serif; font-weight: 700; font-size: 1.35rem; margin: 0 0 .25rem; }
@@ -620,6 +624,10 @@
     max-width: 900px; margin: 1.1rem auto 0; padding: .8rem 1rem;
     background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
   }
+  /* display:flex on the rule above DEFEATS the hidden attribute (author styles
+     beat UA [hidden]) — the banner rendered as Kim's "empty box with a Re-run
+     button" whenever stale was false. Guard it explicitly. */
+  #stale-banner[hidden] { display: none; }
   #stale-banner .stale-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--est); flex: 0 0 auto; }
   #stale-banner .stale-text { flex: 1 1 200px; color: var(--text-dim); }
   #stale-banner .stale-text strong { color: var(--text); }
@@ -673,6 +681,7 @@
 <div id="job-progress" hidden><div id="job-progress-fill"></div></div>
 <div id="cap-warning-slot"></div>
 <div id="yourpage-card" class="yourpage-card" tabindex="-1" hidden>
+  <button class="yp-dismiss" id="yp-dismiss" type="button" aria-label="Dismiss reminder" title="I get it — hide this">&#10005;</button>
   <span class="yp-rail"></span>
   <h2>This is your page.</h2>
   <p class="yp-sub">Bookmark this link &mdash; it is your page, straight back to your results.</p>
@@ -916,10 +925,10 @@ async function load() {
           document.body.classList.add('group-plan');
         }
       }
-      // First visit per token: the yourpage moment (focus target + copy)
-      if (!localStorage.getItem('lp-seen-' + PAGE_TOKEN)) {
+      // kd runde 4: the link hint shows UNTIL dismissed (✕ or Copy) —
+      // "klikke væk efter første gang", not auto-vanishing on first load.
+      if (!localStorage.getItem('lp-link-hint-' + PAGE_TOKEN)) {
         showYourPage();
-        localStorage.setItem('lp-seen-' + PAGE_TOKEN, '1');
       }
     }
     stopGroupWait();  // a group plan just landed — waiting mode is over
@@ -3123,9 +3132,24 @@ function showYourPage() {
   inp.addEventListener('focus', () => inp.select());
   card.hidden = false;
   card.focus();                       // deliberate focus target (handoff req #1)
+  const dismiss = function (afterCopy) {
+    localStorage.setItem('lp-link-hint-' + PAGE_TOKEN, '1');
+    if (afterCopy) {
+      setTimeout(() => { card.hidden = true; }, 2200);  // let the toast land first
+    } else {
+      card.hidden = true;
+    }
+  };
+  document.getElementById('yp-dismiss').addEventListener('click', function () {
+    dismiss(false);
+    pageToast('Reminder hidden — the link is in the header whenever you need it');
+  });
   document.getElementById('yp-copy').addEventListener('click', function () {
-    copyLink(ok => pageToast(ok ? '\u2713 Link copied \u2014 it opens your results directly'
-                               : 'Select the link and press Ctrl/Cmd-C'));
+    copyLink(ok => {
+      pageToast(ok ? '\u2713 Link copied \u2014 it opens your results directly'
+                       : 'Select the link and press Ctrl/Cmd-C');
+      dismiss(true);   // copying IS saving — the hint has done its job
+    });
   });
 }
 
