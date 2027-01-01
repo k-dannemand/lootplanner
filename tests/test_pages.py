@@ -3,6 +3,7 @@
 Alt armory-/gruppe-/kø-adgang mockes: disse tests verifikérer KONTRAKTEN
 (payload-former, gates, idempotens, cooldown, budget), ikke netværk.
 """
+import json
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -171,3 +172,107 @@ class TestRun:
         assert entry["composition"] == ["eu/baron-kd"]
         assert entry["group_id"] == result["group_id"]
         assert pages_mod.get_page("not-a-token") is None
+
+
+class TestStale:
+    @pytest.fixture
+    def page_and_planner(self, happy_flow, pages_file, tmp_path, monkeypatch):
+        result = run(["Baron-kd"], now=NOW)
+        www = tmp_path / "www" / "g" / result["group_id"]
+        www.mkdir(parents=True)
+        equipment = [
+            {"slot": "Chest", "item": {"baseItemId": 13944}},
+            {"slot": "Feet", "item": {"baseItemId": 13402}},
+        ]
+        (www / "planner.json").write_text(json.dumps({
+            "generated": "2027-01-01T15:51:26Z",
+            "characters": [{
+                "slug": "eu/baron-kd", "name": "Baron-kd",
+                "equipped": {
+                    "chest": [{"id": 13944, "name": "Tombstone Breastplate"}],
+                    "feet": [{"id": 13402, "name": "Timmy's Galoshes"}],
+                },
+            }],
+        }))
+        monkeypatch.setattr(pages_mod, "ROOT", tmp_path)
+        return result["token"], equipment
+
+    def test_fresh_gear_is_not_stale(self, page_and_planner, monkeypatch):
+        token, equipment = page_and_planner
+        monkeypatch.setattr("lootplanner.armory.fetch_character",
+                            lambda region, slug: {"equipment": equipment})
+        payload = pages_mod.stale(token)
+        assert payload["stale"] is False
+        assert payload["changed"] == []
+        assert payload["last_run"] == "2027-01-01T15:51:26Z"
+
+    def test_changed_slot_is_reported(self, page_and_planner, monkeypatch):
+        token, equipment = page_and_planner
+        new_gear = equipment + [
+            {"slot": "Finger 1", "item": {"baseItemId": 99999}},
+        ]
+        monkeypatch.setattr("lootplanner.armory.fetch_character",
+                            lambda region, slug: {"equipment": new_gear})
+        payload = pages_mod.stale(token)
+        assert payload["stale"] is True
+        assert "Baron-kd:finger" in payload["changed"]
+        assert payload["characters"] == {"Baron-kd": ["finger"]}
+
+    def test_unknown_token_rejected(self, page_and_planner):
+        with pytest.raises(PageError):
+            pages_mod.stale("not-a-token-xx")
+
+    def test_armory_downtime_is_honest(self, page_and_planner, monkeypatch):
+        token, _ = page_and_planner
+
+        def down(region, slug):
+            raise OSError("armory down")
+
+        monkeypatch.setattr("lootplanner.armory.fetch_character", down)
+        payload = pages_mod.stale(token)
+        assert payload["stale"] is None
+        assert payload["detail"] == "armory_unavailable"
+
+
+class TestPageStatus:
+    def _queue(self, monkeypatch, position, summary, state):
+        monkeypatch.setattr(
+            "lootplanner.resim_service.queue_position",
+            lambda kind, group=None: position)
+        monkeypatch.setattr(
+            "lootplanner.resim_service.queue_summary", lambda: summary)
+        monkeypatch.setattr(
+            "lootplanner.resim_service.group_state", lambda gid: state)
+
+    def test_unknown_token_rejected(self, happy_flow, pages_file):
+        with pytest.raises(PageError):
+            pages_mod.page_status("aaaaaaaaaaaaaaaaaaaaaa")
+
+    def test_running(self, happy_flow, pages_file, monkeypatch):
+        result = run(["Baron-kd"], now=NOW)
+        self._queue(monkeypatch, 0,
+                    {"current": {"group": result["group_id"],
+                                 "eta_seconds": 3}}, {})
+        payload = pages_mod.page_status(result["token"])
+        assert payload["status"] == "running"
+        assert payload["eta_seconds"] == 3
+
+    def test_queued_with_position_and_eta(self, happy_flow, pages_file,
+                                          monkeypatch):
+        result = run(["Baron-kd"], now=NOW)
+        self._queue(monkeypatch, 2,
+                    {"current": None,
+                     "pending": [{"group": result["group_id"],
+                                  "est_finish_seconds": 240}]},
+                    {})
+        payload = pages_mod.page_status(result["token"])
+        assert payload["status"] == "queued"
+        assert payload["position"] == 2
+        assert payload["eta_seconds"] == 240
+
+    def test_done_from_group_state(self, happy_flow, pages_file, monkeypatch):
+        result = run(["Baron-kd"], now=NOW)
+        self._queue(monkeypatch, -1, {"current": None, "pending": []},
+                    {"status": "done", "finished_at": "2027-01-01T18:00:05+00:00"})
+        payload = pages_mod.page_status(result["token"])
+        assert payload["status"] == "done"

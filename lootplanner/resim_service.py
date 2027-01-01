@@ -8,13 +8,15 @@ GET /api/status show runs from both manual and nightly triggers.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import contextlib
+import fcntl
 import json
 import logging
 import subprocess
 import threading
 import time
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
@@ -60,6 +62,24 @@ def save_queue(queue: dict[str, Any]) -> None:
     QUEUE_FILE.write_text(json.dumps(queue, indent=2), encoding='utf-8')
 
 
+@contextlib.contextmanager
+def queue_lock():
+    """Fillås omkring køens læs-og-skriv (page-service er skriver nr. 2).
+
+    queue.json var enkelt-skriver (kun denne proces) indtil page-service
+    kom til. Alle læs-modificér-skriv-cyklusser (enqueue, claim, reinsert,
+    complete) skal holde denne lås, ellers kan en samtidig skriver tabe et job.
+    """
+    QUEUE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    lock_file = QUEUE_FILE.with_suffix('.lock')
+    with open(lock_file, 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+
 def _job_key(kind: str, group: str | None) -> str:
     return 'main' if kind == 'main' else f'group:{group}'
 
@@ -70,21 +90,22 @@ def enqueue_job(kind: str, group: str | None = None,
     """Tilfoej et job til koen; dedupe: samme identitet maa kun laegge i
     koen een gang (pending eller current). Returnerer (job, reason)."""
     now = now or datetime.now(timezone.utc)
-    queue = load_queue()
-    key = _job_key(kind, group)
-    if any(_job_key(j['kind'], j.get('group')) == key
-           for j in queue.get('pending', [])):
-        return None, 'this job is already in the queue'
-    if queue.get('current') and \
-            _job_key(queue['current']['kind'], queue['current'].get('group')) == key:
-        return None, 'this job is already running'
-    job = {
-        'id': f'{key}-{now.strftime("%H%M%S")}-{len(queue["history"]) % 97}',
-        'kind': kind, 'group': group,
-        'enqueued_at': now.isoformat(timespec='seconds'),
-    }
-    queue.setdefault('pending', []).append(job)
-    save_queue(queue)
+    with queue_lock():
+        queue = load_queue()
+        key = _job_key(kind, group)
+        if any(_job_key(j['kind'], j.get('group')) == key
+               for j in queue.get('pending', [])):
+            return None, 'this job is already in the queue'
+        if queue.get('current') and \
+                _job_key(queue['current']['kind'], queue['current'].get('group')) == key:
+            return None, 'this job is already running'
+        job = {
+            'id': f'{key}-{now.strftime("%H%M%S")}-{len(queue["history"]) % 97}',
+            'kind': kind, 'group': group,
+            'enqueued_at': now.isoformat(timespec='seconds'),
+        }
+        queue.setdefault('pending', []).append(job)
+        save_queue(queue)
     return job, ''
 
 
@@ -172,46 +193,50 @@ def queue_worker() -> None:
     """
     while True:
         try:
-            queue = load_queue()
-            current = queue.get('current')
-            if current is None and queue.get('pending'):
-                job = queue['pending'].pop(0)
-                job['status'] = 'running'
-                job['started_at'] = datetime.now(
-                    timezone.utc).isoformat(timespec='seconds')
-                queue['current'] = job
-                save_queue(queue)
-            elif current is None:
+            with queue_lock():
+                queue = load_queue()
+                current = queue.get('current')
+                job = None
+                if current is None and queue.get('pending'):
+                    job = queue['pending'].pop(0)
+                    job['status'] = 'running'
+                    job['started_at'] = datetime.now(
+                        timezone.utc).isoformat(timespec='seconds')
+                    queue['current'] = job
+                    save_queue(queue)
+                elif current is not None:
+                    job = current
+            if job is None:
                 time.sleep(IDLE_SLEEP_S)
                 continue
-            else:
-                job = current
 
             started = datetime.now(timezone.utc)
             rc = _run_wrapper(job['kind'], job.get('group'))
             duration = (datetime.now(timezone.utc) - started).total_seconds()
             if rc == 99 and datetime.now(timezone.utc) - started < timedelta(seconds=30):
                 # Flock var allerede optaget (nightly/deploy): tilbage i koen.
-                queue = load_queue()
-                job_back = queue.pop('current', None)
-                if job_back is not None:
-                    job_back.pop('status', None)
-                    job_back.pop('started_at', None)
-                    queue['pending'].insert(0, job_back)
-                save_queue(queue)
+                with queue_lock():
+                    queue = load_queue()
+                    job_back = queue.pop('current', None)
+                    if job_back is not None:
+                        job_back.pop('status', None)
+                        job_back.pop('started_at', None)
+                        queue['pending'].insert(0, job_back)
+                    save_queue(queue)
                 time.sleep(FLOCK_RETRY_SLEEP_S)
                 continue
-            queue = load_queue()
-            if queue.get('current', {}).get('id') == job['id']:
-                queue['current'] = None
-                job['duration_s'] = round(duration)
-                job['status'] = 'done' if rc == 0 else 'failed'
-                job['exit_code'] = rc
-                job['finished_at'] = datetime.now(
-                    timezone.utc).isoformat(timespec='seconds')
-                queue.setdefault('history', []).append(job)
-                queue['history'] = queue['history'][-HISTORY_LEN:]
-                save_queue(queue)
+            with queue_lock():
+                queue = load_queue()
+                if queue.get('current', {}).get('id') == job['id']:
+                    queue['current'] = None
+                    job['duration_s'] = round(duration)
+                    job['status'] = 'done' if rc == 0 else 'failed'
+                    job['exit_code'] = rc
+                    job['finished_at'] = datetime.now(
+                        timezone.utc).isoformat(timespec='seconds')
+                    queue.setdefault('history', []).append(job)
+                    queue['history'] = queue['history'][-HISTORY_LEN:]
+                    save_queue(queue)
         except Exception:  # noqa: BLE001 — worker maa aldrig doe
             LOGGER.exception('queue worker error')
             time.sleep(FLOCK_RETRY_SLEEP_S)

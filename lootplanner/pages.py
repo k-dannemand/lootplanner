@@ -16,6 +16,7 @@ from __future__ import annotations
 import contextlib
 import fcntl
 import json
+import re
 from datetime import datetime, time as dtime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -224,4 +225,131 @@ def run(names: list[str], now: datetime | None = None) -> dict[str, Any]:
         "group_id": group_id,
         "position": position,
         "eta_seconds": eta,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Stale-check (spec §3): frisk armory vs sidste publicerede kørsel.
+# ---------------------------------------------------------------------------
+
+# Publicerede 'equipped'-nøgler inkluderer alias-grupper ('shield',
+# 'one-hand', ...) — stale-sammenligningen bruger kun armory-basisgrupperne.
+_BASE_SLOT_GROUPS = {
+    "head", "neck", "shoulders", "back", "chest", "wrists", "hands",
+    "waist", "legs", "feet", "finger", "trinket", "main hand",
+    "off hand", "ranged",
+}
+
+
+def _slot_group(armory_slot: str) -> str:
+    """'Finger 1' → 'finger' — samme primærgruppering som publish._equipped."""
+    return re.sub(r"\s*\d+$", "", armory_slot.strip().lower())
+
+
+def _equipped_ids(equipment: list[dict[str, Any]]) -> dict[str, list[int]]:
+    out: dict[str, list[int]] = {}
+    for entry in equipment or []:
+        slot = _slot_group(str(entry.get("slot", "")))
+        base_id = (entry.get("item") or {}).get("baseItemId")
+        if not slot or not base_id or slot not in _BASE_SLOT_GROUPS:
+            continue
+        out.setdefault(slot, []).append(int(base_id))
+    return {k: sorted(v) for k, v in out.items()}
+
+
+def stale(token: str) -> dict[str, Any]:
+    """GET /api/stale-kernen: 'er der nyt loot siden sidste kørsel?'
+
+    Sammenligner frisk armory-udstyr (slot → item-id) med sidste publicerede
+    planner.json pr. karakter. Ærlig ved armory-nedtid: `stale: null` +
+    `armory_unavailable`, aldrig et falskt 'stale: true'.
+    """
+    from .armory import fetch_character
+
+    entry = get_page(token)
+    if entry is None:
+        raise PageError({"error": "invalid_input", "detail": "unknown page token"})
+
+    planner_path = ROOT / "www" / "g" / entry["group_id"] / "planner.json"
+    try:
+        planner = json.loads(planner_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"stale": False, "detail": "no run published yet"}
+
+    published = {c.get("slug"): c for c in planner.get("characters", [])}
+    changed: list[str] = []
+    per_character: dict[str, list[str]] = {}
+    for slug in entry["composition"]:
+        region, _, char_slug = slug.partition("/")
+        try:
+            data = fetch_character(region, char_slug)
+        except (OSError, ValueError):
+            return {"stale": None, "detail": "armory_unavailable", "changed": []}
+        char = published.get(slug)
+        if char is None:
+            continue
+        pub_ids = {
+            slot: sorted(int(i["id"]) for i in items)
+            for slot, items in (char.get("equipped") or {}).items()
+            if slot in _BASE_SLOT_GROUPS
+        }
+        fresh = _equipped_ids(data.get("equipment") or [])
+        slots = sorted(
+            {s for s in set(pub_ids) | set(fresh)
+             if pub_ids.get(s) != fresh.get(s)})
+        if slots:
+            name = char.get("name", slug)
+            per_character[name] = slots
+            changed.extend(f"{name}:{s}" for s in slots)
+    return {
+        "stale": bool(changed),
+        "changed": changed,
+        "characters": per_character,
+        "last_run": planner.get("generated"),
+    }
+
+
+def page_status(token: str) -> dict[str, Any]:
+    """GET /p/<token>/status-kernen (spec §3): køens sandhed for knappen.
+
+    Fire tilstande, som design tegner dem: queued (mørk, "Queued · #N (≈ X min)"),
+    running (aktivitets-prik), done/failed (tilbage til cream). Alt fra
+    resim-køens egen bogholderi — intet tal findes herude.
+    """
+    from . import resim_service
+
+    entry = get_page(token)
+    if entry is None:
+        raise PageError({"error": "invalid_input", "detail": "unknown page token"})
+    group_id = entry["group_id"]
+
+    raw_position = resim_service.queue_position("group", group_id)
+    summary = resim_service.queue_summary()
+    state = resim_service.group_state(group_id) or {}
+    finished = bool(state.get("finished_at")) or \
+        state.get("status") in ("done", "failed")
+
+    if raw_position == 0:
+        current = summary.get("current") or {}
+        return {
+            "token": token, "status": "running",
+            "group_id": group_id, "position": 0,
+            "eta_seconds": current.get("eta_seconds"),
+        }
+    if raw_position > 0:
+        mine = next(
+            (j for j in summary.get("pending", [])
+             if j.get("group") == group_id), None)
+        return {
+            "token": token, "status": "queued",
+            "group_id": group_id, "position": raw_position,
+            "eta_seconds": (mine or {}).get("est_finish_seconds"),
+        }
+    return {
+        "token": token,
+        "status": ("done" if state.get("status") != "failed" else "failed")
+        if finished else "unknown",
+        "group_id": group_id,
+        "position": 0,
+        "eta_seconds": None,
     }
