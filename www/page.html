@@ -590,6 +590,15 @@
   /* touch targets (ux QA #5): 44px on all page chrome buttons + nav pills */
   header button { min-height: 44px; }
   nav.tabs button { min-height: 44px; }
+  /* mobile: upgrade rows wrap — the .islot chip is a third flex column
+     ([num][name][chip]) and at 375px the row cannot hold all three; the
+     chip wraps to its own line instead of pushing the page wide
+     (ux final verification: .islot spans to right:421, docW 422). */
+  @media (max-width: 700px) {
+    ul.items li { flex-wrap: wrap; }
+    ul.items .iname { min-width: 0; }
+    ul.items .islot { order: 3; }
+  }
   /* solo plan: nothing to switch — the pills are a group-plan view tool.
      Default-hidden (no FOUC pre-load); a group plan opts IN via body class. */
   nav.tabs .mode-switch { display: none; }
