@@ -173,7 +173,18 @@
     border-style: solid; opacity: 1;
     color: var(--accent); background: #2a2416; border-color: #574417;
   }
+  nav.tabs button.sets-back { color: var(--accent); }
+  nav.tabs button.sets-back:hover { border-color: #574417; }
   main { padding: 0 1.4rem; }
+
+  /* Tastatur-fokus: synlig accent-ring frem for browser-default —
+     rækkerne er tabindex-fokusérbare (UX-QA 2027-01-01, finding #3). */
+  tr.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  tr.row:focus-visible td { background: #1e2532; }
+  a:focus-visible, button:focus-visible, input:focus-visible,
+  h1[role="button"]:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
 
   table { width: 100%; border-collapse: collapse; }
   thead th {
@@ -748,7 +759,8 @@ function pvpToggleButton() {
   return el('button', {
     class: 'tab-toggle' + (state.showPvp ? ' active' : ''),
     type: 'button',
-    title: 'Vis/skjul Rank 14 honor-våben i solo-visningen',
+    'aria-pressed': state.showPvp ? 'true' : 'false',
+    title: 'Show/hide Rank 14 honor weapons in the solo view',
     text: '\u2694 PvP' + (state.showPvp ? ' \u2713' : ''),
     onclick: togglePvp,
   });
@@ -767,7 +779,8 @@ function questToggleButton() {
   return el('button', {
     class: 'tab-toggle' + (state.showQuest ? ' active' : ''),
     type: 'button',
-    title: 'Vis/skjul quest-belønninger (0.5-sæt-opgraderinger) i solo',
+    'aria-pressed': state.showQuest ? 'true' : 'false',
+    title: 'Show/hide quest rewards (0.5 set upgrades) in the solo view',
     text: '\uD83D\uDCDC Quest' + (state.showQuest ? ' \u2713' : ''),
     onclick: toggleQuest,
   });
@@ -778,7 +791,8 @@ function raidToggleButton(d) {
   return el('button', {
     class: 'tab-toggle' + (raidsShown() ? ' active' : ''),
     type: 'button',
-    title: 'Vis/skjul raids (Barrow Deeps, Hyjal Summit, Onyxia\u2019s Lair)',
+    'aria-pressed': raidsShown() ? 'true' : 'false',
+    title: 'Show/hide raids (Barrow Deeps, Hyjal Summit, Onyxia\u2019s Lair)',
     text: '\u2694 Raids' + (raidsShown() ? ' \u2713' : ''),
     onclick: toggleRaids,
   });
@@ -788,7 +802,7 @@ function renderTabs() {
   const nav = document.getElementById('tabs');
   nav.textContent = '';
   const d = state.data || {};
-  const modes = el('div', { class: 'mode-switch', role: 'group', 'aria-label': 'Visning' });
+  const modes = el('div', { class: 'mode-switch', role: 'group', 'aria-label': 'View' });
   for (const [id, label] of [['group', 'Group'], ['solo', 'Solo']]) {
     modes.append(el('button', {
       class: state.mode === id ? 'active' : '',
@@ -816,7 +830,14 @@ function renderTabs() {
     nav.append(el('button', {
       class: state.view === 'sets' ? 'active' : '',
       type: 'button', text: 'Set drops',
-      onclick: () => { state.view = 'sets'; state.groupView = 'sets'; render(); },
+      title: 'Show/hide the set drops catalogue (click again to go back)',
+      // Toggle (igen-klik = tilbage til rangeringen): før var taben en
+      // envejs-lås, hvor banneret var eneste udvej ud af visningen.
+      onclick: () => {
+        if (state.view === 'sets') { state.view = 'group'; state.groupView = 'group'; }
+        else { state.view = 'sets'; state.groupView = 'sets'; }
+        render();
+      },
     }));
   }
 }
@@ -1048,7 +1069,9 @@ function classColorName(className) {
 
 function sheetSlotRow(slotName, bySlot) {
   const item = bySlot[slotName];
-  const td = el('td', { 'data-label': slotName });
+  // Ingen data-label her: slot-navnet står allerede i sin egen kolonne
+  // (.sheet-slot-name) — på mobil udløser data-label ellers et dobbelt label.
+  const td = el('td', {});
   if (item) {
     const link = el('a', {
       href: 'https://www.wowhead.com/forever/item=' + (item.id != null ? item.id : ''),
@@ -1220,7 +1243,9 @@ function renderSolo() {
       });
       body.append(el('tr', {
         class: 'row', title: 'Open ' + item.dungeon,
+        tabindex: '0',
         onclick: () => openSoloDungeon(item.source),
+        onkeydown: (e) => { if (e.target.closest('a, button, input')) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSoloDungeon(item.source); } },
       },
       el('td', { 'data-label': 'Item' }, itemLink, ' ', boeBadge(item), (item.source || item.pvp) ? ' ' : null, sourceBadge(item)),
       el('td', { 'data-label': 'Delta', class: 'num' }, deltaSpan(item)),
@@ -1269,7 +1294,9 @@ function renderSolo() {
       const tierCount = tierCountFor(place.dungeon);
       body.append(el('tr', {
         class: 'row', title: 'Open ' + place.dungeon,
+        tabindex: '0',
         onclick: () => openSoloDungeon(place.source),
+        onkeydown: (e) => { if (e.target.closest('a, button, input')) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSoloDungeon(place.source); } },
       },
       el('td', { 'data-label': 'Instance' },
         el('span', { class: 'solo-dungeon-badge', text: place.dungeon }),
@@ -1674,6 +1701,13 @@ function setWornCounts(rowsOfSet) {
 
 function setDropsToggle() {
   const nav = el('nav', { class: 'tabs' });
+  // Synlig vej ud af kataloget: banneret (home) er stadig lukket design,
+  // men var hidtil eneste udvej — og dets home-rolle er kun en hover-tooltip.
+  nav.append(el('button', {
+    class: 'sets-back', type: 'button', text: '← All dungeons',
+    title: 'Back to the dungeon ranking',
+    onclick: () => { state.view = 'group'; state.groupView = 'group'; render(); },
+  }));
   for (const [id, label] of [['set', 'By set'], ['dungeon', 'By dungeon']]) {
     nav.append(el('button', {
       class: id === state.setsGrouping ? 'active' : '',
@@ -1811,7 +1845,12 @@ function renderTable() {
     const rowKey = 'row-' + key;
     const isOpen = state.expanded.has(key);
 
-    const tr = el('tr', { class: 'row' + (isOpen ? ' open' : ''), 'data-key': key });
+    const tr = el('tr', {
+      class: 'row' + (isOpen ? ' open' : ''), 'data-key': key,
+      tabindex: '0',
+      'aria-expanded': isOpen ? 'true' : 'false',
+      title: 'Toggle details',
+    });
     tr.append(el('td', {},
       el('span', { class: 'chev', text: '▸' }), ' ',
       el('span', { class: 'dungeon-name', text: dun.dungeon || ('map ' + (dun.map_id ?? '?')) }),
@@ -1875,12 +1914,20 @@ function renderTable() {
     }
     detailTr.append(detailTd);
 
-    tr.addEventListener('click', () => {
+    const toggleRow = () => {
       if (state.expanded.has(key)) state.expanded.delete(key);
       else state.expanded.add(key);
       const nowOpen = state.expanded.has(key);
       detailTr.hidden = !nowOpen;
       tr.classList.toggle('open', nowOpen);
+      tr.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+    };
+    tr.addEventListener('click', toggleRow);
+    // Tastatur: rækkerne er reelle kontrolflader — de skal kunne nås og
+    // aktiveres med Tab + Enter/Space, ikke kun med mus.
+    tr.addEventListener('keydown', (e) => {
+      if (e.target.closest('a, button, input')) return;  // lad indre interaktive elementer beholde Enter
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleRow(); }
     });
 
     body.append(tr, detailTr);
@@ -2325,7 +2372,11 @@ async function groupPanelRun() {
       p.added = (body.chars || []).map(bareName);
       pollGroupGeneration(body.id, body.url);
     } else {
-      p.error = body.error || ('Could not create the group (HTTP ' + res.status + ').');
+      // 401 = gæst uden login: sig hvad der skal ske i stedet for en
+      // kryptisk 'HTTP 401' (browserens native auth-prompt er allerede dukket op).
+      p.error = res.status === 401
+        ? 'Group creation needs the planner login — ask the group owner to run it, or open a shared link you already have.'
+        : (body.error || ('Could not create the group (HTTP ' + res.status + ').'));
     }
   } catch (e) {
     p.error = 'Could not create the group: ' + e.message;
@@ -2441,7 +2492,7 @@ function renderGroupPanel() {
   const runRow = el('div', { class: 'gp-row' });
   const runBtn = el('button', { class: 'gp-btn gp-primary', type: 'button',
     text: p.busy ? 'Creating…' : 'Run for this group',
-    title: 'Create a shared group plan for this roster',
+    title: 'Create a shared group plan for this roster (requires the planner login)',
     onclick: groupPanelRun });
   runBtn.disabled = p.busy || !chars.length || chars.length > GROUP_MAX;
   runRow.append(runBtn);
