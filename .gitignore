@@ -21,3 +21,5 @@ data/queue.json
 data/sim_engine_alert.json
 www/renders/
 www/ah_prices.json
+data/pages.json
+data/pages.lock

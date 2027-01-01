@@ -115,13 +115,53 @@ class Handler(BaseHTTPRequestHandler):
                     "detail": "unknown page token",
                 })
                 return
-            # Interim: /p/<token>/ lever videre som gruppe-siden indtil
-            # den nye resultat-side (design) er porteret — så serverer
-            # Caddy/page-service template direkte. Linket ændres ikke.
+            # Ny resultat-side: design leverer www/page.html — serves direkte
+            # og henter selv data via /p/<token>/planner.json + /status.
+            # Fallback til /g/-redirect hvis templaten endnu ikke findes
+            # (interim, linket uændret).
+            template = ROOT / "www" / "page.html"
+            if template.exists():
+                body = template.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+                return
             self.send_response(302)
             self.send_header("Location", f"/g/{entry['group_id']}/")
             self.send_header("Content-Length", "0")
             self.end_headers()
+            return
+
+        # /p/<token>/planner.json: sidens egne data (samme fil som /g/-flowet,
+        # men under token-URL'en så siden er selvbærende på sit eget link).
+        planner_match = re.fullmatch(
+            r"/p/([A-Za-z0-9_-]{22})/planner\.json", path)
+        if planner_match:
+            entry = get_page(planner_match.group(1))
+            if entry is None:
+                self._json(404, {
+                    "error": "invalid_input",
+                    "detail": "unknown page token",
+                })
+                return
+            planner = ROOT / "www" / "g" / entry["group_id"] / "planner.json"
+            try:
+                body = planner.read_bytes()
+            except OSError:
+                self._json(404, {
+                    "error": "invalid_input",
+                    "detail": "no run published yet",
+                })
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
             return
 
         self._json(404, {"error": "not found"})
