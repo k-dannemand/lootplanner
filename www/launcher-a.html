@@ -164,9 +164,10 @@
 
 
   /* hero variants (kd runde 3: "kedeligt og intet sigende") */
-  .hero-rule { display: block; width: 64px; height: 2px; background: var(--accent);
+  .hero-rule { display: block; width: 56px; height: 1px; background: var(--accent-dim);
     margin: 0 auto 1.1rem; border-radius: 1px; }
   .hero-steps { color: var(--text); font-size: .86rem; margin: 1.1rem 0 0; text-align: center; }
+  .hero-steps-tag { color: var(--text-dim); font-size: .82rem; margin: .35rem 0 0; text-align: center; }
   .hero-steps span { display: inline-block; width: 1.3rem; height: 1.3rem;
     line-height: 1.3rem; text-align: center; border: 1px solid var(--border);
     border-radius: 50%; color: var(--text-dim); font-size: .72rem; margin-right: .15rem; }
@@ -187,7 +188,8 @@
     
     <span class="hero-rule" aria-hidden="true"></span>
     <p class="l-sub">Sim any character against every dungeon and raid &mdash; see your biggest upgrades before you set foot inside.</p>
-    <p class="hero-steps num"><span>1</span> Type a character &nbsp;&middot;&nbsp; <span>2</span> Run the sim &nbsp;&middot;&nbsp; <span>3</span> Keep the link &mdash; it&rsquo;s your page</p>
+    <p class="hero-steps num"><span>1</span> Type a character &nbsp;&middot;&nbsp; <span>2</span> Run the sim &nbsp;&middot;&nbsp; <span>3</span> Keep the link</p>
+    <p class="hero-steps-tag num">&mdash; it&rsquo;s your page</p>
     <p class="hero-facts">WoW Forever &middot; 12 dungeons &middot; 3 raids &middot; 9 specs &middot; free, no signup</p>
     <div id="rows"></div>
     <button class="btn-ghost add-char-ghost" id="add-char" type="button" title="Add another character to plan as a group">+ Add character</button>

@@ -162,14 +162,35 @@
   .l-foot { text-align: center; color: #6b6355; font-size: .74rem; padding: 1.4rem 0 2rem; }
   button:disabled { opacity: .85; }
 
-</style>
+
+  /* hero variants (kd runde 3: "kedeligt og intet sigende") */
+  .hero-rule { display: block; width: 56px; height: 1px; background: var(--accent-dim);
+    margin: 0 auto 1.1rem; border-radius: 1px; }
+  .hero-steps { color: var(--text); font-size: .86rem; margin: 1.1rem 0 0; text-align: center; }
+  .hero-steps-tag { color: var(--text-dim); font-size: .82rem; margin: .35rem 0 0; text-align: center; }
+  .hero-steps span { display: inline-block; width: 1.3rem; height: 1.3rem;
+    line-height: 1.3rem; text-align: center; border: 1px solid var(--border);
+    border-radius: 50%; color: var(--text-dim); font-size: .72rem; margin-right: .15rem; }
+  .hero-facts { color: #6b6355; font-size: .78rem; margin: .7rem 0 0; letter-spacing: .02em; text-align: center; }
+  .hero-example { max-width: 460px; margin: 1.4rem auto 0; text-align: left;
+    padding: 1rem 1.1rem 1.1rem; border: 1px dashed var(--border); border-radius: 12px; }
+  .hero-example-label { display: block; font-size: .72rem; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); margin-bottom: .5rem; }
+  .hero-example .preview-card { margin-top: 0; }
+  .hero-example-note { color: var(--text-dim); font-size: .8rem; margin: .7rem 0 0; }
+  </style>
 </head>
 <body>
 <div class="l-wrap">
 <main class="l-main">
   <div class="launcher" id="launcher">
     <h1 class="l-title" id="l-title">Plan your loot</h1>
-    <p class="l-sub">Enter a character, run the sim, keep the link.</p>
+    
+    <span class="hero-rule" aria-hidden="true"></span>
+    <p class="l-sub">Sim any character against every dungeon and raid &mdash; see your biggest upgrades before you set foot inside.</p>
+    <p class="hero-steps num"><span>1</span> Type a character &nbsp;&middot;&nbsp; <span>2</span> Run the sim &nbsp;&middot;&nbsp; <span>3</span> Keep the link</p>
+    <p class="hero-steps-tag num">&mdash; it&rsquo;s your page</p>
+    <p class="hero-facts">WoW Forever &middot; 12 dungeons &middot; 3 raids &middot; 9 specs &middot; free, no signup</p>
     <div id="rows"></div>
     <button class="btn-ghost add-char-ghost" id="add-char" type="button" title="Add another character to plan as a group">+ Add character</button>
     <div class="plan-mode-line num" id="plan-mode" hidden></div>
