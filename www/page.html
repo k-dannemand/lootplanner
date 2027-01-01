@@ -584,8 +584,14 @@
     line-height: 1.3; align-self: center;
   }
   @media (max-width: 700px) {
-    .plan-mode-line { border-left: none; padding-left: 0; flex-basis: 100%; order: 2; }
+    .plan-mode-line { border-left: none; padding-left: 0; flex: 0 1 100%;
+      max-width: 100%; white-space: normal; order: 2; }
   }
+  /* touch targets (ux QA #5): 44px on all page chrome buttons + nav pills */
+  header button { min-height: 44px; }
+  nav.tabs button { min-height: 44px; }
+  /* solo plan: nothing to switch — the pills are a group-plan view tool */
+  body.solo-plan .mode-switch { display: none; }
   .yourpage-card {
     position: relative; max-width: 900px; margin: 1.4rem auto 0; padding: 1.3rem 1.4rem 1.3rem 1.7rem;
     background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
@@ -899,6 +905,10 @@ async function load() {
       if (!state.pageModeSet) {
         state.pageModeSet = true;
         setMode(chars.length === 1 ? 'solo' : 'group');
+        // ux QA #6: on a solo plan there is nothing to switch — count IS the
+        // mode. Pills live on as a VIEW switch on group plans only.
+        // body-class survives re-renders (renderTabs rebuilds the nav).
+        if (chars.length === 1) document.body.classList.add('solo-plan');
       }
       // First visit per token: the yourpage moment (focus target + copy)
       if (!localStorage.getItem('lp-seen-' + PAGE_TOKEN)) {
@@ -3033,7 +3043,7 @@ window.addEventListener('scroll', () => { itemTipEl.hidden = true; tipTarget = n
 
 document.getElementById('refresh-btn').addEventListener('click', load);
 document.getElementById('resim-btn').addEventListener('click', function () {
-  if (!PAGE_TOKEN) { triggerResim(); return; }
+  if (!PAGE_TOKEN) { pageSetBtn(null, 'Re-run'); pageToast('This page needs its link \u2014 open it from your result link'); return; }
   pageRun();
 });
 document.getElementById('stale-rerun').addEventListener('click', function () {
@@ -3157,7 +3167,14 @@ function pageRun() {
       pageSetBtn(null, 'Re-run');
       pageToast('Could not start the run \u2014 ' + (p.error || 'try again'));
     })
-    .catch(() => { clearTimeout(guard); pageSetBtn(null, 'Re-run'); pageToast('Could not reach the server'); });
+    .catch(() => {
+      clearTimeout(guard);
+      pageSetBtn(null, 'Re-run');
+      // The page itself loaded over GET moments ago — the network is fine,
+      // so a hung/canceled POST at this door is the login, and that is the
+      // honest thing to say (ux QA #4).
+      pageToast('Login is needed to run sims \u2014 the browser will ask');
+    });
 }
 
 function pageCooldown(sec) {
