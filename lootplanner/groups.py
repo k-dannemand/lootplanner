@@ -103,7 +103,16 @@ SUPPORTED_SPECS: dict[str, dict[str, str]] = {
 
 
 class GroupError(ValueError):
-    """Brugervenlig fejl (4xx i API'et) — aeaelig grund, ingen interne detaljer."""
+    """Brugervenlig fejl (4xx i API'et) — ærlig grund, ingen interne detaljer.
+
+    ``code`` er den maskinlæsbare fejlkode (token-spec §3a): frontend
+    switcher på koden, aldrig på fejlteksten — teksten kan oversættes,
+    koden er kontrakten.
+    """
+
+    def __init__(self, message: str, code: str = "invalid_input"):
+        super().__init__(message)
+        self.code = code
 
 
 def _main_characters() -> dict[str, dict[str, Any]]:
@@ -141,9 +150,10 @@ def preview_character(name: str) -> dict[str, Any]:
     """
     name = (name or "").strip()
     if not name:
-        raise GroupError("Empty character name")
+        raise GroupError("Empty character name", "invalid_input")
     if "/" in name:
-        raise GroupError("Use the character name only, without region")
+        raise GroupError("Use the character name only, without region",
+                         "invalid_input")
     slug = f"eu/{_armory_slug(name)}"
 
     main = _main_characters()
@@ -160,12 +170,16 @@ def preview_character(name: str) -> dict[str, Any]:
         data = fetch_character("eu", _armory_slug(name))
     except HTTPError as exc:
         if exc.code in (404, 502):
-            raise GroupError(f"Character {name!r} not found on the armory") from exc
-        raise GroupError("The armory is unavailable right now — try again shortly") from exc
+            raise GroupError(f"Character {name!r} not found on the armory",
+                             "character_not_found") from exc
+        raise GroupError("The armory is unavailable right now — try again shortly",
+                         "armory_unavailable") from exc
     except URLError as exc:
-        raise GroupError("The armory is unreachable — try again shortly") from exc
+        raise GroupError("The armory is unreachable — try again shortly",
+                         "armory_unavailable") from exc
     if not data or not data.get("equipment"):
-        raise GroupError(f"Character {name!r} not found on the armory")
+        raise GroupError(f"Character {name!r} not found on the armory",
+                         "character_not_found")
 
     class_name = str(data.get("className", "")).strip()
     key = class_name.lower()
@@ -191,9 +205,10 @@ def resolve_character(name: str) -> dict[str, Any]:
     """Armory-navn → pipeline-karakter-entry (main-preset genbruges hvis muligt)."""
     name = (name or "").strip()
     if not name:
-        raise GroupError("Empty character name")
+        raise GroupError("Empty character name", "invalid_input")
     if "/" in name:
-        raise GroupError("Use the character name only, without region")
+        raise GroupError("Use the character name only, without region",
+                         "invalid_input")
     slug = f"eu/{_armory_slug(name)}"
 
     main = _main_characters()
@@ -211,29 +226,33 @@ def resolve_character(name: str) -> dict[str, Any]:
         # BisBeard svarer 502 paa ukendte navne — brugeren skal aldrig se en traceback.
         if exc.code in (404, 502):
             raise GroupError(
-                f"Character {name!r} not found on the armory") from exc
+                f"Character {name!r} not found on the armory",
+                "character_not_found") from exc
         raise GroupError(
-            "The armory is unavailable right now — try again shortly") from exc
+            "The armory is unavailable right now — try again shortly",
+            "armory_unavailable") from exc
     except URLError as exc:
         raise GroupError(
-            "The armory is unreachable — try again shortly") from exc
+            "The armory is unreachable — try again shortly",
+            "armory_unavailable") from exc
     if not data or not data.get("equipment"):
-        raise GroupError(f"Character {name!r} not found on the armory")
+        raise GroupError(f"Character {name!r} not found on the armory",
+                         "character_not_found")
     class_name = str(data.get("className", "")).strip()
     key = class_name.lower()
     if key not in SUPPORTED_SPECS:
         raise GroupError(
             f"{name} is a {class_name} — only "
             f"{', '.join(s.title() for s in SUPPORTED_SPECS)} "
-            "are supported so far"
-        )
+            "are supported so far",
+            "unsupported_spec")
     tree = _primary_tree(data.get("talents") or []).lower()
     spec_def = SUPPORTED_SPECS[key]
     if spec_def["tree"] not in tree:
         raise GroupError(
             f"{name} is a {tree.title()} {class_name} — only "
-            f"{spec_def['spec']} {class_name} is supported"
-        )
+            f"{spec_def['spec']} {class_name} is supported",
+            "unsupported_spec")
 
     return {
         "slug": slug,
@@ -252,16 +271,18 @@ def resolve_character(name: str) -> dict[str, Any]:
 def create_group(names: list[str]) -> dict[str, Any]:
     """Navne-liste → gruppe med config; returnerer meta inkl. delt URL."""
     if not names:
-        raise GroupError("A group needs at least 1 character")
+        raise GroupError("A group needs at least 1 character", "invalid_input")
     if len(names) > MAX_GROUP:
-        raise GroupError(f"A group can have at most {MAX_GROUP} characters")
+        raise GroupError(f"A group can have at most {MAX_GROUP} characters",
+                         "invalid_input")
 
     seen: set[str] = set()
     entries: list[dict[str, Any]] = []
     for name in names:
         entry = resolve_character(name)
         if entry["slug"].lower() in seen:
-            raise GroupError(f"{entry['name']} is already in the group")
+            raise GroupError(f"{entry['name']} is already in the group",
+                             "invalid_input")
         seen.add(entry["slug"].lower())
         entries.append(entry)
 
