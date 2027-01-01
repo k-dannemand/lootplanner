@@ -11,7 +11,12 @@ from . import cache as cache_module
 from .equipment import SLOT_MAP, SUFFIX_IDS
 from .sim import SimEngine
 
-SLOT_ALIASES = {'Finger': 10, 'Ring': 10, 'Trinket': 12}
+SLOT_ALIASES = {'Finger': 10, 'Ring': 10, 'Trinket': 12,
+                # Relics (totem/idol/libram) og thrown sidder i
+                # ranged-slotten (16) — wowsims ItemSlot har ingen separat
+                # relic-slot, og WoW selv placerer relics i ranged-slotten.
+                'Relic': 16, 'relic': 16, 'Thrown': 16, 'thrown': 16,
+                'Ranged': 16}
 
 
 def _load_preset(player_state: dict[str, Any]) -> dict[str, Any]:

@@ -252,3 +252,15 @@ def test_one_hand_candidate_keeps_offhand_in_request(monkeypatch):
     items = fake.requests[0]['raid']['parties'][0]['players'][0]['equipment']['items']
     assert items[14] == {'id': 903}
     assert items[15] == {'id': 901}    # frill bliver siddende ved 1H-swap
+
+
+def test_relic_and_thrown_candidates_resolve_to_ranged_slot():
+    """Relics (totem/idol/libram) og thrown sidder i ranged-slotten (16) —
+    wowsims har ingen separat relic-slot, og relics simmes nu altid
+    (kd 01-01-27), saa replacement_slot SKAL resolve dem uden ValueError."""
+    from lootplanner.evaluate import replacement_slot
+    state = {'equipment': [{} for _ in range(17)]}
+    assert replacement_slot(state, {'slot': 'relic'}) == 16
+    assert replacement_slot(state, {'slot': 'relic', '_slot': 16}) == 16
+    assert replacement_slot(state, {'slot': 'thrown'}) == 16
+    assert replacement_slot(state, {'slot': 'Ranged'}) == 16

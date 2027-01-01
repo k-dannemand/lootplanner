@@ -13,6 +13,11 @@ from .loot import cards, field
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ITEMS = ROOT / 'data' / 'cache' / 'gamedata' / 'items.txt'
 
+# Relic-subclasser (klasse-relateret ranged-slot-item): gamedata giver dem
+# ingen Pawn-synlige stats, men motoren modellerer effekten — derfor
+# simmes de ALTID (samme undtagelse som trinkets, kd 01-01-27).
+_RELIC_SUBCLASSES = {'Totem', 'Idol', 'Libram'}
+
 _STAT_NAMES = {
     'strength': 'Strength',
     'agility': 'Agility',
@@ -242,12 +247,19 @@ def prefilter_item(
     result['pawn_delta'] = pawn_delta(player_state, candidate, items)
     # Trinkets (slot 12/13) simmes ALTID (kd 26/12-26: 'har aldrig set et
     # trinket-upgrade-forslag'): trinketvaerdien bor i PROC-effekter, som
-    # Pawn-estimatet per definition ikke kan se — saa taerskel-gaetten
+    # Pawn-estimatet per definition ikke kan se — saa taerskel-gaettede
     # sorterede netop de vaerdifulde fra. Ringes har rene stats, saa de
     # beholdet taersklen.
+    # Relics (totem/idol/libram, slot 16) har samme problem KLASSE-GENERISK
+    # (kd 01-01-27): gamedata giver relics ZERO stats, saa Pawn-estimatet er
+    # altid 0 — men motoren modellerer effekten (verificeret: Totem of the
+    # Storm +0,67 / Burning Totem +2,36 / Totem of Rage equipped = 0,00).
+    # Uden undtagelsen staar shamans/druids/paladins relics som +0,0-lignende
+    # estimates og simmes aldrig.
     result['worth_simming'] = (
         result['pawn_delta'] >= min_gain_threshold
-        or _candidate_slot(candidate) in (12, 13))
+        or _candidate_slot(candidate) in (12, 13)
+        or str(meta.get('subclass', '')).strip() in _RELIC_SUBCLASSES)
     result.setdefault('simmed', False)
     result.setdefault('delta', None)
     return result
