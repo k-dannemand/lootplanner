@@ -268,10 +268,11 @@ function foundCard(p) {
     '<button class="pc-remove" type="button" aria-label="Clear character" title="Remove character">&#10005;</button>' +
   '</div>';
 }
-function errorCard(title, meta) {
+function errorCard(title, meta, name, cls) {
   return '<div class="preview-card is-error">' +
     '<span class="pc-rail bad-rail"></span>' +
     '<div class="pc-body">' +
+      (name ? '<div class="pc-name"><span class="' + (cls || '') + '">' + esc(name) + '</span></div>' : '') +
       (title ? '<div class="pc-verdict">' + title + '</div>' : '') +
       (meta ? '<div class="pc-meta">' + meta + '</div>' : '') +
     '</div></div>';
@@ -281,17 +282,20 @@ function errorCard(title, meta) {
 function renderError(row, p) {
   var s = rowState(row);
   var card = '', say = '';
+  var name = p.name || p.character || '';
+  var cls = CLASS_COLORS[p.class] || '';
   if (p.error === 'character_not_found') {
     card = errorCard('No character by that name was found &mdash; check the spelling.', '');
-    say = 'Character not found. Check the spelling.';
+    say = 'No character by that name was found. Check the spelling.';
   } else if (p.error === 'unsupported_spec') {
-    card = errorCard(esc(p.spec + ' ' + p.class) + ' is not supported yet.',
-                     'Supported specs: ' + (p.supported || []).join(' &middot; '));
-    say = p.spec + ' is not supported yet.';
+    var specStr = (p.spec || '') + ' ' + (p.class || '');
+    card = errorCard(esc(specStr) + ' is not supported yet.',
+                     'Supported specs: ' + (p.supported || []).join(' &middot; '), name, cls);
+    say = name ? (name + '. ' + specStr + ' is not supported yet.') : (specStr + ' is not supported yet.');
   } else if (p.error === 'level_below_cap') {
     card = errorCard('Found you &mdash; sims need level ' + (p.level_required || 60) + '+.',
-                     esc(p.spec + ' ' + p.class) + ' &middot; level ' + (p.level || '?') + ' today &middot; come back at the cap');
-    say = 'Found you. Sims need level ' + (p.level_required || 60) + ' or higher.';
+                     esc((p.spec || '') + ' ' + (p.class || '')) + ' &middot; level ' + (p.level || '?') + ' today &middot; come back at the cap', name, cls);
+    say = name + '. Found you. Sims need level ' + (p.level_required || 60) + ' or higher.';
   } else if (p.error === 'armory_unavailable') {
     card = errorCard('Armory is not responding &mdash; try again in a moment.', '');
     say = 'Armory is not responding. Try again.';
@@ -324,8 +328,8 @@ function lookup(row) {
     if (xhr.status !== 200) { renderError(row, p); syncState(); return; }
     if (!p.runnable) {
       // gate at preview: below-cap / unsupported — same payload shape
-      renderError(row, { error: p.reason || 'invalid_input', spec: p.spec,
-                        class: p.class, supported: p.supported,
+      renderError(row, { error: p.reason || 'invalid_input', name: p.name,
+                        spec: p.spec, class: p.class, supported: p.supported,
                         level: p.level, level_required: p.level_required });
       syncState(); return;
     }

@@ -590,8 +590,10 @@
   /* touch targets (ux QA #5): 44px on all page chrome buttons + nav pills */
   header button { min-height: 44px; }
   nav.tabs button { min-height: 44px; }
-  /* solo plan: nothing to switch — the pills are a group-plan view tool */
-  body.solo-plan .mode-switch { display: none; }
+  /* solo plan: nothing to switch — the pills are a group-plan view tool.
+     Default-hidden (no FOUC pre-load); a group plan opts IN via body class. */
+  nav.tabs .mode-switch { display: none; }
+  body.group-plan .mode-switch { display: flex; }
   .yourpage-card {
     position: relative; max-width: 900px; margin: 1.4rem auto 0; padding: 1.3rem 1.4rem 1.3rem 1.7rem;
     background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
@@ -905,10 +907,14 @@ async function load() {
       if (!state.pageModeSet) {
         state.pageModeSet = true;
         setMode(chars.length === 1 ? 'solo' : 'group');
-        // ux QA #6: on a solo plan there is nothing to switch — count IS the
-        // mode. Pills live on as a VIEW switch on group plans only.
-        // body-class survives re-renders (renderTabs rebuilds the nav).
-        if (chars.length === 1) document.body.classList.add('solo-plan');
+        // ux QA #6 + FOUC-nit: pills are a group-plan VIEW tool. Hidden by
+        // default (no blink before data lands); a group plan opts in via
+        // body class — re-render-safe.
+        if (chars.length === 1) {
+          // solo plan stays default-hidden
+        } else {
+          document.body.classList.add('group-plan');
+        }
       }
       // First visit per token: the yourpage moment (focus target + copy)
       if (!localStorage.getItem('lp-seen-' + PAGE_TOKEN)) {
