@@ -265,7 +265,20 @@ function newRow(initial) {
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); clearTimeout(inner.t); lookup(row, true); }
   });
-  input.addEventListener('blur', function(){ clearTimeout(inner.t); lookup(row, true); });
+  input.addEventListener('blur', function (e) {
+    clearTimeout(inner.t);
+    var rt = e.relatedTarget;
+    // kd runde 5 (+ @default repro): clicking + Add (or a row's ✕) is row
+    // MANAGEMENT, not name commitment — the blur they cause must not render
+    // an error card for a half-typed name. Soft mode: founds render, errors
+    // stay transient. Any other blur (Run sim, tab, page) commits honestly.
+    if (rt === addBtn || window.__addingRow ||
+        (rt && rt.classList && rt.classList.contains('pc-remove'))) {
+      lookup(row, 'soft');
+      return;
+    }
+    lookup(row, true);
+  });
   input.focus();
   return row;
 }
@@ -353,9 +366,11 @@ function lookup(row, committed) {
   var s = rowState(row);
   var name = s.input.value.trim();
   if (!name) { s.slot.innerHTML = ''; s.searching.hidden = true; syncState(); return; }
-  var stillTyping = !committed && (document.activeElement === s.input);
+  var stillTyping = (committed === false && document.activeElement === s.input);
+  var soft = committed === 'soft';   // Add/✕-blur: founds render, errors transient
+  var transientOnFail = stillTyping || soft;
   if (name.length < 3) {
-    if (stillTyping) { s.searching.hidden = true; showTransient(row, 'Keep typing&hellip;'); syncState(); return; }
+    if (transientOnFail) { s.searching.hidden = true; showTransient(row, 'Keep typing&hellip;'); syncState(); return; }
   }
   s.searching.hidden = false;
   row.__seq = (row.__seq || 0) + 1;   // only the LATEST lookup may render
@@ -376,9 +391,9 @@ function lookup(row, committed) {
         : { error: p.reason || 'invalid_input', name: p.name,
             spec: p.spec, class: p.class, supported: p.supported,
             level: p.level, level_required: p.level_required };
-      if (stillTyping) {
-        // mid-typing: transient, muted, aria-silent — the armory answering
-        // "no" to half a name is not news worth a card
+      if (stillTyping || soft) {
+        // mid-typing / Add-click-blur: transient, muted, aria-silent — the
+        // armory answering "no" to half a name is not news worth a card
         showTransient(row, 'No exact match yet &mdash; keep typing');
         syncState(); return;
       }
@@ -399,7 +414,7 @@ function lookup(row, committed) {
     if (row.__seq !== mySeq) return;  // superseded
     if (s.input.value.trim() !== name) return; // stale
     s.searching.hidden = true;
-    if (stillTyping) { showTransient(row, 'No exact match yet &mdash; keep typing'); syncState(); return; }
+    if (stillTyping || soft) { showTransient(row, 'No exact match yet &mdash; keep typing'); syncState(); return; }
     renderError(row, { error: 'armory_unavailable' });
     syncState();
   };
@@ -446,7 +461,8 @@ var _origLookup = lookup;
 addBtn.addEventListener('click', function () {
   var count = document.querySelectorAll('.char-row').length;
   if (count >= MAX) { showToast('A plan can have at most ' + MAX + ' characters'); return; }
-  newRow('');
+  window.__addingRow = true;          // newRow's focus() fires blur on the old
+  try { newRow(''); } finally { window.__addingRow = false; }  // row — soft, not commit
 });
 
 // ---- run ----
