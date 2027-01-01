@@ -108,6 +108,24 @@ class TestPreview:
             preview("Z")
         assert exc_info.value.payload["error"] == "character_not_found"
 
+    def test_bisbeard_400_maps_to_character_not_found(
+            self, monkeypatch, pages_file):
+        """BisBeard svarer 400 paa enkeltords-navne den ikke kender — det er
+        'ikke fundet', aldrig 'armory er nede' (Kims fund, 1/1-2027)."""
+        from urllib.error import HTTPError
+
+        def fake_fetch(region, slug):
+            raise HTTPError(
+                f"https://x/{region}/{slug}", 400,
+                "Bad Request", {},
+                None)
+
+        monkeypatch.setattr("lootplanner.groups.fetch_character", fake_fetch)
+        monkeypatch.setattr("lootplanner.groups._main_characters", lambda: {})
+        with pytest.raises(PageError) as exc_info:
+            preview("Nobody")
+        assert exc_info.value.payload["error"] == "character_not_found"
+
 
 class TestRun:
     def test_first_run_creates_page_with_deterministic_token(

@@ -151,6 +151,9 @@
   .l-main { flex: 1; }
   .searching { color: #6b6355; font-size: .78rem; margin: .5rem 0 0; }
   .row-error-note { margin-top: .5rem; }
+  /* same hidden-vs-display bug as #stale-banner: .wait-line has display:flex
+     in the shared CSS, which defeats the hidden attribute */
+  .wait-line[hidden] { display: none; }
   .toast {
     position: fixed; left: 50%; bottom: 1.4rem; transform: translateX(-50%);
     background: var(--chip-bg); color: var(--text); border: 1px solid var(--border);

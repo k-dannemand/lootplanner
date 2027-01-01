@@ -172,6 +172,13 @@ def preview_character(name: str) -> dict[str, Any]:
         if exc.code in (404, 502):
             raise GroupError(f"Character {name!r} not found on the armory",
                              "character_not_found") from exc
+        if 400 <= exc.code < 500:
+            # BisBeard svarer 400 + 'Enter a character name of 2–80 characters'
+            # paa ENKELTORDS-navne den ikke kender (fund 1/1-2027: 'Baron',
+            # 'Nobody' → 400, 'nobody-x' → 502). For os er ethvert 4xx paa et
+            # opslag 'ikke fundet' — aldrig 'armory er nede'.
+            raise GroupError(f"Character {name!r} not found on the armory",
+                             "character_not_found") from exc
         raise GroupError("The armory is unavailable right now — try again shortly",
                          "armory_unavailable") from exc
     except URLError as exc:
@@ -225,6 +232,11 @@ def resolve_character(name: str) -> dict[str, Any]:
     except HTTPError as exc:
         # BisBeard svarer 502 paa ukendte navne — brugeren skal aldrig se en traceback.
         if exc.code in (404, 502):
+            raise GroupError(
+                f"Character {name!r} not found on the armory",
+                "character_not_found") from exc
+        if 400 <= exc.code < 500:
+            # Enkeltords-navne BisBeard ikke kender → 400 (se preview_character).
             raise GroupError(
                 f"Character {name!r} not found on the armory",
                 "character_not_found") from exc
