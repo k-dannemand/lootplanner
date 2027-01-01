@@ -4,51 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LootPlanner — WoW Forever group dungeon planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
   :root {
-    --bg: #0f1218;
-    --bg-alt: #161b24;
-    --bg-panel: #1a2030cc;
-    --bg-card: #171d28;
-    --border: #262e3f;
-    --border-soft: #202736;
-    --text: #dde3ee;
-    --text-dim: #8b95a8;
-    --accent: #f0b232;
-    --accent-dim: #b98a25;
-    --good: #4caf6e;
-    --good-strong: #7ee2a0;
-    --ok: #8fbc6a;
-    --bad: #d05c5c;
-    --est: #a8b0bf;
-    --chip-bg: #1f2735;
+    /* Obsidian Ledger (kd 01-01-27): varm grafit — guld forbeholdes
+       loot-beslutningstal (gains/deltas/tier); chrome trækker sig tilbage. */
+    --bg: #131211;
+    --bg-alt: #191816;
+    --bg-panel: #1e1c19cc;
+    --bg-card: #23201c;
+    --border: #2e2a25;
+    --border-soft: #262219;
+    --text: #ece5d8;
+    --text-dim: #9a9184;
+    --accent: #e5b558;
+    --accent-dim: #a37e2e;
+    --good: #e5b558;
+    --good-strong: #e5b558;
+    --ok: #e5b558;
+    --bad: #e07a5f;
+    --est: #b0a892;
+    --chip-bg: #1f1c18;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; padding: 0 0 3rem;
     background:
-      radial-gradient(1100px 400px at 70% -10%, #1c2331 0%, transparent 60%),
+      radial-gradient(1100px 400px at 70% -10%, #221d16 0%, transparent 60%),
       var(--bg);
     color: var(--text);
-    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 15px/1.5 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   header {
     position: sticky; top: 0; z-index: 50;
     padding: .8rem 1.4rem;
-    background: #141924f2;
+    background: #15130ff2;
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
     display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; align-items: baseline;
   }
   header h1 {
-    font-size: 1.2rem; margin: 0; font-weight: 800; letter-spacing: .02em;
-    background: linear-gradient(120deg, #f6c453, #d9982f 70%, #f6c453);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-size: 1.22rem; margin: 0; font-weight: 700; letter-spacing: .04em;
+    font-family: 'Cinzel', 'Inter', serif; color: #ece5d8;
   }
   /* Banneret er hjem-knappen (kds nav-design 25/12-26). */
   #brand-home { cursor: pointer; user-select: none; }
-  #brand-home:hover { filter: brightness(1.25); }
+  #brand-home:hover { color: #f4e9d4; }
   header .meta { color: var(--text-dim); font-size: .8rem; }
   header .spacer { flex: 1; }
   #refresh-btn, #resim-btn, #group-btn {
@@ -57,12 +61,12 @@
     padding: .4rem 1rem; cursor: pointer; font-size: .82rem; font-weight: 600;
     transition: background .15s, border-color .15s;
   }
-  #refresh-btn:hover, #resim-btn:hover, #group-btn:hover { background: #2a3345; border-color: #3a465c; }
-  #resim-btn { border-color: #4c3d1d; color: var(--accent); }
+  #refresh-btn:hover, #resim-btn:hover, #group-btn:hover { background: #2a2620; border-color: #3a342c; }
+  #resim-btn { border-color: #3a342c; color: var(--text); }
   #resim-btn:hover { background: #2b2517; }
   #resim-btn:disabled { opacity: .45; cursor: not-allowed; color: var(--text-dim); border-color: var(--border); }
   #meta-job.job-running { color: var(--accent); }
-  #job-progress { height: 3px; background: #1a2029; }
+  #job-progress { height: 3px; background: #1a1712; }
   #job-progress-fill {
     height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-dim), var(--accent));
     transition: width .6s ease;
@@ -72,11 +76,11 @@
     animation: job-progress-slide 1.2s ease-in-out infinite alternate;
   }
   @keyframes job-progress-slide { from { margin-left: 0; } to { margin-left: 70%; } }
-  #group-btn { border-color: #2e4a3d; color: var(--good-strong); }
-  #group-btn:hover { background: #1b2b22; }
+  #group-btn { border-color: var(--border); color: var(--text); }
+  #group-btn:hover { background: #2a2620; }
   #shared-badge {
-    color: var(--good-strong); font-weight: 700;
-    background: #1b2b22; border: 1px solid #2e4a3d;
+    color: var(--text); font-weight: 700;
+    background: #232019; border: 1px solid var(--border);
     border-radius: 999px; padding: .12rem .7rem; font-size: .78rem;
   }
   #group-panel {
@@ -111,27 +115,27 @@
     padding: .35rem .9rem; cursor: pointer; font-size: .8rem; font-weight: 600;
     transition: background .15s;
   }
-  #group-panel .gp-btn:hover { background: #2a3345; }
-  #group-panel .gp-btn.gp-primary { border-color: #4c3d1d; color: var(--accent); }
-  #group-panel .gp-btn.gp-primary:hover { background: #2b2517; }
+  #group-panel .gp-btn:hover { background: #2a2620; }
+  #group-panel .gp-btn.gp-primary { border-color: #3a342c; color: var(--text); }
+  #group-panel .gp-btn.gp-primary:hover { background: #2a2620; }
   #group-panel .gp-btn:disabled { opacity: .45; cursor: not-allowed; }
   #group-panel .gp-count { color: var(--text-dim); font-size: .78rem; }
   #group-panel .gp-note { color: var(--text-dim); font-size: .78rem; }
   #group-panel .gp-error { color: var(--bad); font-size: .82rem; margin-top: .3rem; }
-  #group-panel .gp-link { color: #7ec2ff; word-break: break-all; }
+  #group-panel .gp-link { color: #8fb0d9; word-break: break-all; }
   #group-panel .gp-locked { color: var(--text-dim); font-size: .72rem; }
   #group-panel .gp-preview {
     margin-top: .45rem; font-size: .84rem; padding: .35rem .6rem;
-    background: #1a2b1e; border: 1px solid #2e5238; border-radius: 8px;
+    background: #232019; border: 1px solid #3a342c; border-radius: 8px;
   }
   #group-panel .gp-preview-meta { color: var(--text-dim); }
   #group-wait {
     margin: 1rem 1.4rem; padding: 1rem 1.2rem; max-width: 640px;
-    background: #1c2331; border: 1px solid var(--border); border-radius: 12px;
+    background: #1e1b15; border: 1px solid var(--border); border-radius: 12px;
   }
   #group-wait-text { font-weight: 700; margin-bottom: .5rem; }
   #group-wait-sub { color: var(--text-dim); font-size: .8rem; margin-top: .45rem; }
-  .gw-bar { height: 6px; background: #12161e; border-radius: 999px; overflow: hidden; }
+  .gw-bar { height: 6px; background: #161310; border-radius: 999px; overflow: hidden; }
   #group-wait-fill, #gp-gen-fill {
     height: 100%; width: 0;
     background: linear-gradient(90deg, var(--accent-dim), var(--accent));
@@ -155,7 +159,7 @@
   }
   nav.tabs button:hover { color: var(--text); border-color: var(--border); }
   nav.tabs button.active {
-    color: var(--accent); background: #2a2416; border-color: #574417;
+    color: var(--text); background: #26221b; border-color: #3a342c;
   }
   nav.tabs button.active.cc-shaman { color: #4d84f0; background: #16233a; border-color: #24406e; }
   nav.tabs button.active.cc-warlock { color: #a583d8; background: #221a33; border-color: #463273; }
@@ -171,16 +175,16 @@
   }
   nav.tabs button.tab-toggle.active {
     border-style: solid; opacity: 1;
-    color: var(--accent); background: #2a2416; border-color: #574417;
+    color: var(--text); background: #26221b; border-color: #3a342c;
   }
-  nav.tabs button.sets-back { color: var(--accent); }
-  nav.tabs button.sets-back:hover { border-color: #574417; }
+  nav.tabs button.sets-back { color: var(--text); }
+  nav.tabs button.sets-back:hover { border-color: #3a342c; }
   main { padding: 0 1.4rem; }
 
   /* Tastatur-fokus: synlig accent-ring frem for browser-default —
      rækkerne er tabindex-fokusérbare (UX-QA 2027-01-01, finding #3). */
   tr.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  tr.row:focus-visible td { background: #1e2532; }
+  tr.row:focus-visible td { background: #201d17; }
   a:focus-visible, button:focus-visible, input:focus-visible,
   h1[role="button"]:focus-visible {
     outline: 2px solid var(--accent); outline-offset: 2px;
@@ -194,8 +198,8 @@
   }
   tbody td { padding: .7rem; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
   tr.row { cursor: pointer; transition: background .12s; }
-  tr.row:hover td { background: #1b222f; }
-  tr.row.open td { background: #1e2532; }
+  tr.row:hover td { background: #1c1915; }
+  tr.row.open td { background: #201d17; }
   .dungeon-name { font-weight: 700; color: var(--text); font-size: 1.02rem; }
   .dungeon-name .chev { display: inline-block; width: 1em; color: var(--text-dim); transition: transform .15s; }
   tr.row.open .chev { transform: rotate(90deg); }
@@ -244,7 +248,7 @@
   }
   ul.items li:first-child { border-top: none; }
   ul.items .iname { flex: 1; }
-  ul.items .iname a { color: #b9a3e3; text-decoration: none; }
+  ul.items .iname a { color: var(--text); text-decoration: none; }
   ul.items .iname a:hover { text-decoration: underline; }
   ul.items .islot, ul.items .iboss { color: var(--text-dim); font-size: .73rem; }
   .ireplaces { font-size: .73rem; color: var(--text-dim); margin-top: .1rem; }
@@ -262,7 +266,7 @@
   }
   .itemtip {
     position: fixed; z-index: 60; max-width: 330px;
-    background: #0d1016f8; border: 1px solid #3d485c; border-radius: 10px;
+    background: #131211f8; border: 1px solid #3a342c; border-radius: 10px;
     padding: .65rem .85rem; font-size: .78rem; line-height: 1.45;
     box-shadow: 0 8px 28px #000000e0; pointer-events: none;
   }
@@ -275,9 +279,9 @@
   /* Wowhead-fuldversion (via /wh-proxy) — deres markup-klasser */
   .itemtip .q1 { color: #9d9d9d; }
   .itemtip .q2 { color: #ffffff; }
-  .itemtip .q3 { color: #1eff00; }
-  .itemtip .q4 { color: #0070dd; }
-  .itemtip .q5 { color: #a335ee; }
+  .itemtip .q3 { color: #5fd44f; }
+  .itemtip .q4 { color: #4d8fe8; }
+  .itemtip .q5 { color: #b06ee0; }
   .itemtip .q6 { color: #ff8000; }
   .itemtip .q { float: right; color: #ddd; }
   .itemtip table { width: 100%; border-collapse: collapse; margin: 0; }
@@ -285,21 +289,27 @@
                 font-size: .78rem; line-height: 1.45; vertical-align: top; }
   .itemtip td.icong { padding-right: .6rem; }
   .itemtip img { max-width: 56px; height: auto; border-radius: 4px; }
-  .itemtip a { color: #7ec2ff; }
+  .itemtip a { color: #8fb0d9; }
+  /* Obsidian Ledger: quality-farver på mørk baggrund — JS sætter dem som INLINE
+     styles (slår normale regler), så remappet kræver attribut-selektorer med
+     !important. Samme mapping som .itemtip .q3–.q5 ovenfor. */
+  a[style*="0070dd"], a[style*="0070de"] { color: #4d8fe8 !important; }
+  a[style*="a335ee"] { color: #b06ee0 !important; }
+  a[style*="1eff00"] { color: #5fd44f !important; }
   .itemtip .wh-our-drop { color: #e6c98a; padding-top: .35rem;
-                          border-top: 1px solid #2e3646; margin-top: .3rem; }
+                          border-top: 1px solid #322d24; margin-top: .3rem; }
   ul.items .idelta { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
-  a.sd-item { color: #c2aef4; text-decoration: none; font-weight: 600; }
-  a.sd-item:hover { text-decoration: underline; color: #d6c6fa; }
+  a.sd-item { color: var(--text); text-decoration: none; font-weight: 600; }
+  a.sd-item:hover { text-decoration: underline; color: #f4e9d4; }
   .raid-pill {
     display: inline-block; margin-left: .55rem; padding: .1rem .55rem;
     border-radius: 999px; font-size: .68rem; font-weight: 800;
     letter-spacing: .05em; vertical-align: middle;
-    background: #33230f; border: 1px solid #574417; color: var(--accent);
+    background: #201d16; border: 1px solid var(--border); color: var(--text-dim);
   }
   .raid-req {
     display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; align-items: baseline;
-    background: #20180c; border: 1px solid #4c3d1d; border-radius: 10px;
+    background: #1d1812; border: 1px solid #3a2f1a; border-radius: 10px;
     padding: .5rem .8rem; margin-bottom: .8rem; font-size: .8rem;
   }
   .raid-req .raid-req-fact { color: var(--text-dim); }
@@ -317,22 +327,39 @@
     border-radius: 999px; padding: .4rem .75rem; cursor: pointer;
     font-size: .84rem; font-weight: 700;
   }
-  .solo-player-chip:hover, .solo-player-chip.active { border-color: currentColor; background: #263041; }
+  .solo-player-chip:hover, .solo-player-chip.active { border-color: currentColor; background: #26221b; }
   .solo-player-chip .baseline { color: var(--text-dim); font-size: .73rem; font-weight: 500; }
-  .solo-panels { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 1rem; }
+  /* Obsidian Ledger: paneler stables fuldbredde (godkendt mockup — BiS-tabellen
+     har brug for bredde, og skiftende 3fr/2fr-bredder læses som rod). */
+  .solo-panels { display: block; }
+  .solo-panels > .solo-panel { margin: 1rem 0; }
   .solo-panel {
     min-width: 0; background: var(--bg-panel); border: 1px solid var(--border);
-    border-radius: 12px; padding: .8rem .9rem; box-shadow: 0 2px 10px #00000040;
+    border-radius: 10px; padding: 1rem 1.1rem; box-shadow: 0 2px 10px #00000040;
+    overflow-x: auto;
   }
   .solo-panel h2 { margin: 0 0 .35rem; font-size: 1rem; }
   .solo-panel .solo-subtitle { color: var(--text-dim); font-size: .76rem; margin-bottom: .35rem; }
+  /* Links i solo-paneler: arv paneltekst (ingen UA-blå), ingen underline, hover viser den */
+  .solo-panel a { color: inherit; text-decoration: none; }
+  .solo-panel a:hover { text-decoration: underline; }
   .solo-dungeon-badge {
     display: inline-block; background: var(--chip-bg); border: 1px solid var(--border-soft);
     border-radius: 999px; padding: .12rem .55rem; font-size: .75rem; font-weight: 700;
   }
   .solo-empty { color: var(--text-dim); font-style: italic; padding: .5rem 0; }
-  /* Tier sets-panelet (25/12-26): fylder hele bredden under de to første paneler. */
-  .solo-panels > .solo-panel:nth-child(n + 3) { grid-column: 1 / -1; }
+  /* @ux #4: guld-payoff-linje i sheet-headeren — guld KUN på tallet. */
+  .sheet-topline { margin: .25rem 0 .55rem; font-size: .88rem; }
+  .sheet-topline-label { color: var(--text-dim); }
+  .sheet-topline-gold { color: var(--good-strong); font-weight: 700;
+    font-variant-numeric: tabular-nums; }
+  .sheet-topline-item { color: var(--text); }
+  /* @ux #5 (kds go 01-01-27): mobil — upgrades-panelet før sheet-panelet;
+     solo-rejsens mål ejer folden, input-fremvisningen kommer efter. */
+  @media (max-width: 700px) {
+    .solo-panels { display: flex; flex-direction: column; }
+    .solo-panels > .solo-panel:nth-child(2) { order: -1; }
+  }
   /* Character sheet (kd 25/12-26) */
   .sheet-wrap {
     display: grid; grid-template-columns: 320px 1fr 240px;
@@ -370,18 +397,18 @@
   .quest-badge {
     display: inline-block; margin-left: .2rem; padding: .05rem .4rem;
     border-radius: 999px; font-size: .7rem; font-weight: 700;
-    background: #2e2a1f; border: 1px solid #6b5d33; color: #d8c06e;
+    background: #232017; border: 1px solid #4a4231; color: #b8ad8f;
   }
   .pvp-badge {
     display: inline-block; margin-left: .2rem; padding: .05rem .4rem;
     border-radius: 999px; font-size: .7rem; font-weight: 700;
-    background: #3a2530; border: 1px solid #7a3b4f; color: #e88;
+    background: #2a1d19; border: 1px solid #5c3a34; color: #d98d78;
   }
   .boe-badge {
     display: inline-block; margin-left: .35rem; padding: .05rem .4rem;
     border-radius: 999px; font-size: .7rem; font-weight: 700;
     background: var(--chip-bg); border: 1px solid var(--border-soft);
-    color: #d8a03e; cursor: help; white-space: nowrap;
+    color: var(--est); cursor: help; white-space: nowrap;
   }
   .solo-set-group td {
     background: var(--chip-bg); border-bottom: 1px solid var(--border);
@@ -389,7 +416,7 @@
   }
   .solo-set-group + .row td { padding-top: .2rem; }
   .set-bonus-warn { color: #d8a03e; cursor: help; }
-  @media (max-width: 1000px) { .solo-panels { grid-template-columns: 1fr; } }
+  /* Fuld-bredde-stabling gør media-collapset overflødigt — panelet er altid 1 kolonne. */
 
   /* WoW-klassefarver paa spillernavne — stoe5rste usability-gevinst i gruppe-view */
   .cc-shaman { color: #4d84f0; }
@@ -427,6 +454,128 @@
     header { position: static; }
     td:last-child .per-player .num, td:last-child .per-player .who { display: inline-block; margin: .1rem .25rem .1rem 0; }
   }
+  
+  /* ===== Obsidian Ledger (kd 01-01-27) — additive re-skin-regler ===== */
+  /* Type-hierarki: Cinzel til brand/panel-overskrifter, Inter til data. */
+  .solo-panel h2 { font-family: 'Cinzel', 'Inter', serif; font-weight: 700; }
+  .sheet-name { font-family: 'Cinzel', 'Inter', serif; }
+  .solo-set-group td strong { font-family: 'Cinzel', 'Inter', serif; color: var(--good-strong); }
+  /* Loot-beslutningstal gløder svagt — det eneste lys i regnskabet.
+     (Estimater er undtaget: de har guld-railen — confidence i farve.) */
+  .num.gain-good:not(.est), .num.gain-ok:not(.est) {
+    text-shadow: 0 0 22px #e5b55826;
+  }
+  /* Smadde overflader: 1px indre lyskant på paneler (ingen gradient-skærme). */
+  .player-panel, .solo-panel, #group-panel, #group-wait {
+    box-shadow: 0 2px 10px #00000040, inset 0 1px 0 #ffffff0d;
+  }
+  tr.row:hover .chev { color: var(--accent); }
+  /* Character sheet: avatar på varm plade med svag guld-halo. */
+  .sheet-avatar {
+    background: radial-gradient(circle at 50% 30%, #2a2620, #171512 75%);
+    box-shadow: 0 0 34px #e5b55814;
+  }
+  .sheet-talents { border-left: 2px solid var(--border); padding-left: .5rem; }
+  .solo-player-chip.active { box-shadow: 0 6px 16px #00000059; }
+  /* Kilde på egen dæmpet linje — navnelinjen skal være ren (ux-review #3). */
+  ul.items .iname .iboss { display: block; margin-top: .1rem; }
+  /* ----- Komposition port fra godkendt mockup (kd 01-01: staging skal
+     matche designet, ikke kun paletten). Alt her er CSS på eksisterende DOM. ----- */
+  /* Kant-sprog: 5-8px, ikke 999px-piller. */
+  #refresh-btn, #resim-btn, #group-btn { border-radius: 7px; }
+  nav.tabs button { border-radius: 7px; padding: .45rem .95rem; }
+  .quest-badge, .pvp-badge, .boe-badge, .raid-pill { border-radius: 5px; }
+  .solo-dungeon-badge { border-radius: 5px; }
+  /* @ux-finding #3: verb-hierarki i header — Resim er primær handling
+     (aktiv-tab-stil: bg-card + cream, IKKE guld), Reload er dæmpet sekundær. */
+  #resim-btn { background: var(--bg-card); border-color: #45403a; font-weight: 700; }
+  #refresh-btn { color: var(--text-dim); font-weight: 500; }
+  /* @ux runde 2 (blind-test): et hierarki med Δ4 i baggrund LÆSES ikke —
+     Share group vandt glancetesten som primær mens den var sekundær. Gør det
+     bevidst: inverteret cream-fyld (chrome-farven, IKKE beslutningsguldet)
+     gør primær-knappen umiskendelig. Share group åbner et panel med offentlig
+     indhold; Resim er auth-bagvagt og forbliver dark+700. */
+  #group-btn { background: var(--text); color: #131211; border-color: transparent;
+               font-weight: 700; }
+  #group-btn:hover { background: #dfd6c4; border-color: transparent; }
+  /* @ux-finding #2 (fuldstændiggørelse): header/footer-bånd er full-bleed, men
+     indholdet skal flugte med indholdet i den centrerede 1140px-søjle på brede
+     skærme — søjlens 1.4rem-padding medregnes, så ordmærket, tabs og
+     panelindhold står på ÉN venstrekant. */
+  header, footer {
+    padding-left: max(1.4rem, calc((100% - 1140px) / 2 + 1.4rem));
+    padding-right: max(1.4rem, calc((100% - 1140px) / 2 + 1.4rem));
+  }
+  /* Neutral status-dot for idle job-status (kører ikke) — running beholder guld. */
+  #meta-job:not(.job-running):not(:empty)::before {
+    content: ''; display: inline-block; width: 7px; height: 7px;
+    border-radius: 50%; background: var(--text-dim); opacity: .75;
+    margin-right: 7px; vertical-align: middle;
+  }
+  header h1 { font-size: 1.55rem; }
+  /* Indholdssøjle: centreret 1140px, som mockuppen. */
+  nav.tabs, main, #solo-content {
+    max-width: 1140px; width: 100%;
+    margin-left: auto; margin-right: auto;
+  }
+  nav.tabs { padding: 1rem 1.4rem .4rem; }
+  main { padding: 0 1.4rem; }
+  /* @ux runde 2 (bonus): søjle-padding 1.4rem overalt — .9rem gav 8px drift mod
+     headerindholdet (max()-fallback 1.4rem) på ALLE bredder under søjlens
+     max-width, ikke kun mobil. Ét mål = én venstrekant i alle viewportbredder. */
+  #solo-content { margin: .6rem auto 1rem; padding: 0 1.4rem; }
+  /* @ux-finding #2: solo-viewet var venstre-ankeret (margin-override slog
+     auto-centreringen) — margin auto centrerer som mockuppen; padding er
+     ensretted til 1.4rem i reglen ovenfor. */
+  /* Mode-switch: segmenteret kontrol, ikke to løse knapper. */
+  .mode-switch { display: inline-flex; gap: 0; margin-right: .6rem;
+                 border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+  .mode-switch button { border-radius: 0; border-color: transparent;
+                        background: transparent; padding: .45rem 1rem; }
+  .mode-switch button.active { background: var(--bg-card); color: var(--text); font-weight: 700; }
+  /* Tabel: header-hairline + gains på linje med navn (ledger-rytme). */
+  thead th { border-bottom: 1px solid var(--border); font-size: .68rem; letter-spacing: .14em; }
+  thead th.num { text-align: right; }
+  .per-player { flex-direction: row; align-items: baseline; gap: .4rem;
+                margin-right: 1rem; white-space: nowrap; }
+  .per-player .who { font-size: .78rem; }
+  /* Tier-chips: almindelig tekst, ikke pill-bokse. */
+  td:last-child .per-player .num, td:last-child .per-player .who {
+    display: inline; background: transparent; border: 0; border-radius: 0; padding: 0;
+  }
+  /* Udvidede item-kort: gitter, slot-badge, 600 på itemnavn. */
+  .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: .9rem; }
+  .player-panel { border-radius: 10px; }
+  ul.items .islot { border: 1px solid var(--border); border-radius: 5px;
+                    padding: .1rem .45rem; align-self: center; white-space: nowrap; font-size: .68rem; }
+  ul.items .iname a { font-weight: 600; }
+  /* Solo: karakter-chips som kolonne-kort med klassefarvet venstrekant. */
+  .solo-player-chip { flex-direction: column; align-items: flex-start; gap: .1rem;
+                      border-radius: 8px; border-left-width: 3px; padding: .55rem .95rem; }
+  .solo-player-chip.active { border-color: var(--border); border-left-color: currentColor;
+                             background: var(--bg-card); }
+  .solo-panel { border-radius: 10px; }
+  /* Obsidian Ledger: paneler stables (se .solo-panels ovenfor) — de gamle
+     grid-placeringsregler er døde og fjernet. */
+  .solo-panels { align-items: start; }
+  /* @ux #4: 'Stats'-header med i Cinzel-systemet. */
+  .sheet-stats h3 { font-family: 'Cinzel', 'Inter', serif; font-weight: 700; }
+  /* @ux #6/#7: mobil — renderen maks. 40vh, touch-targets min. 44px. */
+  @media (max-width: 700px) {
+    .sheet-avatar { max-height: 40vh; object-fit: contain; }
+    header button, nav.tabs button, .solo-player-chip { min-height: 44px; }
+  }
+  /* Positive estimater: svag guld-rail — confidence i farve, fortegn i form (ux-review #2). */
+  ul.items li:has(> .num.est.gain-good), ul.items li:has(> .num.est.gain-ok) {
+    box-shadow: inset 2px 0 0 #e5b55855;
+  }
+  /* Emoji neutraliseres — ingen off-palette farve-import (ux-review #7). */
+  .iset, .iset-pending, .iset-lost, .iset-worn { filter: grayscale(.9); opacity: .9; }
+  td:last-child .per-player .num { filter: grayscale(.9); opacity: .85; }
+  .quest-badge, .pvp-badge, .boe-badge { filter: grayscale(.85); }
+  /* @ux-finding #6: 📜-emoji renderer guldtonet ved siden af hvide ⚔ — samme
+     grayscale-behandling som badges neutraliserer den uden markup-ændring. */
+  nav.tabs .tab-toggle { filter: grayscale(.85); }
   </style>
 </head>
 <body>
@@ -438,7 +587,7 @@
   <span class="spacer"></span>
   <span class="meta" id="meta-job"></span>
   <span class="meta" id="shared-badge" hidden>👥 Shared group</span>
-  <button id="group-btn" type="button" title="Create or manage a shared group plan">Group</button>
+  <button id="group-btn" type="button" title="Create or manage a shared group plan">Share group</button>
   <button id="resim-btn" type="button" title="Run the simulation job now (re-sims anything that changed since last run)">Resim now</button>
   <button id="refresh-btn" type="button">Reload</button>
 </header>
@@ -671,12 +820,26 @@ async function load() {
   }
 }
 
+// Fase-2 (@ux): rå ISO-timestamp i header → venligt UTC-format.
+// Kontrakten er frossen — d.generated forbliver rå ISO i planner.json; kun
+// præsentationen formateres.
+function fmtGenerated(iso) {
+  if (!iso) return '?';
+  const dt = new Date(iso);
+  if (isNaN(dt.getTime())) return String(iso);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const pad = n => String(n).padStart(2, '0');
+  return dt.getUTCDate() + ' ' + months[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear() +
+    ', ' + pad(dt.getUTCHours()) + ':' + pad(dt.getUTCMinutes()) + ' UTC';
+}
+
 // ---------- render: chrome ----------
 function renderHeader() {
   const d = state.data || {};
   document.getElementById('meta-build').textContent = 'Build ' + (d.build || '?');
   document.getElementById('meta-generated').textContent =
-    'Generated ' + (d.generated || '?');
+    'Generated ' + fmtGenerated(d.generated);
   const s = d.stats || {};
   document.getElementById('meta-stats').textContent =
     'Cache: ' + (num(s.cached) ?? '?') + ' simmed, ' + (num(s.remaining) ?? '?') + ' remaining';
@@ -1094,6 +1257,18 @@ function renderCharacterSheet(soloChar) {
                  && state.data.armory[state.soloPlayer]) || null;
   const panel = soloPanel('Character sheet',
     'Your character as the armory sees it · hover-source: nightly snapshot');
+  // @ux #4 (kds go 01-01-27): guld-payoff i første viewport — én linje med
+  // spillerens bedste simmede upgrade. soloTopUpgrades respekterer ⚔/PvP/📜-
+  // toggles, så tallet matcher top-10-panelet. Guld KUN på tallet (beslutning).
+  const topUp = soloTopUpgrades(state.data, state.soloPlayer, 1)[0];
+  if (topUp && num(topUp.delta) !== null) {
+    panel.append(el('div', { class: 'sheet-topline' },
+      el('span', { class: 'sheet-topline-label', text: 'Top upgrade: ' }),
+      el('span', { class: 'sheet-topline-gold',
+        text: '+' + num(topUp.delta).toFixed(1) + ' DPS' }),
+      el('span', { class: 'sheet-topline-item',
+        text: ' — ' + (topUp.name || ('item #' + (topUp.id ?? '?'))) })));
+  }
   if (!sheet) {
     panel.append(el('div', { class: 'solo-empty',
       text: 'No armory snapshot for this character.' }));
@@ -1182,10 +1357,19 @@ function titleCaseName(s) {
 
 function fmtSheetVal(stat) {
   if (stat.value == null) return '–';
+  // Fase-2 (@ux): rå floats (14.841601) → én decimal.
+  const fmt = v => (typeof v === 'number' && !Number.isInteger(v))
+    ? (Math.round(v * 10) / 10).toString() : String(v);
   const base = stat.base != null ? stat.base : stat.value;
   const bonus = stat.bonus != null ? stat.bonus : 0;
-  return stat.base != null
-    ? stat.value + ' (' + base + ' + ' + bonus + ')' : String(stat.value);
+  // Parentesen vises KUN når base+bonus reelt summerer til value — for
+  // CRITICALSTRIKE er value procent mens base/bonus er rating-bidrag, så
+  // '14.8 (0 + 3)' var vildledende; der vises kun det formatterede tal.
+  const sumsUp = stat.base != null &&
+    Math.abs((stat.base + stat.bonus) - stat.value) <= 0.5;
+  return sumsUp
+    ? fmt(stat.value) + ' (' + fmt(base) + ' + ' + fmt(bonus) + ')'
+    : fmt(stat.value);
 }
 
 function soloPanel(title, subtitle) {
@@ -2161,7 +2345,7 @@ async function refreshJobStatus(autoReloadOnFinish) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     applyJobStatus(await res.json(), autoReloadOnFinish);
   } catch (e) {
-    document.getElementById('meta-job').textContent = 'Job: status unavailable';
+    document.getElementById('meta-job').textContent = 'No simulation running';
   }
 }
 
