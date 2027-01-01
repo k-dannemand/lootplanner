@@ -268,11 +268,13 @@ function newRow(initial) {
   input.addEventListener('blur', function (e) {
     clearTimeout(inner.t);
     var rt = e.relatedTarget;
-    // kd runde 5 (+ @default repro): clicking + Add (or a row's ✕) is row
+    // kd runde 5/6: clicking/tapping + Add (or a row's ✕) is row
     // MANAGEMENT, not name commitment — the blur they cause must not render
     // an error card for a half-typed name. Soft mode: founds render, errors
-    // stay transient. Any other blur (Run sim, tab, page) commits honestly.
-    if (rt === addBtn || window.__addingRow ||
+    // stay transient. THREE guards: relatedTarget (mouse focus), __addingRow
+    // (programmatic), softBlurUntil (touch — pointerdown window, fires
+    // before blur in all input sequences).
+    if (rt === addBtn || window.__addingRow || Date.now() < softBlurUntil ||
         (rt && rt.classList && rt.classList.contains('pc-remove'))) {
       lookup(row, 'soft');
       return;
@@ -457,6 +459,19 @@ function syncState() {
 
 // store payload on the row when found (keep lookup() writable)
 var _origLookup = lookup;
+
+// kd mobile report + @default diagnosis: on TOUCH, buttons never receive
+// focus on tap, and blur fires at touchstart — BEFORE click sets __addingRow,
+// with relatedTarget null. Neither existing guard fires. Fix: a pointerdown
+// time-window — pointerdown precedes blur in ALL sequences (mouse and touch),
+// so any blur within the window is row management, never a name commitment.
+var softBlurUntil = 0;
+addBtn.addEventListener('pointerdown', function () { softBlurUntil = Date.now() + 400; });
+rows.addEventListener('pointerdown', function (e) {
+  if (e.target && e.target.closest && e.target.closest('.pc-remove')) {
+    softBlurUntil = Date.now() + 400;
+  }
+});
 
 addBtn.addEventListener('click', function () {
   var count = document.querySelectorAll('.char-row').length;
