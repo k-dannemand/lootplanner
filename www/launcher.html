@@ -43,13 +43,13 @@
     text-transform: uppercase; color: var(--text-dim); margin: 0 0 .4rem;
   }
   .l-title + .l-label { margin-top: 1.9rem; }
-  #char-input {
+  .char-input, #char-input {
     width: 100%; padding: .78rem .9rem; font: 500 1.05rem 'Inter', sans-serif;
     color: var(--text); background: var(--bg-card); caret-color: var(--text);
     border: 1px solid var(--border); border-radius: 9px; outline: none;
   }
-  #char-input::placeholder { color: #6b6355; }
-  #char-input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .char-input::placeholder, #char-input::placeholder { color: #6b6355; }
+  .char-input:focus-visible, #char-input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .l-placeholder-note { color: #6b6355; font-size: .78rem; margin: .4rem 0 0; }
 
   .preview-card {
@@ -233,11 +233,13 @@ function newRow(initial) {
   rows.appendChild(row);
   var input = row.querySelector('input');
   input.value = initial || '';
-  input.addEventListener('input', debounce(function(){ lookup(row); }, 450));
+  var inner = function(){ lookup(row, false); };
+  var deb = debounce(inner, 450);
+  input.addEventListener('input', deb);
   input.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); lookup(row); }
+    if (e.key === 'Enter') { e.preventDefault(); clearTimeout(inner.t); lookup(row, true); }
   });
-  input.addEventListener('blur', function(){ lookup(row); });
+  input.addEventListener('blur', function(){ clearTimeout(inner.t); lookup(row, true); });
   input.focus();
   return row;
 }
@@ -312,25 +314,49 @@ function renderError(row, p) {
 }
 
 // ---- lookup ----
-function lookup(row) {
+// transient typing state: while the user is still typing, a failed lookup is
+// NOT an error card — "no match yet, keep typing". Full error cards render on
+// COMMITTED lookups only (Enter / blur), so a partial name never reads as
+// "armory is down" (kd + ux finding).
+function showTransient(row, text) {
+  var s = rowState(row);
+  s.slot.innerHTML = '<p class="searching">' + text + '</p>';
+}
+
+function lookup(row, committed) {
   var s = rowState(row);
   var name = s.input.value.trim();
   if (!name) { s.slot.innerHTML = ''; s.searching.hidden = true; syncState(); return; }
+  var stillTyping = !committed && (document.activeElement === s.input);
+  if (name.length < 3) {
+    if (stillTyping) { s.searching.hidden = true; showTransient(row, 'Keep typing&hellip;'); syncState(); return; }
+  }
   s.searching.hidden = false;
+  row.__seq = (row.__seq || 0) + 1;   // only the LATEST lookup may render
+  var mySeq = row.__seq;
   var xhr = new XMLHttpRequest();
   xhr.open('GET', '/api/lookup?name=' + encodeURIComponent(name), true);
   xhr.onload = function () {
+    if (row.__seq !== mySeq) return;  // superseded by a newer lookup
     if (s.input.value.trim() !== name) return; // stale response
     row.__payload = null;
     s.searching.hidden = true;
     var p = {};
     try { p = JSON.parse(xhr.responseText); } catch (e) {}
-    if (xhr.status !== 200) { renderError(row, p); syncState(); return; }
-    if (!p.runnable) {
-      // gate at preview: below-cap / unsupported — same payload shape
-      renderError(row, { error: p.reason || 'invalid_input', name: p.name,
-                        spec: p.spec, class: p.class, supported: p.supported,
-                        level: p.level, level_required: p.level_required });
+    var failed = xhr.status !== 200 || !p.runnable;
+    if (failed) {
+      var err = (xhr.status !== 200)
+        ? p
+        : { error: p.reason || 'invalid_input', name: p.name,
+            spec: p.spec, class: p.class, supported: p.supported,
+            level: p.level, level_required: p.level_required };
+      if (stillTyping) {
+        // mid-typing: transient, muted, aria-silent — the armory answering
+        // "no" to half a name is not news worth a card
+        showTransient(row, 'No exact match yet &mdash; keep typing');
+        syncState(); return;
+      }
+      renderError(row, err);
       syncState(); return;
     }
     row.__payload = p;
@@ -344,7 +370,10 @@ function lookup(row) {
     syncState();
   };
   xhr.onerror = function () {
+    if (row.__seq !== mySeq) return;  // superseded
+    if (s.input.value.trim() !== name) return; // stale
     s.searching.hidden = true;
+    if (stillTyping) { showTransient(row, 'No exact match yet &mdash; keep typing'); syncState(); return; }
     renderError(row, { error: 'armory_unavailable' });
     syncState();
   };
