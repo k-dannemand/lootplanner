@@ -201,3 +201,31 @@ bonding   binds when picked up
                           items, min_gain_threshold=50)
     assert trinket is not None and trinket['worth_simming'] is True
     assert ring is not None and ring['worth_simming'] is False
+
+
+def test_relics_always_worth_simming(tmp_path):
+    """Relics (totem/idol/libram) har ZERO stats i gamedata — Pawn-estimatet
+    er altid 0, saa taersklen sorterer dem ALDRIG til sim (kd 01-01-27:
+    shamans/druids/paladins relics stod som +0,0-estimater, aldrig simmet,
+    mens motoren sagtens kan modellere dem). Ranged-vaaben (wands) har rene
+    stats og beholdet taersklen."""
+    path = tmp_path / 'items.txt'
+    path.write_text(SAMPLE + """910 Effect Totem
+item      epic, Totem, relic
+bonding   binds when picked up
+=======
+911 Stat Wand
+item      epic, Wand, ranged
+stats     +2 strength
+bonding   binds when picked up
+=======
+""")
+    from lootplanner.prefilter import GameDataItems, prefilter_item
+    items = GameDataItems(path)
+    totem = prefilter_item(_hand_state(), {'id': 910, 'slot': 'relic'},
+                           items, min_gain_threshold=50)
+    wand = prefilter_item(_hand_state(), {'id': 911, 'slot': 'Ranged'},
+                          items, min_gain_threshold=50)
+    assert totem is not None and totem['worth_simming'] is True
+    assert totem['pawn_delta'] == 0.0  # zero stats: estimatet er 0, simmen er alt
+    assert wand is not None and wand['worth_simming'] is False
