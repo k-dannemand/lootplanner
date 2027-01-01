@@ -348,6 +348,18 @@
     border-radius: 999px; padding: .12rem .55rem; font-size: .75rem; font-weight: 700;
   }
   .solo-empty { color: var(--text-dim); font-style: italic; padding: .5rem 0; }
+  /* @ux #4: guld-payoff-linje i sheet-headeren — guld KUN på tallet. */
+  .sheet-topline { margin: .25rem 0 .55rem; font-size: .88rem; }
+  .sheet-topline-label { color: var(--text-dim); }
+  .sheet-topline-gold { color: var(--good-strong); font-weight: 700;
+    font-variant-numeric: tabular-nums; }
+  .sheet-topline-item { color: var(--text); }
+  /* @ux #5 (kds go 01-01-27): mobil — upgrades-panelet før sheet-panelet;
+     solo-rejsens mål ejer folden, input-fremvisningen kommer efter. */
+  @media (max-width: 700px) {
+    .solo-panels { display: flex; flex-direction: column; }
+    .solo-panels > .solo-panel:nth-child(2) { order: -1; }
+  }
   /* Character sheet (kd 25/12-26) */
   .sheet-wrap {
     display: grid; grid-template-columns: 320px 1fr 240px;
@@ -808,12 +820,26 @@ async function load() {
   }
 }
 
+// Fase-2 (@ux): rå ISO-timestamp i header → venligt UTC-format.
+// Kontrakten er frossen — d.generated forbliver rå ISO i planner.json; kun
+// præsentationen formateres.
+function fmtGenerated(iso) {
+  if (!iso) return '?';
+  const dt = new Date(iso);
+  if (isNaN(dt.getTime())) return String(iso);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const pad = n => String(n).padStart(2, '0');
+  return dt.getUTCDate() + ' ' + months[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear() +
+    ', ' + pad(dt.getUTCHours()) + ':' + pad(dt.getUTCMinutes()) + ' UTC';
+}
+
 // ---------- render: chrome ----------
 function renderHeader() {
   const d = state.data || {};
   document.getElementById('meta-build').textContent = 'Build ' + (d.build || '?');
   document.getElementById('meta-generated').textContent =
-    'Generated ' + (d.generated || '?');
+    'Generated ' + fmtGenerated(d.generated);
   const s = d.stats || {};
   document.getElementById('meta-stats').textContent =
     'Cache: ' + (num(s.cached) ?? '?') + ' simmed, ' + (num(s.remaining) ?? '?') + ' remaining';
@@ -1231,6 +1257,18 @@ function renderCharacterSheet(soloChar) {
                  && state.data.armory[state.soloPlayer]) || null;
   const panel = soloPanel('Character sheet',
     'Your character as the armory sees it · hover-source: nightly snapshot');
+  // @ux #4 (kds go 01-01-27): guld-payoff i første viewport — én linje med
+  // spillerens bedste simmede upgrade. soloTopUpgrades respekterer ⚔/PvP/📜-
+  // toggles, så tallet matcher top-10-panelet. Guld KUN på tallet (beslutning).
+  const topUp = soloTopUpgrades(state.data, state.soloPlayer, 1)[0];
+  if (topUp && num(topUp.delta) !== null) {
+    panel.append(el('div', { class: 'sheet-topline' },
+      el('span', { class: 'sheet-topline-label', text: 'Top upgrade: ' }),
+      el('span', { class: 'sheet-topline-gold',
+        text: '+' + num(topUp.delta).toFixed(1) + ' DPS' }),
+      el('span', { class: 'sheet-topline-item',
+        text: ' — ' + (topUp.name || ('item #' + (topUp.id ?? '?'))) })));
+  }
   if (!sheet) {
     panel.append(el('div', { class: 'solo-empty',
       text: 'No armory snapshot for this character.' }));
@@ -1319,10 +1357,19 @@ function titleCaseName(s) {
 
 function fmtSheetVal(stat) {
   if (stat.value == null) return '–';
+  // Fase-2 (@ux): rå floats (14.841601) → én decimal.
+  const fmt = v => (typeof v === 'number' && !Number.isInteger(v))
+    ? (Math.round(v * 10) / 10).toString() : String(v);
   const base = stat.base != null ? stat.base : stat.value;
   const bonus = stat.bonus != null ? stat.bonus : 0;
-  return stat.base != null
-    ? stat.value + ' (' + base + ' + ' + bonus + ')' : String(stat.value);
+  // Parentesen vises KUN når base+bonus reelt summerer til value — for
+  // CRITICALSTRIKE er value procent mens base/bonus er rating-bidrag, så
+  // '14.8 (0 + 3)' var vildledende; der vises kun det formatterede tal.
+  const sumsUp = stat.base != null &&
+    Math.abs((stat.base + stat.bonus) - stat.value) <= 0.5;
+  return sumsUp
+    ? fmt(stat.value) + ' (' + fmt(base) + ' + ' + fmt(bonus) + ')'
+    : fmt(stat.value);
 }
 
 function soloPanel(title, subtitle) {
